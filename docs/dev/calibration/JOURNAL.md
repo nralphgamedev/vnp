@@ -136,3 +136,10 @@ The run that `PILOT_REBUILD_PLAN.md` describes, in the worktree `F:/GameDev/vnp-
 - **Rung 1's checks:** tests 10, 8 and 8 of 10 (the old expert: 10, 10, 8); agreement with the designer's Pincer moments 20.3% (from 19.1%); 20 Pincer fights, 18 wins, no crashes; full stage check passes.
 - **Game code changed (no change to play):** `FightBrief.Quiet` and its check in `FightDirector.Update`, both inside `#if TOOLS`.
 - **Next:** rung 2, keeping moving and keeping what comes at drone reach: harvesting on the move, and enemies coming for it kept at about the drones' engage range. First its tests: a wave from one side while it harvests, and a pincer; the harness's `spawn=` needs a direction for the first.
+
+### 2026-11-28: rung 2, chunk 1: its tests (kept)
+
+- **Built:** `spawn=ID:GROUPS:DISTANCE:ANGLE:ARC` in the harness (groups spread across an arc, for a wave from one side; without ANGLE:ARC, evenly round as before, so existing uses are unchanged); tests with several pass conditions, and measures read from a test fight's recording through `compare_behaviour.py` (`rec:in_reach`, `rec:full_speed`, `rec:nearest`, from `measure_from` seconds).
+- **Marks from the designer's own waves** (their Pincer fight, the 25 seconds after each large wave): 2.0 to 3.0 enemies within drone reach, nearest 12 to 19 away, 87 to 93% of the time at full speed, drones held. Marks: within reach at most 3, full speed at least 80%, at least 10 drones at the end.
+- **New tests:** `wave_from_side` (six groups of basic goo from one side while harvesting) and `pincer` (three from each of two sides). Rebuilt: within reach 5.3 and 4.7, full speed 68% and 74%; old expert 3.2 and 3.1, 66% and 68%; both 0 of 10, drones held. Earlier tests unchanged.
+- **Next:** rung 2, chunk 2: the behaviour, as weighted wants: harvesting on the move rather than parking, and keeping enemies coming for it at about the drones' engage range.

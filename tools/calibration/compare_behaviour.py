@@ -80,10 +80,11 @@ def group(arg, since):
     return label, recordings_in(os.path.join(ROOT, path) if not os.path.isabs(path) else path)
 
 
-def moments(rec):
-    """Every recorded moment's measures, with the fight's activity track from its log."""
+def moments(rec, shortest=60):
+    """Every recorded moment's measures, with the fight's activity track from its log; None for a fight of
+    <shortest> seconds or less."""
     log = json.load(open(log_for(rec), encoding='utf-8'))
-    if log['outcome']['time'] <= 60:
+    if log['outcome']['time'] <= shortest:
         return None, False
     maps = log.get('maps') or {}
     track, activities = maps.get('track') or [], maps.get('activities') or []

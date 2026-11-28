@@ -7,12 +7,16 @@ be checked to do what it is for, which a batch's results can't say (docs/dev/cal
     python tools/pilot_tests/run_tests.py --only dodges_lancers --variant test_blind --seeds 5
 
 Tests are data, in tests.json beside this file: a name, what it checks, the scenario harness's arguments that set
-the situation up (usually quiet=yes, so the Fight Director sends nothing, and spawn= groups), the measure read from
-the fight log, and a pass mark (at_most or at_least). Measures:
+the situation up (usually quiet=yes, so the Fight Director sends nothing, and spawn= groups), and one or more pass
+conditions, each a measure and a mark (at_most or at_least); a seed passes when all hold. Measures:
 - damage_from:<enemy type>: the VNP's health taken by that type;
 - detector:<id>: how often a run review detector fired (scripts/cheats/playtesting/RunReview.cs);
 - share:<activity>: the share of the fight spent Harvesting, Fighting, MovingAway or Travelling;
-- drones_lost: drones destroyed and absorbed; drones_at_end: drones left.
+- drones_lost: drones destroyed and absorbed; drones_at_end: drones left;
+- rec:in_reach, rec:full_speed, rec:nearest: from the fight's recording (the test needs record=yes), as
+  tools/calibration/compare_behaviour.py measures them: enemies coming for it within the drones' engage range on
+  average, the share of time at full speed, and the median distance to the nearest one; from the test's
+  measure_from seconds on, so a wave's approach isn't diluted by the quiet before it.
 A rung of the rebuild is kept only when its tests pass on at least 8 of 10 seeds and no earlier test drops below.
 
 Each test's fights run headless, several at once, Pulse Laser and Ram drones with the Designer build unless its
@@ -27,6 +31,9 @@ import statistics
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'calibration'))
+import compare_behaviour  # noqa: E402  The same measures as the comparison with the designer.
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GODOT = os.environ.get('GODOT', r'F:\GameDev\godot\bin\godot.windows.editor.x86_64.mono.console.exe')
 TESTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests.json')
@@ -34,8 +41,22 @@ DEFAULTS = {'weapon': 'pulse_laser', 'drone_weapon': 'ram', 'build': 'designer'}
 PASS_SHARE = 0.8  # The share of seeds a test must pass on.
 
 
-def measure(log, metric):
+def measure(log, metric, log_path, measure_from):
     kind, _, what = metric.partition(':')
+    if kind == 'rec':
+        rec = log_path[:-len('.json')] + '.recording.json.gz'
+        if not os.path.exists(rec):
+            raise SystemExit(f"{metric} needs record=yes in the test's arguments")
+        ms = [m for m in compare_behaviour.moments(rec, shortest=0)[0] or [] if m['time'] >= measure_from]
+        if not ms:
+            return 0.0
+        if what == 'in_reach':
+            return sum(m['in_reach'] for m in ms) / len(ms)
+        if what == 'full_speed':
+            return sum(m['full'] for m in ms) / len(ms)
+        if what == 'nearest':
+            near = [m['nearest'] for m in ms if m['nearest'] is not None]
+            return statistics.median(near) if near else compare_behaviour.OLD_REACH
     if kind == 'damage_from':
         return log['stats'].get('damageTaken', {}).get(what, 0.0)
     if kind == 'detector':
@@ -52,10 +73,18 @@ def measure(log, metric):
     raise SystemExit(f'Unknown measure: {metric}')
 
 
-def passes(test, value):
-    if 'at_most' in test:
-        return value <= test['at_most']
-    return value >= test['at_least']
+def passes(condition, value):
+    if 'at_most' in condition:
+        return value <= condition['at_most']
+    return value >= condition['at_least']
+
+
+def conditions(test):
+    return test['pass']
+
+
+def mark(condition):
+    return f'<= {condition["at_most"]}' if 'at_most' in condition else f'>= {condition["at_least"]}'
 
 
 def main():
@@ -89,7 +118,8 @@ def main():
         path = os.path.join(ROOT, 'playtests', 'pilot_tests', run, name + '.json')
         if not os.path.exists(path):
             return test['name'], seed, None, (result.stdout + result.stderr)[-1500:]
-        return test['name'], seed, measure(json.load(open(path, encoding='utf-8')), test['metric']), ''
+        log = json.load(open(path, encoding='utf-8'))
+        return test['name'], seed, [measure(log, c['metric'], path, test.get('measure_from', 0)) for c in conditions(test)], ''
 
     jobs = [(t, s) for t in tests for s in range(1, args.seeds + 1)]
     results = {t['name']: [] for t in tests}
@@ -101,20 +131,21 @@ def main():
             results[name].append(value)
 
     print(f'\nBehaviour tests: pilot {args.pilot}' + (f', variant {args.variant}' if args.variant else '') + f', {args.seeds} seeds')
-    print(f'  {"test":<20} {"passed":>8}  {"median":>8}  pass mark   measure')
+    print(f'  {"test":<20} {"passed":>8}   each condition: median, mark, measure, seeds passing it')
     failed = []
     for t in tests:
-        values = results[t['name']]
-        if not values:
+        runs = results[t['name']]
+        if not runs:
             failed.append(t['name'])
             continue
-        n = sum(passes(t, v) for v in values)
-        mark = f'<= {t["at_most"]}' if 'at_most' in t else f'>= {t["at_least"]}'
-        ok = n >= PASS_SHARE * len(values)
+        cs = conditions(t)
+        n = sum(all(passes(c, v) for c, v in zip(cs, values)) for values in runs)
+        ok = n >= PASS_SHARE * len(runs)
         if not ok:
             failed.append(t['name'])
-        print(f'  {t["name"]:<20} {n:>3} of {len(values):<2}  {statistics.median(values):>8.2f}  {mark:<10}  {t["metric"]}'
-              + ('' if ok else '   FAILS'))
+        parts = [f'{statistics.median(v[i] for v in runs):.2f} {mark(c)} {c["metric"]} ({sum(passes(c, v[i]) for v in runs)})'
+                 for i, c in enumerate(cs)]
+        print(f'  {t["name"]:<20} {n:>3} of {len(runs):<2}   ' + '; '.join(parts) + ('' if ok else '   FAILS'))
     print(f'Logs: playtests/pilot_tests/{run}/')
     sys.exit(1 if failed else 0)
 

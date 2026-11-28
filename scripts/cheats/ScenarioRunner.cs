@@ -16,9 +16,10 @@ using System.Reflection;
 /// Arguments, all optional:
 ///   weapon=ID          equip this VNP Weapon instead of the first starting weapon (any from in_game_cheats.tres)
 ///   drone_weapon=ID    switch the drones to this Drone Weapon (any from in_game_cheats.tres)
-///   spawn=ID:GROUPS[:DISTANCE]   spawn groups of this enemy type around the VNP, hunting it, at about this
-///                      distance (default 15). Repeat for several types. ID "all" spawns that many groups
-///                      of every enemy type.
+///   spawn=ID:GROUPS[:DISTANCE[:ANGLE:ARC]]   spawn groups of this enemy type around the VNP, hunting it, at
+///                      about this distance (default 15): evenly round it, or spread across ARC degrees centred
+///                      on ANGLE (0 along +x, 90 along +y), such as a wave from one side. Repeat for several
+///                      types or sides. ID "all" spawns that many groups of every enemy type.
 ///   drones=N           add N drones, raising the cap to fit
 ///   invulnerable       keep the VNP alive, for measuring
 ///   frames=N           how long to run (default 600, 10 seconds at 60 fps; with maxtime, long enough to reach it;
@@ -105,7 +106,7 @@ public partial class ScenarioRunner : Node
 	private bool _invulnerable;
 	private string _shotPath;
 	private int _shotFrame = -1;
-	private readonly List<(string Id, int Groups, float Distance)> _spawns = new();
+	private readonly List<(string Id, int Groups, float Distance, float Angle, float Arc)> _spawns = new();
 	private int _extraDrones;
 	private string _weaponId;
 	private string _droneWeaponId;
@@ -422,7 +423,7 @@ public partial class ScenarioRunner : Node
 		["build"] = "a build from res://pilots/builds/",
 		["frames"] = "a whole number of frames",
 		["report"] = "a whole number of frames",
-		["spawn"] = "ID[:GROUPS[:DISTANCE]], with an enemy ID or all",
+		["spawn"] = "ID[:GROUPS[:DISTANCE[:ANGLE:ARC]]], with an enemy ID or all, angles in degrees",
 		["shot"] = "PATH[@FRAME]",
 	};
 
@@ -506,10 +507,12 @@ public partial class ScenarioRunner : Node
 					case "spawn":
 					{
 						string[] spawn = value.Split(':');
-						if (spawn.Length > 3 || spawn[0] == "")
+						if (spawn.Length > 5 || spawn.Length == 4 || spawn[0] == "")
 							throw new FormatException();
 						_spawns.Add((spawn[0], spawn.Length > 1 ? int.Parse(spawn[1]) : 1,
-							spawn.Length > 2 ? float.Parse(spawn[2], culture) : 15f));
+							spawn.Length > 2 ? float.Parse(spawn[2], culture) : 15f,
+							spawn.Length > 4 ? float.Parse(spawn[3], culture) : 0f,
+							spawn.Length > 4 ? float.Parse(spawn[4], culture) : 360f));
 						break;
 					}
 					case "shot":
@@ -573,7 +576,7 @@ public partial class ScenarioRunner : Node
 		Check("plan", _planId, faction.Plans.Keys.Select(p => p?.Id));
 		var enemies = faction.GroupWeights.Keys.Concat(faction.WaveGroupWeights.Keys)
 			.Select(e => e?.Id).Distinct().Append("all");
-		foreach ((string id, _, _) in _spawns)
+		foreach ((string id, _, _, _, _) in _spawns)
 			Check("spawn", id, enemies);
 		if (_replay != null)
 		{
@@ -798,9 +801,9 @@ public partial class ScenarioRunner : Node
 		MethodInfo spawnGroup = typeof(EnemySwarm).GetMethod("SpawnGroupAt", BindingFlags.NonPublic | BindingFlags.Instance);
 		EnemySwarm swarm = _fight.Enemies;
 		var spawns = _spawns.SelectMany(s => s.Id == "all"
-			? swarm.Types.Select(t => (t.Definition.Id, s.Groups, s.Distance))
+			? swarm.Types.Select(t => (t.Definition.Id, s.Groups, s.Distance, s.Angle, s.Arc))
 			: new[] { s }).ToList();
-		foreach ((string id, int groups, float distance) in spawns)
+		foreach ((string id, int groups, float distance, float angle, float arc) in spawns)
 		{
 			int type = -1;
 			for (int t = 0; t < swarm.Types.Count; t++)
@@ -815,7 +818,10 @@ public partial class ScenarioRunner : Node
 			}
 			for (int g = 0; g < groups; g++)
 			{
-				Vector2 home = _fight.Vnp.PlanePosition + Vector2.FromAngle(Mathf.Tau * g / groups) * distance;
+				// Evenly round the VNP, or spread across the arc centred on the angle.
+				float at = arc >= 360f ? Mathf.Tau * g / groups
+					: Mathf.DegToRad(angle + (groups > 1 ? arc * ((float)g / (groups - 1) - 0.5f) : 0f));
+				Vector2 home = _fight.Vnp.PlanePosition + Vector2.FromAngle(at) * distance;
 				// Every parameter, since reflection doesn't fill in optional ones: full strength, the usual spread, no formation.
 				spawnGroup.Invoke(swarm, new object[] { home, type, true, 1f, 4f, false, 0f, 0 });
 			}
