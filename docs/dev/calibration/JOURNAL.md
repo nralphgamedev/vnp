@@ -100,3 +100,17 @@ Rejected. Not regrouping on its own doesn't recover the drones at 3:00 (18 to 20
 - A new behaviour, building drones while fighting: with few drones, keep close to the fight and harvest debris and rocks beside it, instead of leaving or just holding back. This is pilot code, allowed on this branch, but it is a design judgement worth agreeing first.
 - More designer fights on the current tuning (now matched with `--same-tuning`). Three fights make seed luck larger than any setting's effect.
 - Merge the two kept settings into `main`.
+
+## The pilot rebuild, second pass
+
+The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in the worktree `F:\GameDev\vnp-pilot-rebuild-2`. For this section the plan's rules replace "How a run works" above: rungs of one or two chunks, the plan's keep-rule for a rung, and its stopping rules (three rejected chunks in a row among them). Entries are newest last; each run reads the plan and this section's last entry and carries on from there.
+
+**Kept blind** until the designer compares the two passes: the run doesn't read `calibration/pilot-rebuild`, the worktree `F:\GameDev\vnp-pilot-rebuild`, `F:\GameDev\pilot-rebuild-first-pass`, or anything the first pass wrote into the shared `playtests\`. So this run puts `pr2` in every batch label and pilot log name it makes, and reads only those, the designer's fights in `playtests/human/` and the stage check's own output.
+
+### 2026-11-28: setup (attended)
+
+- Branch `calibration/pilot-rebuild-2` from `main` at d9c4fc9, in its own worktree; its `playtests\` is a junction to `F:\GameDev\vnp\playtests\`.
+- The unattended marker is `F:/GameDev/vnp/.git/worktrees/vnp-pilot-rebuild-2/vnp-unattended`. Fed the shared pre-push hook directly, a push to main from the worktree is refused and one to this branch allowed; `vnp\` has no marker, so the designer can still push main from there.
+- The plain stage check passes in the worktree.
+- Designer fights recorded in full (with which enemies chase), all from 2026-11-28: Pincer 2, Dense 3. Older recordings without that: Pincer 1, Dense 14 (2026-11-27). That's under 5 on each plan, so more were asked for at setup; until there are 5, no rung is judged on that plan's real fights.
+- **Next:** rung 1, foundation, chunk 1: the new pilot beside the old one, chosen by skill level, reading the fight through a view it builds each decision.
