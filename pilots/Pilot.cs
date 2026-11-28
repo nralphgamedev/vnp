@@ -65,6 +65,10 @@ public partial class Pilot : Node, IVnpController
 	private readonly int[] _enemies = new int[512];
 	private readonly int[] _material = new int[512];
 
+	// The rebuilt pilot, for a skill level that names a mind: it decides from what it sees, gathered in the view.
+	private PilotMind _mind;
+	private readonly PilotView _view = new();
+
 	// How quickly the pilot's "stick" moves to a new direction, in full turns of the stick a second, so its
 	// movement is smooth rather than snapping between decisions.
 	private const float StickSpeed = 6f;
@@ -83,6 +87,8 @@ public partial class Pilot : Node, IVnpController
 			ProcessPriority = UpdateOrder.Pilots,
 		};
 		pilot._exploreHeading = Rng.Direction();
+		if (skill.Mind != null)
+			pilot._mind = new PilotMind(skill.Mind, skill, Random, pilot._exploreHeading);
 		vnp.Controller = pilot;
 		fight.AddChild(pilot);
 		return pilot;
@@ -101,7 +107,10 @@ public partial class Pilot : Node, IVnpController
 		_sinceDecision += dt;
 		if (_decisionTimer <= 0f)
 		{
-			Decide(_sinceDecision);
+			if (_mind != null)
+				DecideWithMind();
+			else
+				Decide(_sinceDecision);
 			_sinceDecision = 0f;
 			_decisionTimer = Skill.ReactionSeconds * Rng.Range(0.8f, 1.2f);
 		}
@@ -109,6 +118,18 @@ public partial class Pilot : Node, IVnpController
 	}
 
 	// ───────────── Moving ─────────────
+
+	/// <summary>One decision by the rebuilt pilot: what it sees, gathered in the view, then its mind's choice.</summary>
+	private void DecideWithMind()
+	{
+		_view.Fill(_fight, _vnp, _drones, Skill.AwarenessRadius, _fight.Elapsed);
+		_wanted = _mind.Decide(_view, Move, StickSpeed);
+		Decisions++;
+#if TOOLS
+		if (Explaining)
+			Reasoning = _mind.Explain();
+#endif
+	}
 
 #if TOOLS
 	private string Explain(float threat, float pressure, float backOff, float droneReliance, int fightTarget,

@@ -16,6 +16,11 @@ public partial class PilotDefinition : Resource
 
 	[Export] public string Name;
 
+	/// <summary>The rebuilt pilot's wants (PilotMind), when set: it decides from what it sees through them, and
+	/// this level's own wants below are unused; only its seeing and reacting count. Unset, it flies with the old
+	/// judgements. Kept until the rebuild replaces them (docs/dev/calibration/PILOT_REBUILD_PLAN.md).</summary>
+	[Export] public MindDefinition Mind;
+
 	/// <summary>Seconds between its decisions about where to move. Lower reacts faster. It is varied a little
 	/// each time, so decisions don't fall in lockstep.</summary>
 	[ExportGroup("Seeing and reacting")]

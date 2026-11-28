@@ -111,3 +111,11 @@ The run that `PILOT_REBUILD_PLAN.md` describes, in the worktree `F:/GameDev/vnp-
 - **Baseline behaviour** (`compare_behaviour.py`, the designer's one Pincer fight against the Greedy expert recorded on its seed), 1:00 to 3:00: full speed 89% against 71%, enemies within drone reach 1.6 against 6.2, drones 30 against 3.
 - **Baseline results** (`compare_variants.py`, 500 Pincer fights, Designer build, Pulse Laser and Ram, Rich): wins 486, stuck rebuilding 307, drones at 3:00 median 5 [4-7].
 - **Next:** rung 1, the foundation. First the pilot's view: what the pilot reads, gathered into one place built live each decision, so the new pilot's code can decide from a recorded moment too.
+
+### 2026-11-28: rung 1, chunk 1: the pilot's view and the mind (kept)
+
+- **Built:** `PilotView` (what a pilot perceives, filled live each decision; next it is filled from recordings too), `MindDefinition` (the rebuilt pilot's weights) and `PilotMind` (it decides from the view alone). A skill level naming a mind flies with it (`pilots/skill_levels/rebuilt.tres`, the expert's seeing and reacting with `pilots/minds/rebuilt.tres`); every other level keeps the old judgements. The mind so far is the pure harvester: harm, hazards and drone danger, the best material in sight, or heading on.
+- **Game code changed (read-only accessors, no change to play):** `DroneSwarm.IsAttacking`, and `CameraRig.SteadyCorner` moved out of `#if RECORDING`, since pilots now read the screen's corners.
+- **Old pilot unchanged:** traces of the expert on seeds 1 to 3 (Pincer, 2 minutes) identical before and after; stage check passes.
+- **First look** (20 Pincer fights each, Pulse Laser and Ram, Rich, Designer build): the pure harvester won 17 against the expert's 19, and from 1:00 to 3:00 kept a median 21 drones against 6 in three recorded fights each, but let enemies close: 8.1 within drone reach against the designer's 1.6.
+- **Next:** rung 1, chunk 2: replay, filling the view from a recorded frame and writing what the mind would do at each moment.

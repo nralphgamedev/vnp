@@ -151,6 +151,10 @@ public partial class DroneSwarm : Node3D
 	/// <summary>Where a drone is. Game code: enemies such as the Quiller aim at drones.</summary>
 	public Vector2 PositionOf(int index) => _drones[index].Position;
 
+	/// <summary>Whether a drone is attacking an enemy, as a player sees from its shots, beam or charge. Game code:
+	/// pilots read it (PilotView).</summary>
+	public bool IsAttacking(int index) => _drones[index].TargetId != 0;
+
 	/// <summary>A drone's ID, which stays the same for its life.</summary>
 	public int IdOf(int index) => _drones[index].Id;
 

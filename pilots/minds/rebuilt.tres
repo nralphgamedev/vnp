@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MindDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://pilots/MindDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+Id = "rebuilt"
+HarmWeight = 10.0
+CloseWeight = 2.0
+KeepClearDistance = 5.0
+DroneDangerWeight = 1.0
+HarvestWeight = 1.0
+KeepTargetBonus = 1.5
+MaterialDistanceOffset = 10.0
+HoldWithinBeam = 0.6
+ExploreWeight = 1.0
+TurnCost = 0.2
