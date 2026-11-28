@@ -22,15 +22,22 @@ using System.Text.Json;
 ///   seconds           how long it runs (the runner passes it as maxtime=)
 ///   rotate            true to turn the whole layout by an angle from the seed (default true)
 ///   jitter            how far each piece may be moved from where it is listed, in units (default 0)
-///   enemies           a list of {type, at: [x, y], tag, health, idle}: an enemy type's ID, where from the VNP,
-///                     a name for the measures, health in place of its type's (to keep it alive through the test),
-///                     and idle to start it unaware of the VNP (default: coming for it)
+///   enemies           a list of {type, at: [x, y], tag, health, idle, hunting, count, spread, group}: an enemy type's
+///                     ID, where from the VNP, a name for the measures, health in place of its type's (to keep it alive
+///                     through the test), idle to start it unaware of the VNP (default: coming for it), hunting to
+///                     chase from any distance as a wave does, count of them placed within spread of the point, and
+///                     a group name shared by enemies that flock together, as a spawned group does (default: the entry)
 ///   material          a list of {at: [x, y], mass, asteroid, tag}: debris unless asteroid is true
 ///   pass              the pass mark, judged by the runner: a list of [measure, op, value], all of which must hold
 ///
 /// Measures: seconds, died, health, damage (by enemy type ID), drones, dronesLost, reached (material tags in the
 /// order the VNP first had them within beam reach), reachedAt (by tag, fight time), harvested (by tag, mass taken
-/// by anything), closest (by enemy tag, the nearest the VNP's edge came to its edge).
+/// by anything) and harvestedTotal, closest (by enemy tag, the nearest the VNP's edge came to its edge). Over the
+/// fight's unpaused frames, as compare_behaviour.py measures recorded fights: inReach (chasing enemies within the
+/// drones' engage range, on average), surrounded (the share of frames with two or more of those not all on one
+/// side of the VNP, so its drones can't meet only the front), nearest (the median distance from the VNP's edge to
+/// the nearest chasing enemy's edge, within 48), fullSpeed (the share at 80% of its move speed or more) and
+/// harvestMoving (the share within beam reach of material while moving at half its speed or more).
 /// Editor only, like every cheat.
 /// </summary>
 public sealed class PilotTest
@@ -51,6 +58,12 @@ public sealed class PilotTest
 	private readonly List<Piece> _material = new();
 	private readonly List<(string Tag, double Time)> _reached = new();
 	private readonly int[] _near = new int[512];
+	private readonly int[] _nearEnemies = new int[512];
+	private readonly List<float> _angles = new();
+	private readonly List<float> _nearest = new();
+	private double _lastTracked = -1;
+	private int _frames, _surroundedFrames, _fullSpeedFrames, _harvestMovingFrames;
+	private long _inReachSum;
 
 	/// <summary>Reads a test file, or gives the reason it can't.</summary>
 	public static PilotTest Load(string path, out string error)
@@ -104,11 +117,21 @@ public sealed class PilotTest
 		var enemies = (EnemySwarm.Enemy[])typeof(EnemySwarm).GetField("_enemies", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(swarm);
 		if (_root.TryGetProperty("enemies", out JsonElement enemyList))
 		{
+			var groups = new Dictionary<string, int>();
+			int entry = 0;
 			foreach (JsonElement e in enemyList.EnumerateArray())
 			{
+				entry++;
+				int copies = e.TryGetProperty("count", out JsonElement c) ? c.GetInt32() : 1;
+				float spread = e.TryGetProperty("spread", out JsonElement sp) ? sp.GetSingle() : 0f;
+				string groupName = e.TryGetProperty("group", out JsonElement g) ? g.GetString() : $"entry{entry}";
+				Vector2 centre = Place(e.GetProperty("at"));
+				for (int copy = 0; copy < copies; copy++)
+				{
 				string type = e.GetProperty("type").GetString();
 				EnemyDefinition definition = swarm.Types.Select(t => t.Definition).FirstOrDefault(d => d.Id == type);
-				if (definition == null || !swarm.SpawnAwake(definition, Place(e.GetProperty("at"))))
+				Vector2 at = centre + Vector2.FromAngle((float)(random.NextDouble() * Mathf.Tau)) * spread * Mathf.Sqrt((float)random.NextDouble());
+				if (definition == null || !swarm.SpawnAwake(definition, at))
 				{
 					GD.PushError($"Pilot test {Name}: no enemy type {type}");
 					continue;
@@ -120,7 +143,15 @@ public sealed class PilotTest
 					added.Health = health.GetSingle();
 				if (e.TryGetProperty("idle", out JsonElement idle) && idle.GetBoolean())
 					added.Aggro = false;
-				_enemies.Add(new Piece { Tag = e.TryGetProperty("tag", out JsonElement tag) ? tag.GetString() : $"{type}{_enemies.Count}", Id = added.Id });
+				if (e.TryGetProperty("hunting", out JsonElement hunting) && hunting.GetBoolean())
+					added.Hunting = true;
+				if (groups.TryGetValue(groupName, out int group))
+					added.Group = group;
+				else
+					groups[groupName] = added.Group;
+				string tagName = e.TryGetProperty("tag", out JsonElement tag) ? tag.GetString() : type;
+				_enemies.Add(new Piece { Tag = copies > 1 || !e.TryGetProperty("tag", out _) ? $"{tagName}{_enemies.Count}" : tagName, Id = added.Id });
+				}
 			}
 		}
 
@@ -165,6 +196,11 @@ public sealed class PilotTest
 			if (index >= 0 && harvestables.EdgeDistance(index, me) <= harvestables.BeamRange)
 				_reached.Add((piece.Tag, fight.Elapsed));
 		}
+		if (fight.Elapsed > _lastTracked)
+		{
+			_lastTracked = fight.Elapsed;
+			TrackFrame(fight, me);
+		}
 		EnemySwarm enemies = fight.Enemies;
 		foreach (Piece piece in _enemies)
 		{
@@ -174,6 +210,61 @@ public sealed class PilotTest
 			float edge = me.DistanceTo(enemies.PositionOf(index)) - enemies.RadiusOf(index) - Tuning.Vnp.HitRadius;
 			piece.Closest = Mathf.Min(piece.Closest, edge);
 		}
+	}
+
+	/// <summary>This frame's share of the measures over the fight, as compare_behaviour.py measures recordings.</summary>
+	private void TrackFrame(Fight fight, Vector2 me)
+	{
+		Vnp vnp = fight.Vnp;
+		EnemySwarm enemies = fight.Enemies;
+		float engage = Tuning.Drones.EngageRange;
+		int count = enemies.CollectNear(me, 48f + enemies.MaxRadius, _nearEnemies);
+		_angles.Clear();
+		float nearest = float.PositiveInfinity;
+		for (int c = 0; c < count; c++)
+		{
+			int e = _nearEnemies[c];
+			if (!enemies.IsChasingOf(e))
+				continue;
+			Vector2 offset = enemies.PositionOf(e) - me;
+			float edge = offset.Length() - enemies.RadiusOf(e);
+			if (edge <= 48f)
+				nearest = Mathf.Min(nearest, edge - Tuning.Vnp.HitRadius);
+			if (edge <= engage)
+				_angles.Add(Mathf.Atan2(offset.Y, offset.X));
+		}
+		_frames++;
+		_inReachSum += _angles.Count;
+		if (_angles.Count >= 2 && LargestGap(_angles) < Mathf.Pi)
+			_surroundedFrames++;
+		if (!float.IsPositiveInfinity(nearest))
+			_nearest.Add(nearest);
+		float speed = vnp.Velocity.Length() / Mathf.Max(0.01f, vnp.MoveSpeed);
+		if (speed >= 0.8f)
+			_fullSpeedFrames++;
+		if (speed >= 0.5f)
+		{
+			Harvestables harvestables = fight.Harvestables;
+			int near = harvestables.CollectNear(me, harvestables.BeamRange, _near);
+			for (int c = 0; c < near; c++)
+			{
+				if (harvestables.EdgeDistance(_near[c], me) <= harvestables.BeamRange)
+				{
+					_harvestMovingFrames++;
+					break;
+				}
+			}
+		}
+	}
+
+	/// <summary>The widest gap, in radians, between neighbouring directions round the circle.</summary>
+	private static float LargestGap(List<float> angles)
+	{
+		angles.Sort();
+		float gap = angles[0] + Mathf.Tau - angles[^1];
+		for (int i = 1; i < angles.Count; i++)
+			gap = Mathf.Max(gap, angles[i] - angles[i - 1]);
+		return gap;
 	}
 
 	private int IndexOfMaterial(Harvestables harvestables, int id, Vector2 me)
@@ -211,6 +302,12 @@ public sealed class PilotTest
 			["reached"] = _reached.Select(r => r.Tag).ToArray(),
 			["reachedAt"] = _reached.ToDictionary(r => r.Tag, r => Math.Round(r.Time, 2)),
 			["harvested"] = harvested,
+			["harvestedTotal"] = MathF.Round(harvested.Values.Sum(), 2),
+			["inReach"] = _frames > 0 ? Math.Round((double)_inReachSum / _frames, 2) : 0,
+			["surrounded"] = _frames > 0 ? Math.Round((double)_surroundedFrames / _frames, 3) : 0,
+			["nearest"] = _nearest.Count > 0 ? Math.Round(_nearest.OrderBy(x => x).ElementAt(_nearest.Count / 2), 2) : 999,
+			["fullSpeed"] = _frames > 0 ? Math.Round((double)_fullSpeedFrames / _frames, 3) : 0,
+			["harvestMoving"] = _frames > 0 ? Math.Round((double)_harvestMovingFrames / _frames, 3) : 0,
 			["closest"] = _enemies.ToDictionary(p => p.Tag, p => float.IsPositiveInfinity(p.Closest) ? 999f : MathF.Round(p.Closest, 2)),
 		};
 		return JsonSerializer.Serialize(result);

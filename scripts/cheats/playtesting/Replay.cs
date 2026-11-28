@@ -19,6 +19,7 @@ using NVector2 = System.Numerics.Vector2;
 ///   pilot=ID      a skill level with a mind (default rebuilt)
 ///   out=PATH      the moments file (default: beside the recording, NAME.moments.ID.json.gz)
 ///   values=no     leave each path's term values out of the moments file, when only the picks are wanted
+///   variant=NAME  apply a tuning variant from tools/variants/ first, such as a candidate weight (default none)
 ///
 /// Moments: every recorded frame (10 a second), and, in a rebuilt pilot's recorded fight, every decision it made
 /// (the recording's decisions). For each: the fight time, the replayed pick, the recorded pick (decisions only), the
@@ -52,6 +53,12 @@ public partial class Replay : Node
 			GD.PrintErr("REPLAY ERROR: replay=PATH to a .recording.json.gz is needed");
 			return 2;
 		}
+		string variant = args.GetValueOrDefault("variant", "");
+		if (variant != "" && variant != "base" && TuningVariant.Apply(variant) == null)
+		{
+			GD.PrintErr($"REPLAY ERROR: tuning variant {variant} couldn't be applied");
+			return 2;
+		}
 		string pilotId = args.GetValueOrDefault("pilot", "rebuilt");
 		var skill = GD.Load<PilotDefinition>($"res://pilots/skill_levels/{pilotId}.tres");
 		if (skill?.Mind == null)
@@ -60,7 +67,7 @@ public partial class Replay : Node
 			return 2;
 		}
 		string stem = path.EndsWith(".recording.json.gz") ? path[..^".recording.json.gz".Length] : Path.ChangeExtension(path, null);
-		string outPath = args.GetValueOrDefault("out", $"{stem}.moments.{pilotId}.json.gz");
+		string outPath = args.GetValueOrDefault("out", $"{stem}.moments.{pilotId}{(variant != "" ? "." + variant : "")}.json.gz");
 		bool values = args.GetValueOrDefault("values", "yes") != "no";
 
 		JsonElement recording;

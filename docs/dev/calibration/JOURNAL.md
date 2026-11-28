@@ -151,3 +151,12 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 - Outcomes, provisional (20 fights): Pincer wins 18 / 17 of 20, alive at 5:00 12 / 17; Dense wins 10 / 13, alive 10 / 16 (rebuilt / old).
 - Rung 1 done: tests 50/50 each, fidelity 98.8%; this is the reference rung 2 must move toward the designer on Pincer (and Dense once it has 5 fights).
 - **Next:** rung 2, keeping moving and keeping what comes at drone reach: its tests first (a wave from one side while harvesting; a pincer), then the wants.
+
+### 2026-11-28: rung 2, chunk 1: keeping what comes at drone reach (provisional; agreement falls)
+
+- Designer now has 5 fully recorded fights on Dense too (one more played): both plans can be judged.
+- Tests `wave_from_one_side` and `pincer` (hunting goos; marks: surrounded ≤ 10% / 20% of frames, nearest ≥ 9, untouched, still harvesting). New test measures (`PilotTest.cs`): inReach, surrounded, nearest, fullSpeed, harvestMoving; `tools/pilot_tests/measures.py` shows their spread. Rung 1 passed 2/50 and 0/50 (nearest ~6), old expert 50 and 49, standing still 0.
+- Want `keep away` (`KeepAwayWeight`, `KeepAwayReach` × drones' engage range): how much a path keeps chasing enemies from closing inside that distance. First form predicted them carrying straight on, which rewarded paths through a wave (nearest fell as the weight rose); now a chaser closes on the path's end at its speed.
+- Candidates, 50 seeds: weight 1 at 0.6: wave 47, pincer 33 [27-39]; weight 2, distance 0.8, or both: 50/50 each; distances 0.45-0.5 fail. Kept provisionally: weight 2 at 0.6, the simplest that passes (the others don't beat it beyond intervals). All 5 tests 50/50, none dropped; old pilot unchanged; stage check passes.
+- **Agreement falls**, fight by fight against rung 1 (`compare_agreement.py`, resampling fights): Pincer −1.8 points [−2.8 to −0.9], Dense −1.4 [−2.0 to −0.4]; every candidate fell beyond noise on Pincer. As it stands rung 2 can't be kept.
+- **Next:** chunk 2 of rung 2, keeping moving (harvesting on the move; the designer is at full speed 80% of the time, the pilot 65%), then judge the rung whole: tests, agreement, 20 recorded fights a plan. If agreement still falls, revert rung 2 (a rejected chunk).

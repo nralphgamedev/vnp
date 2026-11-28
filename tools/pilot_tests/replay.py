@@ -32,9 +32,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 GODOT = os.environ.get('GODOT', r'F:\GameDev\godot\bin\godot.windows.editor.x86_64.mono.console.exe')
 
 
-def replay(recording, pilot, values):
+def replay(recording, pilot, values, variant=''):
     args = [GODOT, '--headless', '--path', ROOT, 'res://scripts/cheats/playtesting/replay.tscn', '--',
-            f'replay={recording}', f'pilot={pilot}', f'values={values}']
+            f'replay={recording}', f'pilot={pilot}', f'values={values}'] + ([f'variant={variant}'] if variant else [])
     out = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=900)
     for line in out.stdout.splitlines():
         if line.startswith('REPLAY '):
@@ -55,6 +55,7 @@ def main():
     parser.add_argument('groups', nargs='+', help='recordings: files, folders, globs, or designer[:plan]')
     parser.add_argument('--pilot', default='rebuilt')
     parser.add_argument('--values', default='yes', choices=['yes', 'no'])
+    parser.add_argument('--variant', default='', help='a tuning variant from tools/variants/, such as a candidate weight')
     parser.add_argument('--since', help='with designer: only fights from this YYYY-MM-DD_HH-MM on')
     parser.add_argument('--parallel', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     args = parser.parse_args()
@@ -62,9 +63,9 @@ def main():
     groups = [group(g, args.since) for g in args.groups]
     every = [r for _, recs in groups for r in recs]
     with ThreadPoolExecutor(args.parallel) as pool:
-        results = dict(zip(every, pool.map(lambda r: replay(r, args.pilot, args.values), every)))
+        results = dict(zip(every, pool.map(lambda r: replay(r, args.pilot, args.values, args.variant), every)))
 
-    print(f'pilot {args.pilot}')
+    print(f'pilot {args.pilot}' + (f' with {args.variant}' if args.variant else ''))
     print(f'{"group (fights)":28} {"fidelity":>32} {"fights":>13}   {"agreement":>32} {"fights":>13}')
     for label, recs in groups:
         done = [results[r] for r in recs if results.get(r)]

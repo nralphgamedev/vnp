@@ -88,11 +88,13 @@ def passes(result, marks):
     return all(OPS[op](measure(result, path), value) for path, op, value in marks)
 
 
-def run_one(test_path, seconds, seed, pilot):
+def run_one(test_path, seconds, seed, pilot, variant=None):
     args = [GODOT, '--headless', '--path', ROOT, '--fixed-fps', '60', 'res://scripts/cheats/scenario.tscn', '--',
             f'test={test_path}', f'seed={seed}', f'maxtime={seconds}', 'report=10000000', 'log=none', 'mute=yes']
     if pilot != 'none':
         args += [f'pilot={pilot}', 'build=greedy']
+    if variant:
+        args.append(f'variant={variant}')
     try:
         out = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
     except subprocess.TimeoutExpired:
@@ -110,6 +112,7 @@ def main():
     parser.add_argument('--seeds', type=int, default=50)
     parser.add_argument('--parallel', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     parser.add_argument('--label', default='')
+    parser.add_argument('--variant', help='a tuning variant from tools/variants/, such as a candidate weight')
     parser.add_argument('--compare', help='an earlier results file to compare with')
     args = parser.parse_args()
 
@@ -121,7 +124,7 @@ def main():
             tests[name] = (path, json.load(f))
     jobs = [(name, seed) for name in names for seed in range(1, args.seeds + 1)]
     with ThreadPoolExecutor(args.parallel) as pool:
-        results = list(pool.map(lambda job: run_one(tests[job[0]][0], tests[job[0]][1].get('seconds', 20), job[1], args.pilot), jobs))
+        results = list(pool.map(lambda job: run_one(tests[job[0]][0], tests[job[0]][1].get('seconds', 20), job[1], args.pilot, args.variant), jobs))
 
     earlier = {}
     if args.compare:
@@ -129,7 +132,7 @@ def main():
             earlier = {t['name']: t for t in json.load(f)['tests']}
 
     summary = []
-    print(f'pilot {args.pilot}, {args.seeds} seeds; kept at {KEEP_SHARE:.0%} or more')
+    print(f'pilot {args.pilot}{" with " + args.variant if args.variant else ""}, {args.seeds} seeds; kept at {KEEP_SHARE:.0%} or more')
     print(f'{"test":32} {"pass":>7}  {"90% interval":>13}  {"mark":5}  earlier')
     for name in names:
         runs = [(seed, r) for (n, seed), r in zip(jobs, results) if n == name]
@@ -155,7 +158,7 @@ def main():
     stamp = datetime.datetime.now().strftime('%Y-%m-%d_%H%M%S')
     out = os.path.join(RESULTS, f'{stamp}_{args.pilot}{"_" + args.label if args.label else ""}.json')
     with open(out, 'w', encoding='utf-8', newline='') as f:
-        json.dump({'pilot': args.pilot, 'seeds': args.seeds, 'tests': summary}, f)
+        json.dump({'pilot': args.pilot, 'variant': args.variant, 'seeds': args.seeds, 'tests': summary}, f)
     print(f'results: {os.path.relpath(out, ROOT)}')
     return 0
 
