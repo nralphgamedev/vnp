@@ -27,6 +27,7 @@ import argparse
 import concurrent.futures
 import datetime
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -77,6 +78,17 @@ def measure(log, metric, log_path, measure_from):
     if kind == 'drones_at_end':
         return log['timeline'][-1]['drones']
     raise SystemExit(f'Unknown measure: {metric}')
+
+
+def pass_interval(k, n):
+    """A 90% Wilson interval for passing k of n seeds, as seeds out of n, so 8 of 10 reads as the 5 to 10 it could
+    be rather than a firm 80% (CLAUDE.md, Evidence before reporting a result)."""
+    if n == 0:
+        return 0, 0
+    z, p = 1.645, k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return round(n * max(0.0, centre - half)), round(n * min(1.0, centre + half))
 
 
 def passes(condition, value):
@@ -137,7 +149,7 @@ def main():
             results[name].append(value)
 
     print(f'\nBehaviour tests: pilot {args.pilot}' + (f', variant {args.variant}' if args.variant else '') + f', {args.seeds} seeds')
-    print(f'  {"test":<20} {"passed":>8}   each condition: median, mark, measure, seeds passing it')
+    print(f'  {"test":<20} {"passed [90%]":>15}   each condition: median, mark, measure, seeds passing it')
     failed = []
     for t in tests:
         runs = results[t['name']]
@@ -151,7 +163,8 @@ def main():
             failed.append(t['name'])
         parts = [f'{statistics.median(v[i] for v in runs):.2f} {mark(c)} {c["metric"]} ({sum(passes(c, v[i]) for v in runs)})'
                  for i, c in enumerate(cs)]
-        print(f'  {t["name"]:<20} {n:>3} of {len(runs):<2}   ' + '; '.join(parts) + ('' if ok else '   FAILS'))
+        low, high = pass_interval(n, len(runs))
+        print(f'  {t["name"]:<20} {n:>3} of {len(runs):<2} [{low}-{high}]   ' + '; '.join(parts) + ('' if ok else '   FAILS'))
     print(f'Logs: playtests/pilot_tests/{run}/')
     sys.exit(1 if failed else 0)
 

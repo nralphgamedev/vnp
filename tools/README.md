@@ -32,13 +32,13 @@ These launchers stay at the top so the commands don't change. Everything else is
 
 - `compare_to_designer.py`: compares a batch's pilot fights with the designer's fights at the same fight times, and prints the GAP (smaller is closer).
 - `replay_fidelity.py`: checks the harness's `replay=` rebuilds what a pilot saw faithfully: a rebuilt pilot flies live, its recording is replayed through the same mind, and each live pick is scored by the replayed decision.
-- `compare_behaviour.py`: compares how the designer and pilots move, from whole-fight recordings (pilot fights recorded with `batch.py --record N`): time at full speed, the nearest enemy, enemies within the drones' reach, distance from the fighting drones, harvesting on the move or parked, by phase of the fight.
+- `compare_behaviour.py`: compares how the designer and pilots move, from whole-fight recordings (pilot fights recorded with `batch.py --record N`): time at full speed, the nearest enemy, enemies within the drones' reach, distance from the fighting drones, harvesting on the move or parked, by phase of the fight, each with a 90% interval; a group of fewer than 10 fights is marked too few to judge.
 - `calibrate_pilot.py`: the unattended search over a pilot's settings, scored by that gap (see the run review spec, Automatic calibration, and `docs/dev/calibration/JOURNAL.md`), or with `--target results` by wins and survival, for the ceiling pilot (the pilot spec's stage 6). `--plan`, `--asteroids`, `--weapons` and `--drone-weapons` calibrate on fights set up like the designer's on one plan.
 - `calibrate_build.py`: fits the Designer build's upgrade weights to the designer's picks in their logs, described in the terms of the pilot's upgrade decision and fitted by Arbiter's training tool (`arbiter/training/fit_choices.py`).
 
 ## `pilot_tests/`
 
-- `run_tests.py`: the pilot's behaviour tests: set-up situations (`tests.json`: the harness's arguments, usually `quiet=yes` with `spawn=` groups, a measure from the fight log and a pass mark), each played on ten seeds, printed as one table of pass rates. `--pilot`, `--variant`, `--only`, `--seeds`.
+- `run_tests.py`: the pilot's behaviour tests: set-up situations (`tests.json`: the harness's arguments, usually `quiet=yes` with `spawn=` groups, a measure from the fight log and a pass mark), each played on ten seeds, printed as one table of pass rates, each with a 90% interval. `--pilot`, `--variant`, `--only`, `--seeds`.
 
 ## `variants/`
 

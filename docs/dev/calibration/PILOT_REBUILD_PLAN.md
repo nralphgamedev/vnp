@@ -17,7 +17,7 @@ Rebuild the pilot's judgement layer from a small core, keeping Arbiter (percepti
 
 1. **Behaviour tests:** set-up situations in the scenario harness, each with a pass mark, run on ten seeds. They say whether the behaviour does what it is for, which a batch can't.
 2. **Agreement with the designer's moments:** each recorded moment's view rebuilt, the pilot asked what it would do, and the answer compared with what the designer did next. Thousands of moments a fight, so it needs no batch, and it stays valid evidence when tuning changes.
-3. **Batches,** at milestones only: large, new pilot against the old on the same seeds, with uncertainty given.
+3. **Real fights,** for every rung (see when a rung is kept): recorded fights compared with the designer's, and batches, all with their intervals; large batches at milestones.
 
 Rules for the new pilot:
 - **No switches:** every want is always on, scaled by continuous judgements (pressure, drones, health) rather than turned on and off.
@@ -61,8 +61,10 @@ Each rung is one or two chunks; each chunk ends with the stage check, a commit, 
 A rung is kept when:
 - its tests pass on at least 8 of 10 seeds;
 - no earlier test drops below that;
-- agreement with the designer's moments doesn't fall;
-- a quick batch shows no crash or collapse of wins.
+- agreement with the designer's moments doesn't fall (`tools/calibration/agreement.py`, over every designer fight recorded in full);
+- its effect shows in real fights: at least 20 recorded fights on each plan it is meant to change (`batch.py --record 20`) move `compare_behaviour.py`'s table toward the designer's by more than its intervals, and batch results (`compare_variants.py`, 100 or more fights a side) fall by no more than theirs.
+
+Passing its tests alone doesn't keep a rung: milestone 1 found every test passing while real fights didn't follow, since the tests' situations weren't the ones that break drones (CLAUDE.md, Evidence before reporting a result). Until a rung's real-fight check is done, its results are reported as provisional.
 
 Otherwise its change is reverted, and the journal says why.
 
