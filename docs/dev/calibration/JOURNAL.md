@@ -141,3 +141,13 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 - Agreement baseline with the designer's fully recorded moments: Pincer 13.1% [12.6-13.6] of 12,689, Dense 10.1% [9.6-10.7] of 8,727 (exact path of 49; the pilot against its own fights scores 42%, the ceiling of this strict measure). Intervals pool correlated moments, so treat them as narrower than they are.
 - Tests unchanged at 50/50 each (`--compare` the rung 1 baseline); old pilot unchanged; plain stage check passes. No game code changed.
 - **Next:** chunk 4, rung 1's real-fight baseline: 20 recorded rebuilt-pilot fights on Pincer and on Dense, `compare_behaviour.py` against the designer (still under 5 full designer fights on each), kept as the reference rung 2 must move. Then rung 2.
+
+### 2026-11-28: rung 1, chunk 4: the real-fight baseline (rung 1 done)
+
+- Designer fights since setup: 3 more Pincer, 1 more Dense. Fully recorded on the current tuning (`--since=2026-11-28_11-00`, the reference set from here): **Pincer 5, Dense 4**. Pincer can be judged; Dense needs one more (asked).
+- Recorded, 20 fights a plan, same seeds: rebuilt (`*_pr2-rung1-real`) and old expert (`*_pr2-rung1-real-expert`). `compare_behaviour.py`, whole fight, designer / rebuilt / old expert:
+  - Pincer: full speed 80% / 65% / 71%; nearest 9.5 / 7.8 / 10.0; in reach 4.1 / 7.3 / 6.9; from drones 13.2 / 12.0 / 13.0; harvest moving 44% / 28% / 28%; parked 7% / 7% / 7%; drones 12 / 5 / 8.
+  - Dense (designer too few): full speed 74% / 61% / 70%; nearest 13.2 / 8.1 / 11.1; in reach 2.5 / 6.8 / 5.3; harvest moving 50% / 29% / 28%; drones 17 / 8 / 5.
+- Outcomes, provisional (20 fights): Pincer wins 18 / 17 of 20, alive at 5:00 12 / 17; Dense wins 10 / 13, alive 10 / 16 (rebuilt / old).
+- Rung 1 done: tests 50/50 each, fidelity 98.8%; this is the reference rung 2 must move toward the designer on Pincer (and Dense once it has 5 fights).
+- **Next:** rung 2, keeping moving and keeping what comes at drone reach: its tests first (a wave from one side while harvesting; a pincer), then the wants.
