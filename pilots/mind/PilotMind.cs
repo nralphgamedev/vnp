@@ -31,6 +31,8 @@ public sealed class PilotMind
 	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest;
 
 	private PilotView _view;
+	// How much it relies on its drones: their share of the cap.
+	private float _reliance;
 
 	// The material it would harvest at this decision: where it is, and how near counts as there.
 	private bool _hasTarget;
@@ -48,8 +50,8 @@ public sealed class PilotMind
 	{
 		_tHarm = _move.AddTerm("harm", p => -_planner.HarmOf(p) / Math.Max(1f, _view.Health));
 		_tHazard = _move.AddTerm("hazard", p => -_planner.ClosenessOf(p));
-		_tDrones = _move.AddTerm("drones", p => -_planner.AllyDangerOf(p));
-		_tHarvest = _move.AddTerm("harvest", HarvestTerm);
+		_tDrones = _move.AddTerm("drones", p => -_planner.AllyDangerOf(p) * _reliance);
+		_tHarvest = _move.AddTerm("harvest", p => _hasTarget ? HarvestTerm(p) : 0f);
 	}
 
 	/// <summary>Chooses a path from the view and returns it, or -1 if there is none. Its control is
@@ -68,11 +70,13 @@ public sealed class PilotMind
 				ControlRate = planning.ControlRate });
 		_planner.Assess(view.Threats, planning.HitRadius, mind.HazardClearance, planning.AllyRadius);
 
-		float reliance = view.DroneCap > 0 ? Math.Clamp((float)view.Drones / view.DroneCap, 0f, 1f) : 0f;
+		// The weights are the mind's own at every moment; judgements scale the terms' values instead, so weights can be
+		// fitted to recorded moments as one set.
+		_reliance = view.DroneCap > 0 ? Math.Clamp((float)view.Drones / view.DroneCap, 0f, 1f) : 0f;
 		_move.SetWeight(_tHarm, mind.HarmWeight);
 		_move.SetWeight(_tHazard, mind.HazardWeight);
-		_move.SetWeight(_tDrones, mind.DroneDangerWeight * reliance);
-		_move.SetWeight(_tHarvest, _hasTarget ? mind.HarvestWeight : 0f);
+		_move.SetWeight(_tDrones, mind.DroneDangerWeight);
+		_move.SetWeight(_tHarvest, mind.HarvestWeight);
 		int best = _move.Choose(_planner.Count);
 		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
 		int stop = _planner.Count - 1;

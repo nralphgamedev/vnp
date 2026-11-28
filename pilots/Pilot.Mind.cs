@@ -20,6 +20,15 @@ public partial class Pilot
 
 	public bool FliesMind => Skill.Mind != null;
 
+#if RECORDING
+	/// <summary>Raised as the rebuilt pilot decides, after choosing and before its stick moves, so a whole-fight
+	/// recording can take the moment it decided from, with its pick, for checking the replay against.</summary>
+	public event System.Action<Pilot> MindDecided;
+
+	/// <summary>The stick of the path it chose at its latest decision, before any wander.</summary>
+	public Vector2 PickedControl { get; private set; }
+#endif
+
 	private void DecideByMind()
 	{
 		_mind ??= new PilotMind();
@@ -30,6 +39,10 @@ public partial class Pilot
 		int best = _mind.Decide(_view, Skill.Mind, PlanningOf(Skill));
 		ChosenPath = best;
 		Vector2 control = best >= 0 ? _mind.Planner.Control(best).ToGodot() : Vector2.Zero;
+#if RECORDING
+		PickedControl = control;
+		MindDecided?.Invoke(this);
+#endif
 		if (Skill.WanderDegrees > 0f && control.LengthSquared() > 0.0001f)
 		{
 			float wander = Mathf.DegToRad(Skill.WanderDegrees);

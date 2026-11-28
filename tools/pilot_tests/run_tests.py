@@ -34,9 +34,14 @@ def binomial_cdf(k, n, p):
     """P(X <= k) for X ~ Binomial(n, p)."""
     if k < 0:
         return 0.0
-    if k >= n:
+    if k >= n or p <= 0.0:
         return 1.0
-    return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k + 1))
+    if p >= 1.0:
+        return 0.0
+    # In logs, so it holds for the thousands of moments a replay judges.
+    lp, lq, ln = math.log(p), math.log1p(-p), math.lgamma(n + 1)
+    return min(1.0, sum(math.exp(ln - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * lp + (n - i) * lq)
+                        for i in range(k + 1)))
 
 
 def interval(k, n, level=0.90):
