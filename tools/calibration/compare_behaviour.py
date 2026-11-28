@@ -20,6 +20,8 @@ Measures, at every recorded moment (ten a second), then summed over each group's
 - harvest moving / parked: harvesting (as the run review judges it) at half its move speed or more, or under
   a third of it;
 - drones: the median number of drones.
+Each comes with a 90% interval from resampling fights, and a group of fewer than 10 fights is marked too few
+to judge by: its numbers are provisional (CLAUDE.md, Evidence before reporting a result).
 Recordings from before 2026-11-28 don't say which enemies are chasing, so every enemy counts there (marked *).
 Both nearest and in reach look only within 48 units of the VNP, the reach of those older recordings, so old and
 new recordings compare fairly.
@@ -31,6 +33,7 @@ import gzip
 import json
 import math
 import os
+import random
 import re
 import statistics
 import sys
@@ -80,10 +83,11 @@ def group(arg, since):
     return label, recordings_in(os.path.join(ROOT, path) if not os.path.isabs(path) else path)
 
 
-def moments(rec):
-    """Every recorded moment's measures, with the fight's activity track from its log."""
+def moments(rec, shortest=60):
+    """Every recorded moment's measures, with the fight's activity track from its log; None for a fight of
+    <shortest> seconds or less."""
     log = json.load(open(log_for(rec), encoding='utf-8'))
-    if log['outcome']['time'] <= 60:
+    if log['outcome']['time'] <= shortest:
         return None, False
     maps = log.get('maps') or {}
     track, activities = maps.get('track') or [], maps.get('activities') or []
@@ -115,16 +119,46 @@ def moments(rec):
     return out, knows_chasing
 
 
-def summary(ms):
-    def median(key):
-        values = [m[key] for m in ms if m[key] is not None]
-        return statistics.median(values) if values else None
-    n = len(ms)
-    return {'full': sum(m['full'] for m in ms) / n, 'nearest': median('nearest'),
-            'in_reach': sum(m['in_reach'] for m in ms) / n, 'from_drones': median('from_drones'),
-            'moving_harvest': sum(m['moving_harvest'] for m in ms) / n,
-            'parked_harvest': sum(m['parked_harvest'] for m in ms) / n, 'drones': median('drones')}
+FEW = 10        # Fewer fights than this in a group are too few to judge by.
+RESAMPLES = 300
+WIDTH = 30
+COLUMN = 16
+# Each measure: its title, its key in a moment, and how it is summed over moments: a share or mean over every moment,
+# or a median of the moments that have it.
+MEASURES = [('full speed', 'full', 'share'), ('nearest', 'nearest', 'median'), ('in reach', 'in_reach', 'mean'),
+            ('from drones', 'from_drones', 'median'), ('harvest moving', 'moving_harvest', 'share'),
+            ('parked', 'parked_harvest', 'share'), ('drones', 'drones', 'median')]
 
+
+def with_interval(fights, key, kind):
+    """The measure over these fights' moments, and a 90% interval from resampling the fights. A share or mean is
+    pooled over every moment; for a median, the interval resamples each fight's own median, an approximation that
+    keeps it quick."""
+    rng = random.Random(0)
+    if kind in ('share', 'mean'):
+        sums = [(sum(m[key] for m in f), len(f)) for f in fights]
+        value = sum(a for a, _ in sums) / sum(n for _, n in sums)
+        draws = []
+        for _ in range(RESAMPLES):
+            pick = rng.choices(sums, k=len(sums))
+            draws.append(sum(a for a, _ in pick) / sum(n for _, n in pick))
+    else:
+        values = [m[key] for f in fights for m in f if m[key] is not None]
+        if not values:
+            return None, None, None
+        value = statistics.median(values)
+        per_fight = [statistics.median(v) for v in ([m[key] for m in f if m[key] is not None] for f in fights) if v]
+        draws = [statistics.median(rng.choices(per_fight, k=len(per_fight))) for _ in range(RESAMPLES)]
+    draws.sort()
+    return value, draws[int(0.05 * RESAMPLES)], draws[int(0.95 * RESAMPLES) - 1]
+
+
+def cell(value, low, high, kind):
+    if value is None:
+        return '-'
+    if kind == 'share':
+        return f'{100 * value:.0f}% [{100 * low:.0f}-{100 * high:.0f}]'
+    return f'{value:.1f} [{low:.1f}-{high:.1f}]'
 
 def main():
     since = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--since=')), None)
@@ -146,20 +180,24 @@ def main():
         groups.append((label + ('' if all_known else ' *'), fights))
     if not groups:
         return
-    width = max(len(g[0]) for g in groups) + 12
-    fmt = lambda v, pct=False, dec=1: '-' if v is None else (f'{100 * v:.0f}%' if pct else f'{v:.{dec}f}')
     for name, start, end in PHASES:
-        print(f'\n{name}')
-        print(f'  {"group (fights)":<{width}} full speed  nearest  in reach  from drones  harvest moving  parked  drones')
+        print()
+        print(name)
+        print(f'  {"group (fights)":<{WIDTH}} ' + '  '.join(f'{title:>{COLUMN}}' for title, _, _ in MEASURES))
         for label, fights in groups:
-            ms = [m for f in fights for m in f if start <= m['time'] < end]
-            if not ms:
+            phase = [[m for m in f if start <= m['time'] < end] for f in fights]
+            phase = [f for f in phase if f]
+            if not phase:
                 continue
-            s = summary(ms)
-            alive = sum(1 for f in fights if any(start <= m['time'] < end for m in f))
-            print(f'  {label + f" ({alive})":<{width}} {fmt(s["full"], True):>10}  {fmt(s["nearest"]):>7}  '
-                  f'{fmt(s["in_reach"]):>8}  {fmt(s["from_drones"]):>11}  {fmt(s["moving_harvest"], True):>14}  '
-                  f'{fmt(s["parked_harvest"], True):>6}  {fmt(s["drones"], dec=0):>6}')
+            flag = '' if len(phase) >= FEW else ' too few'
+            cells = []
+            for title, key, kind in MEASURES:
+                value, low, high = with_interval(phase, key, kind)
+                cells.append(cell(value, low, high, kind))
+            print(f'  {(label + f" ({len(phase)}){flag}")[:WIDTH]:<{WIDTH}} ' + '  '.join(f'{c:>{COLUMN}}' for c in cells))
+    print()
+    print(f'Each measure with a 90% interval from resampling fights. Groups of fewer than {FEW} fights are marked "too few":')
+    print('their numbers are provisional (CLAUDE.md, Evidence before reporting a result).')
 
 
 if __name__ == '__main__':

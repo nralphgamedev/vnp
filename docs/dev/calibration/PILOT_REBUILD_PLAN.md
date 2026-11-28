@@ -1,11 +1,13 @@
 # Rebuilding the pilot, one tested behaviour at a time: plan for an unattended run
 
-Agreed with the designer, 2026-11-28. Run by `/loop` on the branch `calibration/pilot-rebuild`, in a worktree of its own, under CLAUDE.md's "Unattended work on calibration branches" as widened below, with every chunk recorded in `JOURNAL.md` beside this file. A run reads this plan and the journal's last entry, and carries on from there.
+Agreed with the designer, 2026-11-28. Run by `/loop` on the branch `calibration/pilot-rebuild-2`, in a worktree of its own, under CLAUDE.md's "Unattended work on calibration branches" as widened below, with every chunk recorded in `JOURNAL.md` beside this file, in a section of its own ("The pilot rebuild, second pass"). A run reads this plan and that section's last entry, and carries on from there.
+
+**This is a blind rerun.** A first pass of this plan ran on `calibration/pilot-rebuild`, and is kept there for the designer to compare with afterwards. This run starts from the same point with stricter guards (CLAUDE.md's "Evidence before reporting a result", intervals in the tools, and the real-fight keep-rule below), to find out whether the guards lead to the right wants and weights on their own. So it doesn't read that branch, its worktree (`F:\GameDev\vnp-pilot-rebuild`) or anything written there, until the designer compares the two.
 
 ## Why: the issues
 
 - **Settings can't reach the gap.** The 2026-11-22 calibration run searched 17 settings over three passes; the 2026-11-28 Pincer investigation tried fifteen variants and three new behaviours as settings. Both ended where they started: by 3:00 on Pincer the designer has about 26 drones and the pilot 2 to 5. Both concluded the gap is behaviour no setting expresses.
-- **66 hand-set settings, and switches that override scoring.** Committing to material turns off every want but harvesting until an enemy is within half its fighting distance; holding still, all-or-nothing withdrawing and regrouping switch wants off the same way. In one Pincer fight a small wave walked up to a pilot committed to a rock and took 9 of its 15 drones in 5 seconds. Most settings were tuned by eye against older versions of the game.
+- **48 hand-set settings, and switches that override scoring.** Committing to material turns off every want but harvesting until an enemy is within half its fighting distance; holding still, all-or-nothing withdrawing and regrouping switch wants off the same way. In one Pincer fight a small wave walked up to a pilot committed to a rock and took 9 of its 15 drones in 5 seconds. Most settings were tuned by eye against older versions of the game.
 - **Results were the only test.** Batches are noisy (30-fight gains vanished at 500) and far downstream: when a setting failed, nothing said whether it hadn't changed the pilot's movement or had changed it in a way that doesn't matter.
 - **One pilot does two jobs:** standing in for the designer, and probing whether the balance is broken.
 
@@ -15,9 +17,9 @@ What the designer does instead, from their Pincer recording: moves at full speed
 
 Rebuild the pilot's judgement layer from a small core, keeping Arbiter (perception, path planning, the decision core) and the upgrade picks. Each behaviour is added on its own and kept only when three checks say it works:
 
-1. **Behaviour tests:** set-up situations in the scenario harness, each with a pass mark, run on ten seeds. They say whether the behaviour does what it is for, which a batch can't.
-2. **Agreement with the designer's moments:** each recorded moment's view rebuilt, the pilot asked what it would do, and the answer compared with what the designer did next. Thousands of moments a fight, so it needs no batch, and it stays valid evidence when tuning changes.
-3. **Batches,** at milestones only: large, new pilot against the old on the same seeds, with uncertainty given.
+1. **Behaviour tests:** set-up situations in the scenario harness, each with a pass mark, run on ten seeds, each pass count given with its interval. They say whether the behaviour does what it is for in the test's situation, which a batch can't; they don't say it works in real fights.
+2. **Agreement with the designer's moments:** each recorded moment's view rebuilt, the pilot asked what it would do, and the answer compared with what the designer did next, over every designer fight recorded in full. Thousands of moments a fight, so it needs no batch, and it stays valid evidence when tuning changes.
+3. **Real fights,** for every rung: recorded pilot fights compared with the designer's (`compare_behaviour.py`) and batches (`compare_variants.py`), all with their intervals; large batches at milestones.
 
 Rules for the new pilot:
 - **No switches:** every want is always on, scaled by continuous judgements (pressure, drones, health) rather than turned on and off.
@@ -34,7 +36,7 @@ The old pilot stays selectable until the new one replaces it, as in the last reb
    - `check_recording_full.py` and `MapDrawer` updated.
 1. **`tools/calibration/compare_behaviour.py`:** a designer's recordings against pilots', by fight phase, in one short table: time at full speed, distance to the nearest enemy, enemies within the drones' reach, distance from the fighting drones, harvesting on the move against parked. `batch.py --record N` records N pilot fights per combination. Variant comparisons print their uncertainty.
 2. **Commit on the designer's say-so;** the designer keeps playing on main as usual. A few Pincer and Dense fights give the comparisons their target.
-3. **The worktree:** `F:\GameDev\vnp-pilot-rebuild` on `calibration/pilot-rebuild`, so the designer keeps playing main in `vnp\` meanwhile. Its `playtests\` is a junction to `vnp\playtests\`. The unattended marker goes in the worktree's own git directory (`git rev-parse --git-dir`), where the shared pre-push hook looks; check that a push to main is refused before starting.
+3. **The worktree:** `F:\GameDev\vnp-pilot-rebuild-2` on `calibration/pilot-rebuild-2`, so the designer keeps playing main in `vnp\` meanwhile. Its `playtests\` is a junction to `vnp\playtests\`. The unattended marker goes in the worktree's own git directory (`git rev-parse --git-dir`), where the shared pre-push hook looks; check that a push to main is refused before starting.
 
 ## Rungs: the loop
 
@@ -61,8 +63,10 @@ Each rung is one or two chunks; each chunk ends with the stage check, a commit, 
 A rung is kept when:
 - its tests pass on at least 8 of 10 seeds;
 - no earlier test drops below that;
-- agreement with the designer's moments doesn't fall;
-- a quick batch shows no crash or collapse of wins.
+- agreement with the designer's moments doesn't fall beyond its noise, over every designer fight recorded in full;
+- its effect shows in real fights: at least 20 recorded fights on each plan it is meant to change (`batch.py --record 20`) move `compare_behaviour.py`'s table toward the designer's by more than its intervals, against at least 10 of the designer's fights on that plan, and batch results (`compare_variants.py`, 100 or more fights a side) fall by no more than theirs.
+
+Passing its tests alone doesn't keep a rung, and until its real-fight check is done its results are reported as provisional (CLAUDE.md, Evidence before reporting a result). With fewer than 10 designer fights on a plan, ask the designer for more before judging a rung on it.
 
 Otherwise its change is reverted, and the journal says why.
 
@@ -87,7 +91,7 @@ Otherwise its change is reverted, and the journal says why.
 
 The designer starts it from a Claude Code session in `F:\GameDev`, as usual, so the session has the project's permissions (a session started inside the worktree wouldn't):
 
-    /loop continue the pilot rebuild in F:\GameDev\vnp-pilot-rebuild on calibration/pilot-rebuild, following docs/dev/calibration/PILOT_REBUILD_PLAN.md there (which widens CLAUDE.md's unattended rules for this run) and the journal
+    /loop continue the pilot rebuild in F:\GameDev\vnp-pilot-rebuild-2 on calibration/pilot-rebuild-2, following docs/dev/calibration/PILOT_REBUILD_PLAN.md there (which widens CLAUDE.md's unattended rules for this run) and the journal
 
 Every command of the run works in the worktree, never in `vnp\`. Each iteration does one chunk, then wakes again in about a minute. When a stopping rule applies it ends the loop and says why.
 
