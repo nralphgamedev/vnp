@@ -1,0 +1,43 @@
+using Godot;
+
+/// <summary>
+/// The rebuilt pilot's wants: a weight for each, and a shape value only where a behaviour test needs one
+/// (docs/dev/calibration/PILOT_REBUILD_PLAN.md). Every want is always on, scaled by continuous judgements rather
+/// than switched on and off. A skill level flies the rebuilt pilot when it names one of these (PilotDefinition.Mind);
+/// how it sees and plans (reaction, awareness, look-ahead, paths, attention) stays in the skill level.
+/// Files sit beside the code in res://pilots/mind/.
+/// </summary>
+[GlobalClass]
+public partial class MindDefinition : Resource
+{
+	/// <summary>Stays the same if the name changes.</summary>
+	[Export] public string Id;
+
+	/// <summary>How much it minds harm a path would take, as a share of its health now, so the same hit matters
+	/// more at low health.</summary>
+	[ExportGroup("Weights")]
+	[Export] public float HarmWeight = 10f;
+
+	/// <summary>How much it minds coming close to hazards that hurt it, such as a contact enemy's body, a Lancer's
+	/// line or a shot: up to 1 a hazard, at its edge, falling to nothing at HazardClearance.</summary>
+	[Export] public float HazardWeight = 2f;
+
+	/// <summary>How much it minds its drones riding into hazards that hurt them, such as a drone eater's reach,
+	/// scaled by how much it relies on them (their share of the cap).</summary>
+	[Export] public float DroneDangerWeight = 1f;
+
+	/// <summary>How strongly it closes on the material it would harvest, per full-speed look-ahead of progress.</summary>
+	[Export] public float HarvestWeight = 1f;
+
+	/// <summary>How far from a hazard's edge it starts minding it.</summary>
+	[ExportGroup("Shapes")]
+	[Export] public float HazardClearance = 5f;
+
+	/// <summary>Material's pull is its worth's square root over its distance plus this: lower makes the nearest
+	/// rock win more often, higher lets a rich rock farther off win. Behaviour test: harvests the best material.</summary>
+	[Export] public float HarvestNearness = 10f;
+
+	/// <summary>How far into the beam's reach it closes before it counts as there, as a share of the reach, so
+	/// drifting a little doesn't break the beam.</summary>
+	[Export(PropertyHint.Range, "0.1,1,0.01")] public float HoldWithinBeam = 0.6f;
+}

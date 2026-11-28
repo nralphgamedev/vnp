@@ -35,6 +35,12 @@ These launchers stay at the top so the commands don't change. Everything else is
 - `calibrate_pilot.py`: the unattended search over a pilot's settings, scored by that gap (see the run review spec, Automatic calibration, and `docs/dev/calibration/JOURNAL.md`), or with `--target results` by wins and survival, for the ceiling pilot (the pilot spec's stage 6). `--plan`, `--asteroids`, `--weapons` and `--drone-weapons` calibrate on fights set up like the designer's on one plan.
 - `calibrate_build.py`: fits the Designer build's upgrade weights to the designer's picks in their logs, described in the terms of the pilot's upgrade decision and fitted by Arbiter's training tool (`arbiter/training/fit_choices.py`).
 
+## `pilot_tests/`
+
+For the pilot rebuild (`docs/dev/calibration/PILOT_REBUILD_PLAN.md`).
+
+- `old_pilot_unchanged.py`: checks that the old pilot's fights haven't changed while the rebuilt pilot (skill level `rebuilt`) is built beside it: the expert on five seeds, traced, against traces saved with `--save` before the rebuild.
+
 ## `variants/`
 
 Tuning variants, one text file per variant, applied on top of the tuning files with `variant=NAME` (harness) or `--variants base,NAME` (batches). See `scripts/cheats/playtesting/TuningVariant.cs` for the format.

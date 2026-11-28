@@ -114,3 +114,13 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 - The plain stage check passes in the worktree.
 - Designer fights recorded in full (with which enemies chase), all from 2026-11-28: Pincer 2, Dense 3. Older recordings without that: Pincer 1, Dense 14 (2026-11-27). That's under 5 on each plan, so more were asked for at setup; until there are 5, no rung is judged on that plan's real fights.
 - **Next:** rung 1, foundation, chunk 1: the new pilot beside the old one, chosen by skill level, reading the fight through a view it builds each decision.
+
+### 2026-11-28: rung 1, chunk 1: the rebuilt pilot, a pure harvester (built, not yet judged)
+
+- Skill level `rebuilt` flies it (`PilotDefinition.Mind` → `pilots/mind/designer_like.tres`); other levels fly the old pilot. Code in `pilots/mind/` and `pilots/Pilot.Mind.cs`.
+- It reads only a `PilotView` filled each decision with what a recording keeps; what counts as seen (on screen by the steady corners, within awareness; hazards by their area's position) is decided in the view, so a recorded moment can rebuild it. Memoryless: the harvest target is chosen afresh by pull (√worth over distance + `HarvestNearness`). No overlooking, wander or noise yet; ties stay put.
+- Terms: harm, hazard closeness, drone danger × drones/cap, harvest. Weights start from the expert's equivalents.
+- Game code changed: `CameraRig.SteadyCorner` is no longer inside `#if RECORDING` (read-only; the live view needs it).
+- Checks: plain stage check passes; old pilot unchanged on 5 seeds (`tools/pilot_tests/old_pilot_unchanged.py`, baseline in `playtests/pilot/pr2-old-pilot-traces/`). One Pincer fight on seed 1 ran to the end without errors: a smoke test only, nothing judged on it.
+- **Next:** chunk 2, the behaviour tests (`tools/pilot_tests/`, scenarios as data, 50 seeds, pass rates with intervals) and rung 1's three: dodges a Lancer's line, never touches a contact enemy, harvests the best material in reach.
+- **For the replay (chunk 3):** recordings don't carry the stick; add it to the recorder, and for pilot fights take a frame at each decision so the replayed pick can be compared.

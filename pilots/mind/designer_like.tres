@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MindDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://pilots/mind/MindDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+Id = "designer_like"
+HarmWeight = 10.0
+HazardWeight = 2.0
+DroneDangerWeight = 1.0
+HarvestWeight = 1.0
+HazardClearance = 5.0
+HarvestNearness = 10.0
+HoldWithinBeam = 0.6

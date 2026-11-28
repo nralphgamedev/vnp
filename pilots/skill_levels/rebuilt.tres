@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PilotDefinition" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://pilots/PilotDefinition.cs" id="1_script"]
+[ext_resource type="Resource" path="res://pilots/mind/designer_like.tres" id="2_mind"]
+
+[resource]
+script = ExtResource("1_script")
+Id = "rebuilt"
+Name = "Rebuilt"
+Mind = ExtResource("2_mind")
+ReactionSeconds = 0.12
+AwarenessRadius = 80.0
+WanderDegrees = 0.0
+LookAheadSeconds = 1.0
+PathDirections = 16
+Attention = 64
+PickNoise = 0.1
+UpgradeDecisionSeconds = 0.5

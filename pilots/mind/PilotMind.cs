@@ -1,0 +1,125 @@
+using System;
+using NVector2 = System.Numerics.Vector2;
+
+/// <summary>
+/// The rebuilt pilot's judgement (docs/dev/calibration/PILOT_REBUILD_PLAN.md): it reads one PilotView and nothing
+/// else, so it decides the same from the live fight or a recorded moment, and remembers nothing between decisions.
+/// Arbiter's planner tries short paths from where it is, and the decision core scores them by its wants, each always
+/// on: harm a path would take, coming close to hazards, danger to its drones, and closing on the material it would
+/// harvest. Behaviours are added one at a time, each kept only when its tests, agreement with the designer's moments
+/// and real fights say it works.
+/// </summary>
+public sealed class PilotMind
+{
+	/// <summary>How it plans, from its skill level and the game's tuning.</summary>
+	public struct Planning
+	{
+		public float LookAheadSeconds;
+		public int Directions;
+		public int Attention;
+		public float Acceleration, Deceleration;
+		/// <summary>How quickly its stick moves to a new direction, in full turns a second.</summary>
+		public float ControlRate;
+		/// <summary>The VNP's own size, for hazards reaching it.</summary>
+		public float HitRadius;
+		/// <summary>How far round it its drones ride, for hazards reaching them.</summary>
+		public float AllyRadius;
+	}
+
+	private readonly Arbiter.PathPlanner _planner = new();
+	private readonly Arbiter.Decision _move = new("move");
+	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest;
+
+	private PilotView _view;
+
+	// The material it would harvest at this decision: where it is, and how near counts as there.
+	private bool _hasTarget;
+	private int _targetId;
+	private NVector2 _targetAt;
+	private float _targetReach;
+
+	public Arbiter.PathPlanner Planner => _planner;
+	public Arbiter.Decision Move => _move;
+
+	/// <summary>The material it would harvest at its latest decision, by ID, or 0 for none.</summary>
+	public int TargetId => _hasTarget ? _targetId : 0;
+
+	public PilotMind()
+	{
+		_tHarm = _move.AddTerm("harm", p => -_planner.HarmOf(p) / Math.Max(1f, _view.Health));
+		_tHazard = _move.AddTerm("hazard", p => -_planner.ClosenessOf(p));
+		_tDrones = _move.AddTerm("drones", p => -_planner.AllyDangerOf(p));
+		_tHarvest = _move.AddTerm("harvest", HarvestTerm);
+	}
+
+	/// <summary>Chooses a path from the view and returns it, or -1 if there is none. Its control is
+	/// <c>Planner.Control(path)</c>.</summary>
+	public int Decide(PilotView view, MindDefinition mind, in Planning planning)
+	{
+		_view = view;
+		ChooseHarvestTarget(view, mind);
+
+		_planner.Horizon = Math.Max(0.2f, planning.LookAheadSeconds);
+		_planner.Steps = Math.Max(4, (int)MathF.Round(_planner.Horizon / 0.1f));
+		_planner.Directions = Math.Max(4, planning.Directions);
+		_planner.Attention = planning.Attention;
+		_planner.Build(new Arbiter.Motion { Position = view.Position, Velocity = view.Velocity, Control = view.Control },
+			new Arbiter.Mover { MaxSpeed = view.MoveSpeed, Acceleration = planning.Acceleration, Deceleration = planning.Deceleration,
+				ControlRate = planning.ControlRate });
+		_planner.Assess(view.Threats, planning.HitRadius, mind.HazardClearance, planning.AllyRadius);
+
+		float reliance = view.DroneCap > 0 ? Math.Clamp((float)view.Drones / view.DroneCap, 0f, 1f) : 0f;
+		_move.SetWeight(_tHarm, mind.HarmWeight);
+		_move.SetWeight(_tHazard, mind.HazardWeight);
+		_move.SetWeight(_tDrones, mind.DroneDangerWeight * reliance);
+		_move.SetWeight(_tHarvest, _hasTarget ? mind.HarvestWeight : 0f);
+		int best = _move.Choose(_planner.Count);
+		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
+		int stop = _planner.Count - 1;
+		if (best >= 0 && _planner.IncludeStop && _move.TotalOf(stop) >= _move.TotalOf(best) - 1e-6f)
+			best = stop;
+		return best;
+	}
+
+	/// <summary>
+	/// The material with the most pull from where it is: its worth's square root (mass, with debris valued as
+	/// Debris reward upgrades make it) over its distance plus HarvestNearness. Chosen afresh each decision, from the
+	/// view alone; heading for a rock raises its pull over the others, so it doesn't dither between them.
+	/// </summary>
+	private void ChooseHarvestTarget(PilotView view, MindDefinition mind)
+	{
+		_hasTarget = false;
+		float bestPull = 0f;
+		foreach (PilotView.Material m in view.Materials)
+		{
+			float worth = m.Mass * (m.IsAsteroid ? 1f : Math.Max(0f, view.DebrisValue));
+			if (worth <= 0f)
+				continue;
+			float reach = m.Radius + view.BeamRange * mind.HoldWithinBeam;
+			float gap = Math.Max(0f, NVector2.Distance(view.Position, m.Position) - reach);
+			float pull = MathF.Sqrt(worth) / (gap + Math.Max(0.01f, mind.HarvestNearness));
+			if (pull > bestPull)
+			{
+				bestPull = pull;
+				_hasTarget = true;
+				_targetId = m.Id;
+				_targetAt = m.Position;
+				_targetReach = reach;
+			}
+		}
+	}
+
+	/// <summary>Closing on the harvest target: how much a path closes the gap to holding distance, as a share of the
+	/// farthest it could go, so a path that overshoots past the rock scores worse than one that stops beside it.</summary>
+	private float HarvestTerm(int p)
+	{
+		float Gap(NVector2 at) => Math.Max(0f, NVector2.Distance(at, _targetAt) - _targetReach);
+		return (Gap(_planner.Start.Position) - Gap(_planner.End(p))) / _planner.MaxTravel;
+	}
+
+	/// <summary>Its latest decision in a line: the target and the best few paths with the terms that scored them.</summary>
+	public string Explain() =>
+		$"target {(_hasTarget ? _targetId.ToString() : "none")} | seen: enemies {_view.Enemies.Count}, material {_view.Materials.Count}, " +
+		$"hazards {_view.Threats.Hazards.Length} | drones {_view.Drones}/{_view.DroneCap} | health {_view.Health:0} | " +
+		$"paths: {_move.Explain(3, _planner.Describe)}";
+}

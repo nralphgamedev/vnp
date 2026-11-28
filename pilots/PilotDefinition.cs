@@ -16,6 +16,11 @@ public partial class PilotDefinition : Resource
 
 	[Export] public string Name;
 
+	/// <summary>The rebuilt pilot's wants (docs/dev/calibration/PILOT_REBUILD_PLAN.md). When set, this skill level
+	/// flies the rebuilt pilot, which reads only its reaction, awareness, wander, planning and upgrade settings here;
+	/// when empty, the planning pilot flies, with every setting below.</summary>
+	[Export] public MindDefinition Mind;
+
 	/// <summary>Seconds between its decisions about where to move. Lower reacts faster. It is varied a little
 	/// each time, so decisions don't fall in lockstep.</summary>
 	[ExportGroup("Seeing and reacting")]

@@ -101,7 +101,10 @@ public partial class Pilot : Node, IVnpController
 		_sinceDecision += dt;
 		if (_decisionTimer <= 0f)
 		{
-			Decide(_sinceDecision);
+			if (Skill.Mind != null)
+				DecideByMind();
+			else
+				Decide(_sinceDecision);
 			_sinceDecision = 0f;
 			_decisionTimer = Skill.ReactionSeconds * Rng.Range(0.8f, 1.2f);
 		}
