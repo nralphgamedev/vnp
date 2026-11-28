@@ -21,6 +21,7 @@ using System.Reflection;
 ///                      on ANGLE (0 along +x, 90 along +y), such as a wave from one side. Repeat for several
 ///                      types or sides. ID "all" spawns that many groups of every enemy type.
 ///   drones=N           add N drones, raising the cap to fit
+///   startdrones=N      start with N drones instead of StartingCount in drones.tres, such as 2 to test rebuilding
 ///   invulnerable       keep the VNP alive, for measuring
 ///   frames=N           how long to run (default 600, 10 seconds at 60 fps; with maxtime, long enough to reach it;
 ///                      watched in a window with neither, until the fight ends)
@@ -131,6 +132,7 @@ public partial class ScenarioRunner : Node
 	private string _pilotId;
 	private string _replay;
 	private bool _quiet;
+	private int _startDrones = -1;
 	private float _replayEvery = 0.5f;
 	private string _buildId = "greedy";
 	private int _offerOpenFor;
@@ -352,6 +354,8 @@ public partial class ScenarioRunner : Node
 			FightLog.NextVariant = _variant;
 			FightLog.NextVariantText = TuningVariant.Apply(_variant);
 		}
+		if (_startDrones >= 0)
+			Tuning.Drones.StartingCount = _startDrones; // In memory, for this run only, before the fight is made.
 		if (_replay != null)
 		{
 			// No fight: the recording is replayed through the pilot's mind (after any variant, so minds can be
@@ -420,6 +424,7 @@ public partial class ScenarioRunner : Node
 		["pilot"] = "a skill level from res://pilots/skill_levels/",
 		["replay"] = "a whole-fight recording, PATH.recording.json.gz, res:// or on disk",
 		["quiet"] = "yes or no",
+		["startdrones"] = "a whole number of drones to start with",
 		["replayevery"] = "seconds between replayed moments, such as 0.1 for every recorded picture",
 		["build"] = "a build from res://pilots/builds/",
 		["frames"] = "a whole number of frames",
@@ -501,6 +506,7 @@ public partial class ScenarioRunner : Node
 					case "pilot": _pilotId = value; break;
 					case "replay": _replay = value; break;
 					case "quiet": _quiet = YesNo(value); break;
+					case "startdrones": _startDrones = int.Parse(value); break;
 					case "replayevery": _replayEvery = float.Parse(value, culture); break;
 					case "build": _buildId = value; break;
 					case "frames": _frames = int.Parse(value); _framesGiven = true; break;

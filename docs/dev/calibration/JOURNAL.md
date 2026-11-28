@@ -176,3 +176,11 @@ The run that `PILOT_REBUILD_PLAN.md` describes, in the worktree `F:/GameDev/vnp-
 The designer chose (c): when to withdraw is left to fitting (rung 7), which weighs the threshold against their moments with `untenable_wave` as a constraint; the run carries on with rung 5 now. Until then `untenable_wave` is the one test allowed to fail (7 of 10), and it is not counted against later rungs unless it drops further.
 
 - **Next:** rung 5, rebuilding with few drones: its test first (a few drones and two chasers, back to a set number of drones within a set time).
+
+### 2026-11-28: rung 5: rebuilding (test only; no new want)
+
+- **Anchor:** the designer's rebuilds from 5 or fewer drones to 15 took mostly 20 to 65 seconds mid-fight (levels 10 to 25), 41 to 138 early.
+- **Built:** the harness's `startdrones=N` (in memory, this run only) and test `rebuilds`: 2 drones, a goo group and a Quiller group chasing, a Rich field; at least 15 drones within 60 seconds. Rebuilt 10 of 10 (25 drones), old expert 10 of 10; a mind that never harvests (`test_no_harvest`, now with the beam want off too, since harvesting on the move still built drones) 6 of 10, and 23% harvesting in `harvests`.
+- **No new want:** with few drones it affords little, so it withdraws from the chasers and harvests on the move, which is the plan's rebuilding.
+- **Tests:** all pass but `untenable_wave` (7 of 10, left to fitting by the designer's decision).
+- **Next:** milestone 1: 500 fights each, rebuilt against the old expert, on Pincer and Dense set up like the designer's fights; then stop for the designer to watch a rebuilt pilot's fight.

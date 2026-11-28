@@ -1,2 +1,3 @@
-# For checking the behaviour tests can fail: the rebuilt mind never goes for material.
+# For checking the behaviour tests can fail: the rebuilt mind never goes for material, nor keeps its beam on any as it goes.
 pilots/minds/rebuilt.tres:HarvestWeight = 0
+pilots/minds/rebuilt.tres:BeamWeight = 0

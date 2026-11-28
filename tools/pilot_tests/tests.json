@@ -162,5 +162,23 @@
         "at_least": 10
       }
     ]
+  },
+  {
+    "name": "rebuilds",
+    "checks": "Left with 2 drones and two groups (basic goo and a Quiller) chasing it, in a Rich field: it rebuilds to 15 drones within 60 seconds, as the designer does from 5 or fewer (mostly 20 to 65 seconds mid-fight, 41 to 138 early).",
+    "args": [
+      "quiet=yes",
+      "asteroids=rich",
+      "startdrones=2",
+      "spawn=basic_goo:1:30:0:0",
+      "spawn=quiller:1:30:180:0",
+      "maxtime=60"
+    ],
+    "pass": [
+      {
+        "metric": "drones_at_end",
+        "at_least": 15
+      }
+    ]
   }
 ]
