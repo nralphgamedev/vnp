@@ -67,5 +67,6 @@ public partial class Pilot
 		ControlRate = StickSpeed,
 		HitRadius = Tuning.Vnp.HitRadius,
 		AllyRadius = Tuning.Drones.FlockRadius * 1.5f,
+		DroneReach = Tuning.Drones.EngageRange,
 	};
 }

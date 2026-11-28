@@ -65,7 +65,7 @@ public static class ViewFromFight
 		}
 
 		for (int i = 0; i < drones.Count; i++)
-			view.AddDrone(drones.PositionOf(i).ToArbiter());
+			view.AddDrone(drones.PositionOf(i).ToArbiter(), drones.TargetIdOf(i) != 0);
 
 		// What enemies, shots and its weapons declare, as a recording takes it; the view keeps what it sees.
 		declared.Clear();

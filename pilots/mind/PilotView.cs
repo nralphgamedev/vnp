@@ -53,6 +53,8 @@ public sealed class PilotView
 	public readonly List<Enemy> Enemies = new();
 	public readonly List<Material> Materials = new();
 	public readonly List<NVector2> DronePositions = new();
+	/// <summary>For each of DronePositions, whether that drone is attacking an enemy.</summary>
+	public readonly List<bool> DroneFighting = new();
 
 	private readonly NVector2[] _corners = new NVector2[4];
 	private bool _hasScreen;
@@ -64,6 +66,7 @@ public sealed class PilotView
 		Enemies.Clear();
 		Materials.Clear();
 		DronePositions.Clear();
+		DroneFighting.Clear();
 		_hasScreen = false;
 	}
 
@@ -133,9 +136,11 @@ public sealed class PilotView
 	}
 
 	/// <summary>Its drones, within its awareness (a recording keeps only those near the VNP).</summary>
-	public void AddDrone(NVector2 position)
+	public void AddDrone(NVector2 position, bool fighting)
 	{
-		if (NVector2.DistanceSquared(position, Position) <= Awareness * Awareness)
-			DronePositions.Add(position);
+		if (NVector2.DistanceSquared(position, Position) > Awareness * Awareness)
+			return;
+		DronePositions.Add(position);
+		DroneFighting.Add(fighting);
 	}
 }

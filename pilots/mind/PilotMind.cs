@@ -24,11 +24,18 @@ public sealed class PilotMind
 		public float HitRadius;
 		/// <summary>How far round it its drones ride, for hazards reaching them.</summary>
 		public float AllyRadius;
+		/// <summary>How far its drones reach to engage an enemy.</summary>
+		public float DroneReach;
 	}
 
 	private readonly Arbiter.PathPlanner _planner = new();
 	private readonly Arbiter.Decision _move = new("move");
-	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest;
+	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tKeepAway, _tMoving, _tWithDrones;
+
+	// How far it keeps enemies coming for it, and how far it lets its drones' middle get, at this decision.
+	private float _keepAwayAt, _withDronesAt;
+	private NVector2 _droneMiddle;
+	private bool _hasDrones;
 
 	private PilotView _view;
 	// How much it relies on its drones: their share of the cap.
@@ -52,6 +59,10 @@ public sealed class PilotMind
 		_tHazard = _move.AddTerm("hazard", p => -_planner.ClosenessOf(p));
 		_tDrones = _move.AddTerm("drones", p => -_planner.AllyDangerOf(p) * _reliance);
 		_tHarvest = _move.AddTerm("harvest", p => _hasTarget ? HarvestTerm(p) : 0f);
+		_tKeepAway = _move.AddTerm("keep away", KeepAwayTerm);
+		// Keeping moving: how far a path goes, as a share of the farthest it could.
+		_tMoving = _move.AddTerm("moving", p => NVector2.Distance(_planner.End(p), _planner.Start.Position) / _planner.MaxTravel);
+		_tWithDrones = _move.AddTerm("with drones", WithDronesTerm);
 	}
 
 	/// <summary>Chooses a path from the view and returns it, or -1 if there is none. Its control is
@@ -77,6 +88,12 @@ public sealed class PilotMind
 		_move.SetWeight(_tHazard, mind.HazardWeight);
 		_move.SetWeight(_tDrones, mind.DroneDangerWeight);
 		_move.SetWeight(_tHarvest, mind.HarvestWeight);
+		_keepAwayAt = planning.DroneReach * mind.KeepAwayReach;
+		_move.SetWeight(_tKeepAway, mind.KeepAwayWeight);
+		_move.SetWeight(_tMoving, mind.MovingWeight);
+		_withDronesAt = planning.DroneReach * mind.WithDronesReach;
+		DroneMiddle(view);
+		_move.SetWeight(_tWithDrones, mind.WithDronesWeight);
 		int best = _move.Choose(_planner.Count);
 		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
 		int stop = _planner.Count - 1;
@@ -118,6 +135,50 @@ public sealed class PilotMind
 	private float HarvestTerm(int p)
 	{
 		float Gap(NVector2 at) => Math.Max(0f, NVector2.Distance(at, _targetAt) - _targetReach);
+		return (Gap(_planner.Start.Position) - Gap(_planner.End(p))) / _planner.MaxTravel;
+	}
+
+	/// <summary>Keeping enemies coming for it out at its drones' reach: for each, how much a path keeps it from
+	/// closing inside that distance, edge to edge, by how near it can come to the path's end, as a share of the farthest
+	/// the path could go. Enemies inside it already count most, and a crowd counts for more than one.</summary>
+	private float KeepAwayTerm(int p)
+	{
+		if (_keepAwayAt <= 0f)
+			return 0f;
+		NVector2 start = _planner.Start.Position, end = _planner.End(p);
+		float horizon = _planner.Horizon, total = 0f;
+		foreach (PilotView.Enemy e in _view.Enemies)
+		{
+			if (!e.Chasing)
+				continue;
+			float now = Math.Max(0f, _keepAwayAt - (NVector2.Distance(start, e.Position) - e.Radius));
+			// It comes for the VNP, so by the path's end it has closed on where the VNP will be at its own speed. Carried
+			// straight on instead, an enemy met head-on would seem to pass behind a path straight through it.
+			float then = Math.Max(0f, _keepAwayAt - (NVector2.Distance(end, e.Position) - e.Radius - e.Velocity.Length() * horizon));
+			total += now - then;
+		}
+		return total / _planner.MaxTravel;
+	}
+
+	/// <summary>The middle of its drones, where three or more are in view.</summary>
+	private void DroneMiddle(PilotView view)
+	{
+		_hasDrones = view.DronePositions.Count >= 3;
+		if (!_hasDrones)
+			return;
+		NVector2 sum = NVector2.Zero;
+		foreach (NVector2 d in view.DronePositions)
+			sum += d;
+		_droneMiddle = sum / view.DronePositions.Count;
+	}
+
+	/// <summary>Staying with its drones: how much a path keeps it from drawing away from their middle past
+	/// WithDronesReach, as a share of the farthest it could go, so it doesn't outrun them.</summary>
+	private float WithDronesTerm(int p)
+	{
+		if (!_hasDrones)
+			return 0f;
+		float Gap(NVector2 at) => Math.Max(0f, NVector2.Distance(at, _droneMiddle) - _withDronesAt);
 		return (Gap(_planner.Start.Position) - Gap(_planner.End(p))) / _planner.MaxTravel;
 	}
 

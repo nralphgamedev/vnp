@@ -1,0 +1,4 @@
+# Pilot rebuild candidate: keep away 2, moving 4, with drones 1.
+pilots/mind/designer_like.tres:KeepAwayWeight = 2
+pilots/mind/designer_like.tres:MovingWeight = 4
+pilots/mind/designer_like.tres:WithDronesWeight = 1

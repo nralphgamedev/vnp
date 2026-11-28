@@ -29,6 +29,17 @@ public partial class MindDefinition : Resource
 	/// <summary>How strongly it closes on the material it would harvest, per full-speed look-ahead of progress.</summary>
 	[Export] public float HarvestWeight = 1f;
 
+	/// <summary>How strongly it keeps enemies coming for it out at its drones' reach (KeepAwayReach), so the drones
+	/// meet them before the VNP does. Behaviour tests (pending): meets a wave from one side; gets out of a pincer.</summary>
+	[Export] public float KeepAwayWeight;
+
+	/// <summary>How much it wants to keep moving rather than park: a path's travel, as a share of the farthest it could
+	/// go. The designer moves at full speed most of the time, harvesting as they pass.</summary>
+	[Export] public float MovingWeight;
+
+	/// <summary>How strongly it stays within WithDronesReach of its drones' middle, so moving doesn't outrun them.</summary>
+	[Export] public float WithDronesWeight;
+
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;
@@ -40,4 +51,11 @@ public partial class MindDefinition : Resource
 	/// <summary>How far into the beam's reach it closes before it counts as there, as a share of the reach, so
 	/// drifting a little doesn't break the beam.</summary>
 	[Export(PropertyHint.Range, "0.1,1,0.01")] public float HoldWithinBeam = 0.6f;
+
+	/// <summary>How far it keeps enemies coming for it, edge to edge, as a share of the drones' engage range
+	/// (EngageRange in tuning/drones.tres): far enough that its drones, riding round it, meet them first.</summary>
+	[Export(PropertyHint.Range, "0.1,1.5,0.01")] public float KeepAwayReach = 0.6f;
+
+	/// <summary>How far from its drones' middle it lets itself get, as a share of the drones' engage range.</summary>
+	[Export(PropertyHint.Range, "0.1,1.5,0.01")] public float WithDronesReach = 0.4f;
 }

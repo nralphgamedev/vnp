@@ -37,7 +37,8 @@ using System.Text.Json;
 /// drones' engage range, on average), surrounded (the share of frames with two or more of those not all on one
 /// side of the VNP, so its drones can't meet only the front), nearest (the median distance from the VNP's edge to
 /// the nearest chasing enemy's edge, within 48), fullSpeed (the share at 80% of its move speed or more) and
-/// harvestMoving (the share within beam reach of material while moving at half its speed or more).
+/// harvestMoving (the share within beam reach of material while moving at half its speed or more), and fromDrones
+/// (the median distance from the VNP to the middle of its fighting drones, when three or more fight; 0 if never).
 /// Editor only, like every cheat.
 /// </summary>
 public sealed class PilotTest
@@ -64,6 +65,7 @@ public sealed class PilotTest
 	private double _lastTracked = -1;
 	private int _frames, _surroundedFrames, _fullSpeedFrames, _harvestMovingFrames;
 	private long _inReachSum;
+	private readonly List<float> _fromDrones = new();
 
 	/// <summary>Reads a test file, or gives the reason it can't.</summary>
 	public static PilotTest Load(string path, out string error)
@@ -239,6 +241,18 @@ public sealed class PilotTest
 			_surroundedFrames++;
 		if (!float.IsPositiveInfinity(nearest))
 			_nearest.Add(nearest);
+		DroneSwarm drones = fight.Drones;
+		Vector2 sum = Vector2.Zero;
+		int fighting = 0;
+		for (int i = 0; i < drones.Count; i++)
+		{
+			if (drones.TargetIdOf(i) == 0)
+				continue;
+			sum += drones.PositionOf(i);
+			fighting++;
+		}
+		if (fighting >= 3)
+			_fromDrones.Add(me.DistanceTo(sum / fighting));
 		float speed = vnp.Velocity.Length() / Mathf.Max(0.01f, vnp.MoveSpeed);
 		if (speed >= 0.8f)
 			_fullSpeedFrames++;
@@ -308,6 +322,7 @@ public sealed class PilotTest
 			["nearest"] = _nearest.Count > 0 ? Math.Round(_nearest.OrderBy(x => x).ElementAt(_nearest.Count / 2), 2) : 999,
 			["fullSpeed"] = _frames > 0 ? Math.Round((double)_fullSpeedFrames / _frames, 3) : 0,
 			["harvestMoving"] = _frames > 0 ? Math.Round((double)_harvestMovingFrames / _frames, 3) : 0,
+			["fromDrones"] = _fromDrones.Count > 0 ? Math.Round(_fromDrones.OrderBy(x => x).ElementAt(_fromDrones.Count / 2), 2) : 0,
 			["closest"] = _enemies.ToDictionary(p => p.Tag, p => float.IsPositiveInfinity(p.Closest) ? 999f : MathF.Round(p.Closest, 2)),
 		};
 		return JsonSerializer.Serialize(result);

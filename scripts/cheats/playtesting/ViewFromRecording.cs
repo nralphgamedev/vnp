@@ -78,7 +78,7 @@ public static class ViewFromRecording
 		if (frame.TryGetProperty("droneDots", out JsonElement drones))
 		{
 			foreach (JsonElement d in drones.EnumerateArray())
-				view.AddDrone(new NVector2(F(d, 0), F(d, 1)));
+				view.AddDrone(new NVector2(F(d, 0), F(d, 1)), d.GetArrayLength() > 3 && F(d, 3) != 0f);
 		}
 		if (frame.TryGetProperty("hazards", out JsonElement hazards))
 		{

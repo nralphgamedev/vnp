@@ -169,3 +169,13 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 - Reverted to rung 1: `pilots/` as at fdac26a. Kept: the tools, `--variant` in the runner and replay, and rung 2's tests in `tools/pilot_tests/tests/pending/` (rung 1: 2, 0 and 0 of 50), out of the earlier-test set until a rung passing them is kept. Rung 1's tests 50/50; old pilot unchanged; stage check passes.
 - **Rejected chunks in a row: 2** (both of rung 2's). One more and the run stops for the designer.
 - **Next:** rung 2, second attempt: give the pending tests a measure and mark for drones kept with it (distance from the drones' middle, drones lost), so they catch what the batches showed; then keep away with moving that doesn't outrun the drones (the drones' middle as part of where a path ends up).
+
+### 2026-11-28: rung 2, second attempt, chunk 1: drones in the tests and the view (pilot unchanged)
+
+- (The revert's push went out before its `--full` stage check; it was run straight after and passed.)
+- Tests measure `fromDrones` (median distance to the middle of the fighting drones, three or more, as `compare_behaviour.py`). In the pending tests it catches the rejected rung 2: 14.7 / 15.7 against rung 1's 10.0 / 11.3 (wave / pincer medians).
+- The view knows which drones are fighting (`PilotView.DroneFighting`, live and from recordings). Game code changed: `DroneSwarm.TargetIdOf` is no longer inside `#if RECORDING` (read-only).
+- Wants back in code at weight 0, so the pilot flies as rung 1 (tests and pending tests unchanged): keep away, moving, and new **with drones** (`WithDronesWeight`, `WithDronesReach` × engage range: keeps it within reach of its drones' middle).
+- Candidates (keep away 2, moving 4, with drones w), pending tests wave / pincer / on the move, 50 seeds: w1 48 / 48 / 50, fromDrones 13.8 / 14.5; w2 42 / 20 / 10; w4 14 / 3 / 0. Staying with the drones trades against keeping enemies away.
+- Likely cause of the batches' drone collapse: moving nearly all the time passes rocks instead of letting beam and drones work them, so fewer drones are built; 25-second tests harvest their fields out either way and can't show it.
+- **Next:** give `harvests_on_the_move` a throughput mark (a field too rich to finish), then judge w1 whole: agreement, 20 recorded fights a plan, batches of 100 a side. A third rejection stops the run.
