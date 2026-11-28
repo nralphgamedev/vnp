@@ -20,8 +20,9 @@ Measures, at every recorded moment (ten a second), then summed over each group's
 - harvest moving / parked: harvesting (as the run review judges it) at half its move speed or more, or under
   a third of it;
 - drones: the median number of drones.
-Each comes with a 90% interval from resampling fights, and a group of fewer than 10 fights is marked too few
-to judge by: its numbers are provisional (CLAUDE.md, Evidence before reporting a result).
+Each comes with a 90% interval from resampling fights, and a group of fewer than 5 fights is marked too few to
+judge by. A pilot's result resting on fewer than about 20 fights is still provisional (CLAUDE.md, Evidence before
+reporting a result).
 Recordings from before 2026-11-28 don't say which enemies are chasing, so every enemy counts there (marked *).
 Both nearest and in reach look only within 48 units of the VNP, the reach of those older recordings, so old and
 new recordings compare fairly.
@@ -119,7 +120,7 @@ def moments(rec, shortest=60):
     return out, knows_chasing
 
 
-FEW = 10        # Fewer fights than this in a group are too few to judge by.
+FEW = 5         # Fewer fights than this in a group are too few to judge by: resampling can't estimate the spread.
 RESAMPLES = 300
 WIDTH = 30
 COLUMN = 16

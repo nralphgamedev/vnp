@@ -64,9 +64,9 @@ A rung is kept when:
 - its tests pass on at least 8 of 10 seeds;
 - no earlier test drops below that;
 - agreement with the designer's moments doesn't fall beyond its noise, over every designer fight recorded in full;
-- its effect shows in real fights: at least 20 recorded fights on each plan it is meant to change (`batch.py --record 20`) move `compare_behaviour.py`'s table toward the designer's by more than its intervals, against at least 10 of the designer's fights on that plan, and batch results (`compare_variants.py`, 100 or more fights a side) fall by no more than theirs.
+- its effect shows in real fights: at least 20 recorded fights on each plan it is meant to change (`batch.py --record 20`) move `compare_behaviour.py`'s table toward the designer's by more than its intervals, against at least 5 of the designer's fights on that plan, and batch results (`compare_variants.py`, 100 or more fights a side) fall by no more than theirs.
 
-Passing its tests alone doesn't keep a rung, and until its real-fight check is done its results are reported as provisional (CLAUDE.md, Evidence before reporting a result). With fewer than 10 designer fights on a plan, ask the designer for more before judging a rung on it.
+Passing its tests alone doesn't keep a rung, and until its real-fight check is done its results are reported as provisional (CLAUDE.md, Evidence before reporting a result). With fewer than 5 designer fights on a plan, ask the designer for more before judging a rung on it. Why 5, not more: fewer designer fights widen the intervals on their numbers, which makes a rung harder to keep, not easier; below about 5, resampling can't estimate the spread at all. The designer set it, as 10 fights a plan took about 70 minutes of play.
 
 Otherwise its change is reverted, and the journal says why.
 

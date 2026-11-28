@@ -24,14 +24,14 @@ These launchers stay at the top so the commands don't change. Everything else is
 
 - `batch.py`: runs a batch: every combination of pilots, builds, weapons and tuning variants on a set of seeds, in parallel. Writes the batch folder in `playtests/batches/`.
 - `batch_report.py`: writes `report.md` from a batch folder's logs. `batch.py` runs it after each batch.
-- `compare_variants.py`: a batch's tuning variants side by side, each number with a 90% interval, so a difference can be told from noise.
+- `compare_variants.py`: a batch's tuning variants side by side, and its pilots and plans when it has several, each number with a 90% interval, so a difference can be told from noise.
 - `build_paths.py`: how each fight's loadout was built over time, for the report's Build paths section: investment per weapon from the order of level-up picks, Drone Weapon time, damage by minute, and each fight's build shape.
 - `batch_report_html.py`: writes `report.html`, the same report with charts.
 
 ## `calibration/`
 
 - `compare_to_designer.py`: compares a batch's pilot fights with the designer's fights at the same fight times, and prints the GAP (smaller is closer).
-- `compare_behaviour.py`: compares how the designer and pilots move, from whole-fight recordings (pilot fights recorded with `batch.py --record N`): time at full speed, the nearest enemy, enemies within the drones' reach, distance from the fighting drones, harvesting on the move or parked, by phase of the fight.
+- `compare_behaviour.py`: compares how the designer and pilots move, from whole-fight recordings (pilot fights recorded with `batch.py --record N`): time at full speed, the nearest enemy, enemies within the drones' reach, distance from the fighting drones, harvesting on the move or parked, by phase of the fight, each with a 90% interval; a group of fewer than 5 fights is marked too few to judge.
 - `calibrate_pilot.py`: the unattended search over a pilot's settings, scored by that gap (see the run review spec, Automatic calibration, and `docs/dev/calibration/JOURNAL.md`), or with `--target results` by wins and survival, for the ceiling pilot (the pilot spec's stage 6). `--plan`, `--asteroids`, `--weapons` and `--drone-weapons` calibrate on fights set up like the designer's on one plan.
 - `calibrate_build.py`: fits the Designer build's upgrade weights to the designer's picks in their logs, described in the terms of the pilot's upgrade decision and fitted by Arbiter's training tool (`arbiter/training/fit_choices.py`).
 
