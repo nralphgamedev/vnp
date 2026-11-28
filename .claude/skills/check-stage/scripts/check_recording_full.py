@@ -111,9 +111,14 @@ def verify(folder, f):
           f'from the start ({times[0]} s) to the end ({times[-1]} s against {o["time"]} s)')
 
     keys = {'time', 'vnp', 'health', 'drones', 'level', 'enemies', 'droneDots', 'material', 'shots', 'placed', 'loadout', 'droneWeapon',
-            'hazards', 'zones'}
+            'hazards', 'zones', 'self', 'screen'}
     check(all(keys <= set(x) for x in frames), 'every picture has every part')
-    check(all(len(e) == 8 for x in frames for e in x['enemies']), 'enemies: position, size, type, velocity, ID, drain')
+    check(all(len(e) == 9 for x in frames for e in x['enemies']), 'enemies: position, size, type, velocity, ID, drain, chasing')
+    check(any(e[8] == 1 for x in frames for e in x['enemies']), 'enemies: some chasing the VNP')
+    check(all(len(m) == 6 for x in frames for m in x['material']), 'material: position, size, asteroid or debris, mass, ID')
+    check(all(len(x['self']) == 5 and x['self'][1] > 0 and x['self'][2] > 0 for x in frames),
+          'what a pilot reads: maximum health, move speed, drone cap, harvest rate, debris value')
+    check(all(len(x['screen']) == 8 for x in frames), 'the steady view on the plane: four corners')
     check(all(len(d) == 4 for x in frames for d in x['droneDots']), 'drones: position, health, target')
     check(all(len(e) == 5 for x in frames for e in x['shots']), 'shots: position, velocity, what fired it')
     check(all(len(e) == 7 for x in frames for e in x['placed']), 'placed objects: position, radius, weapon, shape, end')

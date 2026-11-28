@@ -119,6 +119,10 @@ public partial class ReviewSettings : Resource
 	[Export] public bool RecordPlayerFights = true;
 	[Export] public float RecordSpacing = 0.1f;
 
+	/// <summary>How far around the VNP a whole-fight recording reaches: as far as a pilot can see, so a pilot's view
+	/// can be rebuilt from any recorded moment. Strips still show StripView.</summary>
+	[Export] public float RecordReach = 80f;
+
 	/// <summary>Draw the designer's maps (overview and flagged moments) when the log is written. Off, they are
 	/// drawn only when asked for, with tools\maps.cmd.</summary>
 	[Export] public bool DrawPlayerMaps;

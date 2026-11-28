@@ -49,4 +49,5 @@ NotRebuiltDrones = 2
 NotRebuiltSeconds = 20.0
 RecordPlayerFights = true
 RecordSpacing = 0.1
+RecordReach = 80.0
 DrawPlayerMaps = false

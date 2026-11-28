@@ -13,6 +13,8 @@ Run it from PowerShell through tools/batch.cmd, or with python from the vnp fold
     tools\\batch.cmd --plans all                      every Fight Director plan (director/plans/) in turn
     tools\\batch.cmd --rendered --seeds 2              watch the fights in a window, one at a time, muted
     tools\\batch.cmd --variants base,gentle_levels     compare the tuning with a variant, on the same fights
+    tools\\batch.cmd --record 5                        also record the first 5 seeds of each combination, as the
+                                                      designer's fights are, for tools/calibration/compare_behaviour.py
 
 Every combination of pilot, build, starting VNP Weapon, starting Drone Weapon and tuning variant is played on
 seeds 1 to N, so two batches of the same size play the same fights. By default each fight starts with a VNP Weapon
@@ -149,6 +151,9 @@ def main():
     parser.add_argument('--rendered', action='store_true',
                         help='run the fights in a window at normal speed, with effects, instead of headless')
     parser.add_argument('--name', default='', help='a short name added to the batch folder\'s name')
+    parser.add_argument('--record', type=int, default=0,
+                        help="record the whole fight, as the designer's are, for the first N seeds of each "
+                             'combination (default: none, since recordings are large)')
     parser.add_argument('--no-build', action='store_true',
                         help='skip building the game first, for a caller that has just built it, such as the stage '
                              'check, which runs other fights at the same time')
@@ -242,6 +247,8 @@ def main():
             cmd.append('mute=yes')
         if variant != 'base':
             cmd.append(f'variant={variant}')
+        if seed < args.first_seed + args.record:
+            cmd.append('record=yes')
         started = time.time()
         try:
             result = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, encoding='utf-8',

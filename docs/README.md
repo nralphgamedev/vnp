@@ -23,6 +23,7 @@ Each spec is the plan as agreed, and its `_ADDENDUM.md` beside it records what t
 - `PILOT_SPEC.md`: pilots rebuilt to read the threats enemies declare and plan short paths, trained two ways (like the designer, and as strong as possible), with the general parts as Arbiter, a decision library meant to serve other behavior and other games.
 - `FIGHT_DIRECTOR_SPEC.md`: the Fight Director, which gives each fight its own plan and paces it, with factions as data and the galactic map in mind. It changes how the game plays, so what it changes is recorded in the current design addendum too.
 - `calibration/JOURNAL.md`: the record of unattended calibration runs.
+- `calibration/PILOT_REBUILD_PLAN.md`: the plan for rebuilding the pilot one tested behaviour at a time, run unattended.
 
 ## Where a new doc goes
 

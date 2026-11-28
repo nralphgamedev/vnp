@@ -225,7 +225,7 @@ Build one stage at a time, and stop after each so the designer can try it.
    - upgrade picks moved onto the decision core;
    - `calibrate_build.py` fitting the Designer build's weights to picks made on the core;
    - the guards for staying general, as settled with the designer.
-5. **Calibrating to the designer's Grey Goo fights,** for the designer-like target, with automatic calibration, once the designer has played a few recorded Grey Goo fights. (Fitting weights to recorded moments was planned here; deferred at the designer's choice, see Like the designer.)
+5. **Calibrating to the designer's Grey Goo fights,** for the designer-like target, with automatic calibration, once the designer has played a few recorded Grey Goo fights. (Fitting weights to recorded moments was planned here; deferred at the designer's choice, see Like the designer.) Replaced, at the designer's choice on 2026-11-28, by rebuilding the pilot's judgements one tested behaviour at a time and fitting their weights to the designer's recorded moments: `docs/dev/calibration/PILOT_REBUILD_PLAN.md`.
 6. **The ceiling pilot,** and reports with both targets side by side. (Done; see the addendum.)
 7. **Removing the old pilot's code.** (Done; see the addendum.)
 

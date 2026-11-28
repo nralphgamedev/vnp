@@ -29,6 +29,8 @@ An entry belongs here only if, without it, the AI would do something differently
 - **The killing hit is recorded,** since the fight pauses in the frame the VNP is destroyed.
 - **Events** include waves, small waves and escalation steps, marked on overviews and named in strips.
 - **Pilot and batch logs are written compact;** the designer's stay indented for reading.
+- **Whole-fight recordings carry what a pilot reads,** out to `RecordReach` (as far as a pilot sees) rather than the strip view: which enemies are chasing, material's mass and ID, the VNP's maximum health and move speed, the drone cap, the drones' harvest rate, debris value, and the steady view's corners. Why: the pilot rebuild (`docs/dev/calibration/PILOT_REBUILD_PLAN.md`) rebuilds a pilot's view from any recorded moment to compare its choice with the designer's. Strips keep the strip view's reach.
+- **Behaviour before results:** `compare_behaviour.py` compares how the designer and pilots move from recordings, and `compare_variants.py` gives every batch number an interval. Why: batch results are noisy and far downstream of behaviour, so a change judged on them alone can't say whether it changed how the pilot moves.
 
 ## Nothing left out of recordings
 

@@ -223,6 +223,17 @@ public partial class CameraRig : Camera3D
 		return true;
 	}
 
+#if RECORDING
+	/// <summary>One of the steady view's four corners on the plane. Read-only, for whole-fight recordings, so a
+	/// pilot's view can be rebuilt from them.</summary>
+	public Vector2 SteadyCorner(int index)
+	{
+		if (!_cornersReady)
+			MeasureSteadyCorners();
+		return _steadyCorners[index];
+	}
+#endif
+
 	/// <summary>How far the farthest point on screen is from a point on the plane: the most a pilot there could see.</summary>
 	public float FarthestOnScreen(Vector2 from)
 	{

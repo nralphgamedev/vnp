@@ -157,7 +157,7 @@ public class ReviewRecorder
 		if (RecordWholeFight && now >= _nextRecord)
 		{
 			_nextRecord = now + Math.Max(0.1, _settings.RecordSpacing);
-			_recording.Add(Snapshot(now));
+			_recording.Add(Snapshot(now, wide: true));
 		}
 
 		if (now >= _nextSnapshot)
@@ -192,7 +192,7 @@ public class ReviewRecorder
 		if (_endTaken || !_fight.Vnp.IsDestroyed)
 			return;
 		_endTaken = true;
-		Dictionary<string, object> last = Snapshot(now);
+		Dictionary<string, object> last = Snapshot(now, wide: RecordWholeFight);
 		if (RecordWholeFight)
 			_recording.Add(last);
 		foreach (Strip strip in _pending)
@@ -302,12 +302,16 @@ public class ReviewRecorder
 			? Activity.MovingAway : Activity.Fighting;
 	}
 
-	/// <summary>The fight around the VNP now, within the area a strip map shows.</summary>
-	private Dictionary<string, object> Snapshot(double now)
+	/// <summary>The fight around the VNP now: within the area a strip map shows, or, for a whole-fight recording
+	/// (<paramref name="wide"/>), out to RecordReach, as far as a pilot can see, so a pilot's view can be rebuilt
+	/// from any recorded moment (docs/dev/calibration/PILOT_REBUILD_PLAN.md).</summary>
+	private Dictionary<string, object> Snapshot(double now, bool wide = false)
 	{
 		Vnp vnp = _fight.Vnp;
 		Vector2 me = vnp.PlanePosition;
 		float reach = _settings.StripView * 0.75f;
+		if (wide)
+			reach = Mathf.Max(reach, _settings.RecordReach);
 
 		var enemyList = new List<float[]>();
 		EnemySwarm enemies = _fight.Enemies;
@@ -317,9 +321,10 @@ public class ReviewRecorder
 			int e = _enemies[c];
 			Vector2 p = enemies.PositionOf(e);
 			Vector2 v = enemies.VelocityOf(e);
-			// Position, size, type, velocity, ID (for drones' targets) and how fast it drains a drone (0 for most).
+			// Position, size, type, velocity, ID (for drones' targets), how fast it drains a drone (0 for most), and 1
+			// if it is chasing rather than idle, which a player sees and a pilot reads.
 			enemyList.Add(new[] { Round(p.X), Round(p.Y), Round(enemies.RadiusOf(e)), TypeIndex(enemies, e),
-				Round(v.X), Round(v.Y), enemies.IdOf(e), Round(enemies.DroneDrainOf(e)) });
+				Round(v.X), Round(v.Y), enemies.IdOf(e), Round(enemies.DroneDrainOf(e)), enemies.IsChasingOf(e) ? 1f : 0f });
 		}
 
 		var droneList = new List<float[]>();
@@ -339,7 +344,10 @@ public class ReviewRecorder
 		{
 			int m = _material[c];
 			Vector2 p = harvestables.PositionOf(m);
-			materialList.Add(new[] { Round(p.X), Round(p.Y), Round(harvestables.RadiusOf(m)), harvestables.IsAsteroidOf(m) ? 1f : 0f });
+			// Position, size, 1 for an asteroid or 0 for debris, its mass, and its ID, so a pilot rebuilt from the
+			// recording can weigh it and keep to the same target.
+			materialList.Add(new[] { Round(p.X), Round(p.Y), Round(harvestables.RadiusOf(m)), harvestables.IsAsteroidOf(m) ? 1f : 0f,
+				(float)Math.Round(harvestables.MassOf(m), 2), harvestables.IdOf(m) });
 		}
 
 		// Every shot in the fight's projectiles, enemies' and the VNP's and drones' alike: position, velocity, and
@@ -445,7 +453,29 @@ public class ReviewRecorder
 			["zones"] = zoneList,
 			["loadout"] = loadout,
 			["droneWeapon"] = droneKind,
+			// What a pilot also reads, so its view can be rebuilt from the recording: the VNP's maximum health and
+			// move speed, the drone cap, the drones' harvest rate, how much debris is worth against asteroids, and the
+			// four corners of the steady view on the plane, inside which a pilot sees.
+			["self"] = new[] { Round(vnp.MaxHealth), Round(vnp.MoveSpeed), drones.Cap, Round(drones.HarvestRate),
+				(float)Math.Round(_fight.DebrisExperience, 3) },
+			["screen"] = ScreenCorners(),
 		};
+	}
+
+	/// <summary>The steady view's corners on the plane, as x, y pairs, or none without a camera.</summary>
+	private float[] ScreenCorners()
+	{
+		CameraRig camera = _fight.Camera;
+		if (camera == null)
+			return System.Array.Empty<float>();
+		var corners = new float[8];
+		for (int i = 0; i < 4; i++)
+		{
+			Vector2 c = camera.SteadyCorner(i);
+			corners[i * 2] = Round(c.X);
+			corners[i * 2 + 1] = Round(c.Y);
+		}
+		return corners;
 	}
 
 	/// <summary>An enemy's type as an index into the log's enemy types, adding the type the first time it is seen
