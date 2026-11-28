@@ -1,2 +1,0 @@
-# Pilot rebuild: rung 1 as it was, without keeping away.
-pilots/mind/designer_like.tres:KeepAwayWeight = 0
