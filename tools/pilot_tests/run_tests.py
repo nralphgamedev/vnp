@@ -12,10 +12,11 @@ conditions, each a measure and a mark (at_most or at_least); a seed passes when 
 - damage_from:<enemy type>: the VNP's health taken by that type;
 - detector:<id>: how often a run review detector fired (scripts/cheats/playtesting/RunReview.cs);
 - share:<activity>: the share of the fight spent Harvesting, Fighting, MovingAway or Travelling;
-- drones_lost: drones destroyed and absorbed; drones_at_end: drones left;
-- rec:in_reach, rec:full_speed, rec:nearest: from the fight's recording (the test needs record=yes), as
+- drones_lost: drones destroyed and absorbed; drones_at_end: drones left; kills: enemies destroyed;
+- rec:in_reach, rec:full_speed, rec:nearest, rec:from_drones: from the fight's recording (the test needs record=yes), as
   tools/calibration/compare_behaviour.py measures them: enemies coming for it within the drones' engage range on
-  average, the share of time at full speed, and the median distance to the nearest one; from the test's
+  average, the share of time at full speed, the median distance to the nearest one, and the median distance from
+  the middle of its fighting drones while three or more fight; from the test's
   measure_from seconds on, so a wave's approach isn't diluted by the quiet before it.
 A rung of the rebuild is kept only when its tests pass on at least 8 of 10 seeds and no earlier test drops below.
 
@@ -54,6 +55,9 @@ def measure(log, metric, log_path, measure_from):
             return sum(m['in_reach'] for m in ms) / len(ms)
         if what == 'full_speed':
             return sum(m['full'] for m in ms) / len(ms)
+        if what == 'from_drones':
+            near = [m['from_drones'] for m in ms if m['from_drones'] is not None]
+            return statistics.median(near) if near else 0.0
         if what == 'nearest':
             near = [m['nearest'] for m in ms if m['nearest'] is not None]
             return statistics.median(near) if near else compare_behaviour.OLD_REACH
@@ -68,6 +72,8 @@ def measure(log, metric, log_path, measure_from):
     if kind == 'drones_lost':
         d = log['stats']['drones']
         return sum(d['destroyed'].values()) + sum(d['absorbed'].values())
+    if kind == 'kills':
+        return log['outcome']['kills']
     if kind == 'drones_at_end':
         return log['timeline'][-1]['drones']
     raise SystemExit(f'Unknown measure: {metric}')

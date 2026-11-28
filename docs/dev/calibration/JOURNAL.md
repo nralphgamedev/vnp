@@ -153,3 +153,11 @@ The run that `PILOT_REBUILD_PLAN.md` describes, in the worktree `F:/GameDev/vnp-
 - **Designer agreement:** 20.6% on their older Pincer fight (no fall); 15.6% on their newest, recorded in full. **Cost:** 0.08 ms a frame on average in an escalated late fight, 0.65 ms at its slowest 1%.
 - **The designer has played new fights recorded in full** (two Pincer, one Dense, more): fitting's data requirement is met.
 - **Next:** rung 3, fighting beside its drones: its tests first.
+
+### 2026-11-28: rung 3: fighting beside its drones (tests only; no new want)
+
+- **Marks from the designer's three Pincer fights,** during waves: 13 to 15 from the middle of their fighting drones, drones left fighting behind 0.7 to 1.7 times a minute. They also touch goo 14 to 27 times a fight, so `no_contact` (never) is stricter than the designer; kept as a safety floor, and its description says so.
+- **Test `fights_beside_drones`:** a winnable group from one side at the designer's strength; within 16 of the fighting drones, left fighting at most once, at least 17 drones, at least 10 kills. Rebuilt 10 of 10 (12.4 from its drones), old expert 10 of 10; a fleeing mind (`tools/variants/test_flee.txt`) 0 of 10, on kills.
+- **No new want:** rung 2's mind already fights beside its drones as the designer does, and the plan adds a want only when a test needs it. Fighting distance by weapon reach, from the old weapon profiles, waits for rung 6 with the other profiles.
+- **All six tests pass** (10, 8, 10, 10, 10, 10).
+- **Next:** rung 4, withdrawing and dragging the drones toward safer material when a fight becomes untenable: its tests first.

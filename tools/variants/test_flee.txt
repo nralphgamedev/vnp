@@ -1,0 +1,3 @@
+# For checking the behaviour tests can fail: the rebuilt mind flees anything coming for it, leaving its drones.
+pilots/minds/rebuilt.tres:IncomingWeight = 30
+pilots/minds/rebuilt.tres:KeepIncomingDistance = 45
