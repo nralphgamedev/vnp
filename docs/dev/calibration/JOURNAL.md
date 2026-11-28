@@ -119,3 +119,11 @@ The run that `PILOT_REBUILD_PLAN.md` describes, in the worktree `F:/GameDev/vnp-
 - **Old pilot unchanged:** traces of the expert on seeds 1 to 3 (Pincer, 2 minutes) identical before and after; stage check passes.
 - **First look** (20 Pincer fights each, Pulse Laser and Ram, Rich, Designer build): the pure harvester won 17 against the expert's 19, and from 1:00 to 3:00 kept a median 21 drones against 6 in three recorded fights each, but let enemies close: 8.1 within drone reach against the designer's 1.6.
 - **Next:** rung 1, chunk 2: replay, filling the view from a recorded frame and writing what the mind would do at each moment.
+
+### 2026-11-28: rung 1, chunk 2: replay, and its fidelity (kept)
+
+- **Built:** `replay=<recording>` in the harness (`Replay.cs`, `ReplayView.cs`): no fight is played; each moment of a recording fills the pilot's view and asks its mind what it would do, beside the stick a moment later. It writes `playtests/replays/<name>_<pilot>.moments.jsonl` (every path's term values and weights, the pick, the path nearest what was done) and prints agreement. Older recordings get estimates for what they lack, and say so. `tools/calibration/replay_fidelity.py` checks fidelity.
+- **Fidelity, measured as the plan asks but by value:** a live rebuilt pilot's picks, scored by the replayed decision at the nearest moment, were within 5% of the replay's best on 95.3%, 96.1% and 97.7% of decisions (Pincer seeds 1 and 2, Dense seed 3); exactly the replay's pick on 80 to 81%. Why value, not exact picks: several of the 49 paths often score nearly alike, and the frame between the pilot's decision and the recorded picture flips which wins. The plan's 95% is met.
+- **Game code changed (no change to play):** `Harvestables.MassForRadius` (estimates for older recordings), `Pilot.StickSpeed` made public, `PilotMind.Moves` and `Paths` (read-only).
+- **First comparison with the designer:** the pure harvester picks the designer's way at 19% of moments on their Pincer fight (an older recording, so with estimates); expected, with no fighting or keeping clear yet.
+- **Next:** rung 1, chunk 3: the behaviour tests (`tools/pilot_tests/`): set-up situations as data, run on ten seeds, one table of pass rates; first tests for the pure harvester: dodges a Lancer's line, never touches a contact enemy, harvests the best material in reach.

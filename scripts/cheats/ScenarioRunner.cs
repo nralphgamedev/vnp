@@ -53,6 +53,11 @@ using System.Reflection;
 ///   perfstart=SECONDS  with perf= or profile=, measure only from this fight time, such as perfstart=360 for a
 ///                      late, escalated fight: an invulnerable pilot plays there first, fast forwarded
 ///                      (FastForwardScale in performance.tres)
+///   replay=PATH        play no fight: ask the pilot= skill level's mind (default rebuilt) what it would do at
+///                      each half second of a whole-fight recording (a .recording.json.gz), compare that with the
+///                      stick a moment later, print how often they agree, and write the moments to
+///                      playtests/replays/ (Replay.cs, docs/dev/calibration/PILOT_REBUILD_PLAN.md);
+///                      replayevery=SECONDS sets the spacing, such as 0.1 for every recorded picture
 ///   record=yes         record the whole fight's picture around the VNP, as the designer's fights do, into a
 ///                      compressed file beside the log, so tools\maps.cmd can draw any moment (for testing it)
 ///   strip=T1,T2        also save strips around these fight times in seconds, such as a moment spotted on an
@@ -121,6 +126,8 @@ public partial class ScenarioRunner : Node
 	private string _pickExplained = "";
 	private int _decisionsExplained;
 	private string _pilotId;
+	private string _replay;
+	private float _replayEvery = 0.5f;
 	private string _buildId = "greedy";
 	private int _offerOpenFor;
 	private LevelUpMenu _levelUpMenu;
@@ -319,6 +326,14 @@ public partial class ScenarioRunner : Node
 			_quitting = true;
 			return;
 		}
+		if (_replay != null)
+		{
+			// No fight: the recording is replayed through the pilot's mind, then the harness quits.
+			_exitCode = Replay.Run(ReplayPath, GD.Load<PilotDefinition>($"res://pilots/skill_levels/{_pilotId}.tres"),
+				ProjectSettings.GlobalizePath("res://playtests/replays"), _replayEvery, 0.2f);
+			_quitting = true;
+			return;
+		}
 		Fight.NextBrief = new FightBrief { Seed = _seed, PlanId = _planId, AsteroidAmountId = _asteroidAmount };
 		if (_perf != null)
 			StartPerf();
@@ -398,6 +413,8 @@ public partial class ScenarioRunner : Node
 		["take"] = "comma-separated upgrade IDs from levels.tres",
 		["explain"] = "FROM-TO, fight times in seconds",
 		["pilot"] = "a skill level from res://pilots/skill_levels/",
+		["replay"] = "a whole-fight recording, PATH.recording.json.gz, res:// or on disk",
+		["replayevery"] = "seconds between replayed moments, such as 0.1 for every recorded picture",
 		["build"] = "a build from res://pilots/builds/",
 		["frames"] = "a whole number of frames",
 		["report"] = "a whole number of frames",
@@ -406,6 +423,9 @@ public partial class ScenarioRunner : Node
 	};
 
 	private readonly List<string> _argumentErrors = new();
+
+	/// <summary>The replay= recording as a path on disk.</summary>
+	private string ReplayPath => _replay.StartsWith("res://") ? ProjectSettings.GlobalizePath(_replay) : _replay;
 
 	/// <summary>
 	/// Reads the arguments after --. Any that can't be used, such as a mistyped option, a value of the wrong
@@ -473,6 +493,8 @@ public partial class ScenarioRunner : Node
 						break;
 					}
 					case "pilot": _pilotId = value; break;
+					case "replay": _replay = value; break;
+					case "replayevery": _replayEvery = float.Parse(value, culture); break;
 					case "build": _buildId = value; break;
 					case "frames": _frames = int.Parse(value); _framesGiven = true; break;
 					case "report": _report = Math.Max(1, int.Parse(value)); _nextReport = _report / 60.0; break;
@@ -548,6 +570,15 @@ public partial class ScenarioRunner : Node
 			.Select(e => e?.Id).Distinct().Append("all");
 		foreach ((string id, _, _) in _spawns)
 			Check("spawn", id, enemies);
+		if (_replay != null)
+		{
+			_pilotId ??= "rebuilt";
+			if (!System.IO.File.Exists(ReplayPath))
+				_argumentErrors.Add($"replay={_replay}: no such recording");
+			else if (ResourceLoader.Exists($"res://pilots/skill_levels/{_pilotId}.tres")
+				&& GD.Load<PilotDefinition>($"res://pilots/skill_levels/{_pilotId}.tres").Mind == null)
+				_argumentErrors.Add($"replay: pilot={_pilotId} has no mind to ask; replay needs a rebuilt skill level");
+		}
 		if (_pilotId != null && !ResourceLoader.Exists($"res://pilots/skill_levels/{_pilotId}.tres"))
 			_argumentErrors.Add($"pilot={_pilotId}: no res://pilots/skill_levels/{_pilotId}.tres");
 		if (_pilotId != null && !ResourceLoader.Exists($"res://pilots/builds/{_buildId}.tres"))

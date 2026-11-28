@@ -170,6 +170,17 @@ public partial class Harvestables : Node3D
 	/// <summary>Mass left to harvest, which sets how much fight experience it still gives.</summary>
 	public float MassOf(int index) => _items[index].Mass;
 
+	/// <summary>The mass that material of this kind has at this size: RadiusOf turned round. For rebuilding what a
+	/// pilot saw from a recording that kept sizes but not masses.</summary>
+	public static float MassForRadius(bool asteroid, float radius)
+	{
+		float shape = asteroid
+			? AsteroidShapeRadius * Tuning.Asteroids.Size
+			: DebrisShapeRadius * Tuning.Harvesting.DebrisSize;
+		float root = radius / Mathf.Max(0.001f, shape);
+		return root * root;
+	}
+
 	/// <summary>Current size. It shrinks as mass is drawn out.</summary>
 	public float RadiusOf(int index)
 	{

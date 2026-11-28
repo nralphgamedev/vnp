@@ -30,6 +30,13 @@ public sealed class PilotMind
 	/// <summary>What it is doing, in a word or two, for explaining.</summary>
 	public string Goal { get; private set; } = "";
 
+	/// <summary>Its latest movement decision: every path's value for every term, and the one chosen. Read-only,
+	/// for the replay, which compares its choice with a person's at recorded moments.</summary>
+	public Arbiter.Decision Moves => _move;
+
+	/// <summary>The paths of its latest decision, read-only, for the replay.</summary>
+	public Arbiter.PathPlanner Paths => _planner;
+
 	public PilotMind(MindDefinition mind, PilotDefinition skill, Arbiter.IRandom random, Vector2 exploreHeading)
 	{
 		_mind = mind;

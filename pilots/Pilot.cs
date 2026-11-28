@@ -71,7 +71,7 @@ public partial class Pilot : Node, IVnpController
 
 	// How quickly the pilot's "stick" moves to a new direction, in full turns of the stick a second, so its
 	// movement is smooth rather than snapping between decisions.
-	private const float StickSpeed = 6f;
+	public const float StickSpeed = 6f;
 
 	/// <summary>Has a new pilot fly a VNP: it steers the VNP and is added to the fight to run each frame.</summary>
 	public static Pilot Fly(Fight fight, Vnp vnp, DroneSwarm drones, PilotDefinition skill, BuildDefinition build)
