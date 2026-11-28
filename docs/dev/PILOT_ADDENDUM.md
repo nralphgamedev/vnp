@@ -29,6 +29,16 @@ An entry belongs here only if, without it, the AI would do something differently
 - **The first pilot's code is removed** (stage 7), with `IPilotLure`, `DodgeWeight`, `TouchLookAhead` and the `Planner` switch. Its one random draw went too, so seeds play differently from before.
 - **Idle enemies,** from the designer's Dense fights: a player can tell idle enemies apart (they are drawn darker), so the pilot may too (`EnemySwarm.IsChasingOf`). It never picks a fight with an idle enemy, since going for one wakes it and, by group aggro, its neighbours; and idle enemies count for less threat (`IdleThreatShare` in the skill levels), so a calm field doesn't make it withdraw. Drones still attack idle enemies in their engage range; the designer chose to leave drone behaviour as it is.
 
+## The rebuild, in progress
+
+Stage 5 was replaced by rebuilding the pilot's judgements one tested behaviour at a time (`docs/dev/calibration/PILOT_REBUILD_PLAN.md`, journal in `docs/dev/calibration/JOURNAL.md`), on the branch `calibration/pilot-rebuild`.
+
+- **Where:** `pilots/PilotView.cs` gathers what a pilot perceives each decision; `pilots/PilotMind.cs` decides from the view alone; its weights are a `MindDefinition` (`pilots/minds/`). A skill level that names a mind flies with it (`pilots/skill_levels/rebuilt.tres`); every other level keeps the old judgements, whose fights don't change.
+- **No switches:** every want in the mind is always on, scaled by what the view shows. Why: the old judgements switched wants off (committing to a rock ignored enemies until one was beside it), and no setting could undo that.
+- **Checked three ways:** behaviour tests (`tools/pilot_tests/`, set-up situations on ten seeds, kept at 8 of 10); agreement with the designer's moments (the harness's `replay=`, which rebuilds the view from a recording); and batches at milestones. A broken mind must fail a test for the test to count, so each test is checked against one (`tools/variants/test_blind.txt`, `test_no_harvest.txt`).
+- **Replay fidelity is judged by value:** a live pick counts as reproduced when the replayed decision scores it within 5% of its best (`tools/calibration/replay_fidelity.py`). Why: several of the planner's paths often score nearly alike, and the frame between a decision and its recorded picture flips which wins.
+- **Cluster worth is for asteroids only so far:** debris around material doesn't add to its worth, since counting it drew the old pilot into fights; it waits for the rung that tests fighting.
+
 ## Upgrade picks on the decision core
 
 - `Pilot.ChooseUpgrade` is a decision named "upgrade", with terms `liking` (the build's weight for it or its category), `owned` (`FavourOwned`) and `new weapon` (`NewWeaponWeight`); noise is the build's `Randomness` plus the skill level's `PickNoise`; a reroll follows `RerollBelow` on the chosen option's total.

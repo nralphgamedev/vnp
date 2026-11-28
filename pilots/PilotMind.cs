@@ -103,10 +103,21 @@ public sealed class PilotMind
 	{
 		int best = -1;
 		float bestScore = 0f;
+		float clusterSquared = _mind.ClusterRadius * _mind.ClusterRadius;
 		for (int i = 0; i < view.MaterialCount; i++)
 		{
 			PilotView.Material m = view.Materials[i];
 			float worth = m.Mass * (m.Asteroid ? 1f : view.DebrisValue);
+			// The asteroids around it, so a cluster beats a lone rock.
+			if (_mind.ClusterWeight > 0f)
+			{
+				for (int j = 0; j < view.MaterialCount; j++)
+				{
+					PilotView.Material other = view.Materials[j];
+					if (j != i && other.Asteroid && other.Position.DistanceSquaredTo(m.Position) <= clusterSquared)
+						worth += _mind.ClusterWeight * other.Mass;
+				}
+			}
 			float edge = Mathf.Max(0f, m.Position.DistanceTo(view.Position) - m.Radius);
 			float score = Mathf.Sqrt(Mathf.Max(0.01f, worth)) / (edge + _mind.MaterialDistanceOffset);
 			if (m.Id == _targetId)

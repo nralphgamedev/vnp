@@ -1,0 +1,23 @@
+[
+  {
+    "name": "dodges_lancers",
+    "checks": "Three groups of Lancers hunt it from around, with nothing else in the fight: it keeps out of their launch lines.",
+    "args": ["quiet=yes", "spawn=lancer:3:24", "asteroids=normal", "maxtime=20"],
+    "metric": "damage_from:lancer",
+    "at_most": 10
+  },
+  {
+    "name": "no_contact",
+    "checks": "Four groups of basic goo hunt it from around: it never touches one.",
+    "args": ["quiet=yes", "spawn=basic_goo:4:18", "asteroids=normal", "maxtime=30"],
+    "metric": "detector:touched_by_contact",
+    "at_most": 0
+  },
+  {
+    "name": "harvests",
+    "checks": "A quiet Rich field: it harvests at least 40% of the time, about as much as the designer does in a fight's first minute, going from rock to rock rather than travelling between lone ones.",
+    "args": ["quiet=yes", "asteroids=rich", "maxtime=30"],
+    "metric": "share:Harvesting",
+    "at_least": 0.4
+  }
+]

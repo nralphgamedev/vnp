@@ -127,3 +127,12 @@ The run that `PILOT_REBUILD_PLAN.md` describes, in the worktree `F:/GameDev/vnp-
 - **Game code changed (no change to play):** `Harvestables.MassForRadius` (estimates for older recordings), `Pilot.StickSpeed` made public, `PilotMind.Moves` and `Paths` (read-only).
 - **First comparison with the designer:** the pure harvester picks the designer's way at 19% of moments on their Pincer fight (an older recording, so with estimates); expected, with no fighting or keeping clear yet.
 - **Next:** rung 1, chunk 3: the behaviour tests (`tools/pilot_tests/`): set-up situations as data, run on ten seeds, one table of pass rates; first tests for the pure harvester: dodges a Lancer's line, never touches a contact enemy, harvests the best material in reach.
+
+### 2026-11-28: rung 1, chunk 3: behaviour tests, and rung 1 done (kept)
+
+- **Built:** `tools/pilot_tests/` (tests as data in `tests.json`, `run_tests.py` plays each on ten seeds and prints pass rates) and the harness's `quiet=yes` (the director sends nothing; `FightBrief.Quiet`, editor-only).
+- **First tests,** each checked to fail on a broken mind (`tools/variants/test_blind.txt`, `test_no_harvest.txt`): dodges Lancers (blind 4 of 10), never touches goo (blind 0 of 10), harvests at least 40% of a quiet Rich field (never-harvesting 0 of 10). The harvest mark started at 60%, above what either pilot or the designer's first minute reach; set to 40%, about the designer's.
+- **Cluster worth added** (`ClusterWeight`, `ClusterRadius`, asteroids only): the pure harvester chained single rocks with travel between and passed the harvest test on 7 of 10; with it, 8 of 10.
+- **Rung 1's checks:** tests 10, 8 and 8 of 10 (the old expert: 10, 10, 8); agreement with the designer's Pincer moments 20.3% (from 19.1%); 20 Pincer fights, 18 wins, no crashes; full stage check passes.
+- **Game code changed (no change to play):** `FightBrief.Quiet` and its check in `FightDirector.Update`, both inside `#if TOOLS`.
+- **Next:** rung 2, keeping moving and keeping what comes at drone reach: harvesting on the move, and enemies coming for it kept at about the drones' engage range. First its tests: a wave from one side while it harvests, and a pincer; the harness's `spawn=` needs a direction for the first.

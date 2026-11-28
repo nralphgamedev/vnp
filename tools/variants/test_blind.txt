@@ -1,0 +1,4 @@
+# For checking the behaviour tests can fail: the rebuilt mind ignores harm, hazards and danger to its drones.
+pilots/minds/rebuilt.tres:HarmWeight = 0
+pilots/minds/rebuilt.tres:CloseWeight = 0
+pilots/minds/rebuilt.tres:DroneDangerWeight = 0

@@ -33,6 +33,14 @@ public partial class MindDefinition : Resource
 	[ExportGroup("Harvesting")]
 	[Export] public float HarvestWeight = 1f;
 
+	/// <summary>How much the asteroids around a piece of material add to its worth, as a share of their worth, so it
+	/// goes for clusters it can harvest one after another rather than lone rocks with travel between. Debris around
+	/// it doesn't count yet: counting it drew the old pilot into fights.</summary>
+	[Export] public float ClusterWeight = 0.5f;
+
+	/// <summary>How far around a piece of material counts as its cluster.</summary>
+	[Export] public float ClusterRadius = 15f;
+
 	/// <summary>How much more it values the material it is already going for, so it doesn't dither between two.</summary>
 	[Export] public float KeepTargetBonus = 1.5f;
 

@@ -115,6 +115,10 @@ public sealed class FightDirector
 		FightPlanDefinition plan = Plan.Definition;
 		if (plan == null)
 			return;
+#if TOOLS
+		if (Brief.Quiet)
+			return;
+#endif
 
 		if (!_startingGroupsSpawned)
 		{

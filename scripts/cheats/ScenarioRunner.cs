@@ -58,6 +58,8 @@ using System.Reflection;
 ///                      stick a moment later, print how often they agree, and write the moments to
 ///                      playtests/replays/ (Replay.cs, docs/dev/calibration/PILOT_REBUILD_PLAN.md);
 ///                      replayevery=SECONDS sets the spacing, such as 0.1 for every recorded picture
+///   quiet=yes          the Fight Director sends nothing, so only spawn= groups (and fields' mimics) are there:
+///                      for set-up situations, such as the pilot rebuild's behaviour tests (tools/pilot_tests/)
 ///   record=yes         record the whole fight's picture around the VNP, as the designer's fights do, into a
 ///                      compressed file beside the log, so tools\maps.cmd can draw any moment (for testing it)
 ///   strip=T1,T2        also save strips around these fight times in seconds, such as a moment spotted on an
@@ -127,6 +129,7 @@ public partial class ScenarioRunner : Node
 	private int _decisionsExplained;
 	private string _pilotId;
 	private string _replay;
+	private bool _quiet;
 	private float _replayEvery = 0.5f;
 	private string _buildId = "greedy";
 	private int _offerOpenFor;
@@ -334,7 +337,7 @@ public partial class ScenarioRunner : Node
 			_quitting = true;
 			return;
 		}
-		Fight.NextBrief = new FightBrief { Seed = _seed, PlanId = _planId, AsteroidAmountId = _asteroidAmount };
+		Fight.NextBrief = new FightBrief { Seed = _seed, PlanId = _planId, AsteroidAmountId = _asteroidAmount, Quiet = _quiet };
 		if (_perf != null)
 			StartPerf();
 		else if (_fast)
@@ -414,6 +417,7 @@ public partial class ScenarioRunner : Node
 		["explain"] = "FROM-TO, fight times in seconds",
 		["pilot"] = "a skill level from res://pilots/skill_levels/",
 		["replay"] = "a whole-fight recording, PATH.recording.json.gz, res:// or on disk",
+		["quiet"] = "yes or no",
 		["replayevery"] = "seconds between replayed moments, such as 0.1 for every recorded picture",
 		["build"] = "a build from res://pilots/builds/",
 		["frames"] = "a whole number of frames",
@@ -494,6 +498,7 @@ public partial class ScenarioRunner : Node
 					}
 					case "pilot": _pilotId = value; break;
 					case "replay": _replay = value; break;
+					case "quiet": _quiet = YesNo(value); break;
 					case "replayevery": _replayEvery = float.Parse(value, culture); break;
 					case "build": _buildId = value; break;
 					case "frames": _frames = int.Parse(value); _framesGiven = true; break;

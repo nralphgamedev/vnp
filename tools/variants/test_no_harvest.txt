@@ -1,0 +1,2 @@
+# For checking the behaviour tests can fail: the rebuilt mind never goes for material.
+pilots/minds/rebuilt.tres:HarvestWeight = 0

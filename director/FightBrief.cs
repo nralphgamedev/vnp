@@ -21,4 +21,10 @@ public sealed class FightBrief
 	/// <summary>An asteroid amount by its ID, or null for the plan to pick one by the amounts' weights. The
 	/// scenario harness sets it.</summary>
 	public string AsteroidAmountId;
+
+#if TOOLS
+	/// <summary>A testing aid: the director sends nothing, so the fight holds only what a test sets up (the scenario
+	/// harness's quiet=yes, for the pilot rebuild's behaviour tests). Editor-only.</summary>
+	public bool Quiet;
+#endif
 }
