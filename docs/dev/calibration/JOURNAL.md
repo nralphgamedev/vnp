@@ -124,3 +124,10 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 - Checks: plain stage check passes; old pilot unchanged on 5 seeds (`tools/pilot_tests/old_pilot_unchanged.py`, baseline in `playtests/pilot/pr2-old-pilot-traces/`). One Pincer fight on seed 1 ran to the end without errors: a smoke test only, nothing judged on it.
 - **Next:** chunk 2, the behaviour tests (`tools/pilot_tests/`, scenarios as data, 50 seeds, pass rates with intervals) and rung 1's three: dodges a Lancer's line, never touches a contact enemy, harvests the best material in reach.
 - **For the replay (chunk 3):** recordings don't carry the stick; add it to the recorder, and for pilot fights take a frame at each decision so the replayed pick can be compared.
+
+### 2026-11-28: rung 1, chunk 2: the behaviour tests (built; rung 1's three pass, provisional)
+
+- `tools/pilot_tests/run_tests.py` runs each test in `tools/pilot_tests/tests/` on 50 seeds (pass counts, exact 90% intervals, `--compare` for drops); the harness's `test=` (`PilotTest.cs`) empties the arena (no director, asteroids or enemies), lays the test out turned and jittered by seed, and prints a `TEST` line of measures. Test enemies get high health so their attacks keep coming. 150 test fights take about 10 s.
+- Rebuilt pilot, 50 seeds: dodges a Lancer's line 50/50 (47 to 50), never touches a contact enemy 50/50 (47 to 50), harvests the best material 50/50 (47 to 50). Control, a VNP standing still: 0/50 on each (0 to 3), so the tests tell doing from not doing. Old expert: 50, 49 and 50 of 50, so these three don't separate the pilots. Set-up tests only: provisional (CLAUDE.md, Evidence before reporting a result).
+- Results in `playtests/pilot/pr2-tests/` (`*_rebuilt_rung1.json` is the baseline for later drops). Old pilot unchanged on 5 seeds; plain stage check passes. No game code changed.
+- **Next:** chunk 3, the replay: the stick in recordings, a recorded frame at each of a pilot's decisions, `replay=<recording>` writing a moments file, and fidelity on the rebuilt pilot's own recorded fights (95% to pass).

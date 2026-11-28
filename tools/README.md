@@ -39,6 +39,8 @@ These launchers stay at the top so the commands don't change. Everything else is
 
 For the pilot rebuild (`docs/dev/calibration/PILOT_REBUILD_PLAN.md`).
 
+- `run_tests.py`: the behaviour tests: each test in `tests/` on 50 seeds (`--seeds`), for a skill level (`--pilot`, default `rebuilt`; `none` stands still, as a control), judged by its pass mark, in one table of pass counts with exact 90% intervals; `--compare` an earlier results file marks tests whose pass count fell below its interval. Results go to `playtests/pilot/pr2-tests/`.
+- `tests/`: one JSON file per test: a situation the scenario harness sets up (`test=`, `scripts/cheats/playtesting/PilotTest.cs`, which describes the format and the measures) and its pass mark.
 - `old_pilot_unchanged.py`: checks that the old pilot's fights haven't changed while the rebuilt pilot (skill level `rebuilt`) is built beside it: the expert on five seeds, traced, against traces saved with `--save` before the rebuild.
 
 ## `variants/`
