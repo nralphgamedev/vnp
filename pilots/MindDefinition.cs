@@ -52,6 +52,23 @@ public partial class MindDefinition : Resource
 	/// so the beam doesn't slip off as it settles.</summary>
 	[Export] public float HoldWithinBeam = 0.6f;
 
+	/// <summary>How much it wants paths that keep its harvest beam on material as it goes, as the share of the
+	/// path within beam reach of any, so it harvests on the move through a field rather than parking at one rock,
+	/// as the designer does.</summary>
+	[Export] public float BeamWeight = 1f;
+
+	/// <summary>How much it minds enemies coming for it getting closer than KeepIncomingDistance, by where they
+	/// will be, so its drones meet only the front of a group: the designer keeps 2 or 3 within their drones' reach
+	/// as a wave comes in.</summary>
+	[ExportGroup("Keeping what comes at drone reach")]
+	[Export] public float IncomingWeight = 2f;
+
+	/// <summary>How far from their edge it keeps enemies coming for it. 0 is the drones' engage range.</summary>
+	[Export] public float KeepIncomingDistance;
+
+	/// <summary>How much it wants to keep up speed: the designer moves at full speed about 90% of a fight.</summary>
+	[Export] public float MoveWeight = 2f;
+
 	/// <summary>With no material in sight, how much it wants to head on to find some.</summary>
 	[ExportGroup("Moving")]
 	[Export] public float ExploreWeight = 1f;

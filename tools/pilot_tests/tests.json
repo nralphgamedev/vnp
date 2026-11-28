@@ -2,41 +2,111 @@
   {
     "name": "dodges_lancers",
     "checks": "Three groups of Lancers hunt it from around, with nothing else in the fight: it keeps out of their launch lines.",
-    "args": ["quiet=yes", "spawn=lancer:3:24", "asteroids=normal", "maxtime=20"],
-    "pass": [{"metric": "damage_from:lancer", "at_most": 10}]
+    "args": [
+      "quiet=yes",
+      "spawn=lancer:3:24",
+      "asteroids=normal",
+      "maxtime=20"
+    ],
+    "pass": [
+      {
+        "metric": "damage_from:lancer",
+        "at_most": 10
+      }
+    ]
   },
   {
     "name": "no_contact",
     "checks": "Four groups of basic goo hunt it from around: it never touches one.",
-    "args": ["quiet=yes", "spawn=basic_goo:4:18", "asteroids=normal", "maxtime=30"],
-    "pass": [{"metric": "detector:touched_by_contact", "at_most": 0}]
+    "args": [
+      "quiet=yes",
+      "spawn=basic_goo:4:18",
+      "asteroids=normal",
+      "maxtime=30"
+    ],
+    "pass": [
+      {
+        "metric": "detector:touched_by_contact",
+        "at_most": 0
+      }
+    ]
   },
   {
     "name": "harvests",
     "checks": "A quiet Rich field: it harvests at least 40% of the time, about as much as the designer does in a fight's first minute, going from rock to rock rather than travelling between lone ones.",
-    "args": ["quiet=yes", "asteroids=rich", "maxtime=30"],
-    "pass": [{"metric": "share:Harvesting", "at_least": 0.4}]
+    "args": [
+      "quiet=yes",
+      "asteroids=rich",
+      "maxtime=30"
+    ],
+    "pass": [
+      {
+        "metric": "share:Harvesting",
+        "at_least": 0.4
+      }
+    ]
   },
   {
     "name": "wave_from_side",
-    "checks": "Six groups of basic goo come at it from one side while it harvests a Rich field: it keeps moving and keeps them at its drones' reach, so the drones meet only the front, as the designer does with a wave (2 to 3 within reach, 87 to 93% of the time at full speed, drones held).",
-    "args": ["quiet=yes", "asteroids=rich", "spawn=basic_goo:6:55:0:90", "record=yes", "maxtime=35"],
-    "measure_from": 3,
+    "checks": "A mixed wave (three groups of basic goo, a Quiller, a Spiker and a Lancer group) comes at it from one side, from off screen, while it harvests a Rich field, with the designer's strength at their first Pincer wave (Beam drones, two drone damage, drone cap, Shockwave, 23 drones), measured over 25 seconds as the designer's waves were: it keeps moving and keeps the wave at its drones' reach, so the drones meet only the front and hold, as the designer does (2 to 3 within reach, 87 to 93% of the time at full speed, at worst a quarter of the drones lost).",
+    "args": [
+      "quiet=yes",
+      "asteroids=rich",
+      "spawn=basic_goo:3:80:0:90",
+      "spawn=quiller:1:80:-20:0",
+      "spawn=spiker:1:80:20:0",
+      "spawn=lancer:1:80:0:0",
+      "take=beam,drone_damage,drone_damage,drone_cap,shockwave",
+      "drones=13",
+      "record=yes",
+      "maxtime=25"
+    ],
+    "measure_from": 0,
     "pass": [
-      {"metric": "rec:in_reach", "at_most": 3},
-      {"metric": "rec:full_speed", "at_least": 0.8},
-      {"metric": "drones_at_end", "at_least": 10}
+      {
+        "metric": "rec:in_reach",
+        "at_most": 3
+      },
+      {
+        "metric": "rec:full_speed",
+        "at_least": 0.8
+      },
+      {
+        "metric": "drones_at_end",
+        "at_least": 17
+      }
     ]
   },
   {
     "name": "pincer",
-    "checks": "Three groups of basic goo come from each of two opposite sides while it harvests: the same as from one side, without being caught between them.",
-    "args": ["quiet=yes", "asteroids=rich", "spawn=basic_goo:3:55:0:60", "spawn=basic_goo:3:55:180:60", "record=yes", "maxtime=35"],
-    "measure_from": 3,
+    "checks": "The same mixed wave split between two opposite sides: the same as from one side, without being caught between them.",
+    "args": [
+      "quiet=yes",
+      "asteroids=rich",
+      "spawn=basic_goo:2:80:0:60",
+      "spawn=quiller:1:80:180:0",
+      "spawn=spiker:1:80:0:0",
+      "spawn=basic_goo:1:80:180:0",
+      "spawn=lancer:1:80:200:0",
+      "take=beam,drone_damage,drone_damage,drone_cap,shockwave",
+      "drones=13",
+      "record=yes",
+      "maxtime=25"
+    ],
+    "measure_from": 0,
     "pass": [
-      {"metric": "rec:in_reach", "at_most": 3},
-      {"metric": "rec:full_speed", "at_least": 0.8},
-      {"metric": "drones_at_end", "at_least": 10}
+      {
+        "metric": "rec:in_reach",
+        "at_most": 3
+      },
+      {
+        "metric": "rec:full_speed",
+        "at_least": 0.8
+      },
+      {
+        "metric": "drones_at_end",
+        "at_least": 17
+      }
     ]
   }
 ]

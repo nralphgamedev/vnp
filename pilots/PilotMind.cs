@@ -9,7 +9,10 @@ using NVector2 = System.Numerics.Vector2;
 /// No want switches another off: each is scaled by what the view shows. Behaviours are added one at a time, each
 /// kept only once its behaviour tests pass; so far:
 /// - keeping safe: the harm a path would bring, coming close to hazards, and danger to its drones;
-/// - harvesting: going for the best material it sees until its beam reaches it, or heading on to find some.
+/// - harvesting: going for the best material it sees until its beam reaches it, or heading on to find some;
+///   and keeping its beam on material as it goes, so it harvests on the move;
+/// - keeping what comes at drone reach: enemies coming for it kept beyond about its drones' engage range, by where
+///   they will be, and keeping up speed, as the designer does with a wave.
 /// </summary>
 public sealed class PilotMind
 {
@@ -18,7 +21,7 @@ public sealed class PilotMind
 	private readonly Arbiter.IRandom _random;
 	private readonly Arbiter.PathPlanner _planner = new();
 	private readonly Arbiter.Decision _move = new("move");
-	private readonly int _tHarm, _tClose, _tDrones, _tHarvest, _tExplore, _tTurn;
+	private readonly int _tHarm, _tClose, _tDrones, _tHarvest, _tBeam, _tIncoming, _tMove, _tExplore, _tTurn;
 
 	// What the terms aim at this decision.
 	private int _targetId;
@@ -26,6 +29,15 @@ public sealed class PilotMind
 	private float _harvestReach;
 	private NVector2 _exploreAt;
 	private readonly Vector2 _exploreHeading;
+	// Material near enough to reach on a path this decision, with how near the beam must be (its radius plus the
+	// beam's reach), for the beam term; and where each enemy coming for it will be, for the incoming term.
+	private NVector2[] _reachable = new NVector2[128];
+	private float[] _reachableRadius = new float[128];
+	private int _reachableCount;
+	private NVector2[] _incoming = new NVector2[128];
+	private float[] _incomingRadius = new float[128];
+	private int _incomingCount;
+	private float _keepIncoming;
 
 	/// <summary>What it is doing, in a word or two, for explaining.</summary>
 	public string Goal { get; private set; } = "";
@@ -47,6 +59,9 @@ public sealed class PilotMind
 		_tClose = _move.AddTerm("close", p => -_planner.ClosenessOf(p));
 		_tDrones = _move.AddTerm("drones", p => -_planner.AllyDangerOf(p));
 		_tHarvest = _move.AddTerm("harvest", HarvestTerm);
+		_tBeam = _move.AddTerm("beam", BeamTerm);
+		_tIncoming = _move.AddTerm("incoming", IncomingTerm);
+		_tMove = _move.AddTerm("move", p => NVector2.Distance(_planner.End(p), _planner.Start.Position) / _planner.MaxTravel);
 		_tExplore = _move.AddTerm("explore", p => Progress(p, _exploreAt));
 		_tTurn = _move.AddTerm("turn", TurnTerm);
 	}
@@ -72,6 +87,8 @@ public sealed class PilotMind
 		_planner.Assess(view.Situation, view.HitRadius, _mind.KeepClearDistance, view.DroneFlockRadius * 1.5f);
 
 		bool harvesting = PickMaterial(view);
+		GatherReachable(view);
+		GatherIncoming(view);
 		if (!harvesting)
 			_exploreAt = (view.Position + _exploreHeading * view.MoveSpeed * _planner.Horizon * 2f).ToArbiter();
 		Goal = harvesting ? "harvesting" : "exploring";
@@ -80,6 +97,9 @@ public sealed class PilotMind
 		_move.SetWeight(_tClose, _mind.CloseWeight);
 		_move.SetWeight(_tDrones, _mind.DroneDangerWeight * view.DroneReliance);
 		_move.SetWeight(_tHarvest, harvesting ? _mind.HarvestWeight : 0f);
+		_move.SetWeight(_tBeam, _reachableCount > 0 ? _mind.BeamWeight : 0f);
+		_move.SetWeight(_tIncoming, _incomingCount > 0 ? _mind.IncomingWeight : 0f);
+		_move.SetWeight(_tMove, _mind.MoveWeight);
 		_move.SetWeight(_tExplore, harvesting ? 0f : _mind.ExploreWeight);
 		_move.SetWeight(_tTurn, _mind.TurnCost);
 
@@ -140,7 +160,85 @@ public sealed class PilotMind
 		return true;
 	}
 
+	/// <summary>The material its beam could reach somewhere along a path this decision.</summary>
+	private void GatherReachable(PilotView view)
+	{
+		_reachableCount = 0;
+		float travel = view.MoveSpeed * _planner.Horizon;
+		for (int i = 0; i < view.MaterialCount; i++)
+		{
+			PilotView.Material m = view.Materials[i];
+			float reach = m.Radius + view.BeamRange;
+			if (m.Position.DistanceTo(view.Position) > travel + reach)
+				continue;
+			if (_reachableCount == _reachable.Length)
+			{
+				System.Array.Resize(ref _reachable, _reachable.Length * 2);
+				System.Array.Resize(ref _reachableRadius, _reachableRadius.Length * 2);
+			}
+			_reachable[_reachableCount] = m.Position.ToArbiter();
+			_reachableRadius[_reachableCount++] = reach;
+		}
+	}
+
+	/// <summary>Where each enemy coming for it will be at the end of its look-ahead, near enough to matter.</summary>
+	private void GatherIncoming(PilotView view)
+	{
+		_incomingCount = 0;
+		_keepIncoming = _mind.KeepIncomingDistance > 0f ? _mind.KeepIncomingDistance : view.DroneEngageRange;
+		for (int i = 0; i < view.EnemyCount; i++)
+		{
+			PilotView.Enemy e = view.Enemies[i];
+			if (!e.Chasing)
+				continue;
+			Vector2 at = e.Position + e.Velocity * _planner.Horizon;
+			if (at.DistanceTo(view.Position) - e.Radius > _keepIncoming * 2f)
+				continue;
+			if (_incomingCount == _incoming.Length)
+			{
+				System.Array.Resize(ref _incoming, _incoming.Length * 2);
+				System.Array.Resize(ref _incomingRadius, _incomingRadius.Length * 2);
+			}
+			_incoming[_incomingCount] = at.ToArbiter();
+			_incomingRadius[_incomingCount++] = e.Radius;
+		}
+	}
+
 	// ───────────── Terms: each a value for one path, higher better, about -1 to 1 ─────────────
+
+	/// <summary>The share of a path's steps with some material within its beam's reach.</summary>
+	private float BeamTerm(int p)
+	{
+		int within = 0;
+		for (int step = 0; step < _planner.Steps; step++)
+		{
+			NVector2 at = _planner.Point(p, step);
+			for (int m = 0; m < _reachableCount; m++)
+			{
+				if (NVector2.DistanceSquared(at, _reachable[m]) <= _reachableRadius[m] * _reachableRadius[m])
+				{
+					within++;
+					break;
+				}
+			}
+		}
+		return (float)within / _planner.Steps;
+	}
+
+	/// <summary>How much a path lowers how far enemies coming for it would be inside the distance it keeps them at,
+	/// on average over them, as a share of the farthest it could go, so a crowd weighs no more than the
+	/// harm of breaking through it would.</summary>
+	private float IncomingTerm(int p)
+	{
+		NVector2 start = _planner.Start.Position, end = _planner.End(p);
+		float before = 0f, after = 0f;
+		for (int i = 0; i < _incomingCount; i++)
+		{
+			before += Mathf.Max(0f, _keepIncoming - (NVector2.Distance(start, _incoming[i]) - _incomingRadius[i]));
+			after += Mathf.Max(0f, _keepIncoming - (NVector2.Distance(end, _incoming[i]) - _incomingRadius[i]));
+		}
+		return (before - after) / (_planner.MaxTravel * Mathf.Max(1, _incomingCount));
+	}
 
 	/// <summary>How much closer a path ends to a point than it starts, as a share of the farthest it could go.</summary>
 	private float Progress(int p, NVector2 target) =>
