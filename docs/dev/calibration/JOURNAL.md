@@ -100,3 +100,14 @@ Rejected. Not regrouping on its own doesn't recover the drones at 3:00 (18 to 20
 - A new behaviour, building drones while fighting: with few drones, keep close to the fight and harvest debris and rocks beside it, instead of leaving or just holding back. This is pilot code, allowed on this branch, but it is a design judgement worth agreeing first.
 - More designer fights on the current tuning (now matched with `--same-tuning`). Three fights make seed luck larger than any setting's effect.
 - Merge the two kept settings into `main`.
+
+## The pilot rebuild, 2026-11-28 on
+
+The run that `PILOT_REBUILD_PLAN.md` describes, in the worktree `F:/GameDev/vnp-pilot-rebuild` on `calibration/pilot-rebuild`. A run reads the plan and this section only, and carries on from its last entry.
+
+### 2026-11-28: setup
+
+- **Where:** branch and worktree made from main at 118bcfd; the worktree's `playtests` is a junction to `vnp/playtests`; the unattended marker is in the worktree's git directory, and the guard refuses pushes to main from it (tested) while pushes from `vnp/` are unaffected. The plain stage check passes in the worktree.
+- **Baseline behaviour** (`compare_behaviour.py`, the designer's one Pincer fight against the Greedy expert recorded on its seed), 1:00 to 3:00: full speed 89% against 71%, enemies within drone reach 1.6 against 6.2, drones 30 against 3.
+- **Baseline results** (`compare_variants.py`, 500 Pincer fights, Designer build, Pulse Laser and Ram, Rich): wins 486, stuck rebuilding 307, drones at 3:00 median 5 [4-7].
+- **Next:** rung 1, the foundation. First the pilot's view: what the pilot reads, gathered into one place built live each decision, so the new pilot's code can decide from a recorded moment too.
