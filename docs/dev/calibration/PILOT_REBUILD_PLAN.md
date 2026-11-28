@@ -17,7 +17,7 @@ What the designer does instead, from their Pincer recording: moves at full speed
 
 Rebuild the pilot's judgement layer from a small core, keeping Arbiter (perception, path planning, the decision core) and the upgrade picks. Each behaviour is added on its own and kept only when three checks say it works:
 
-1. **Behaviour tests:** set-up situations in the scenario harness, each with a pass mark, run on ten seeds, each pass count given with its interval. They say whether the behaviour does what it is for in the test's situation, which a batch can't; they don't say it works in real fights.
+1. **Behaviour tests:** set-up situations in the scenario harness, each with a pass mark, run on 50 seeds, each pass count given with its interval. They say whether the behaviour does what it is for in the test's situation, which a batch can't; they don't say it works in real fights.
 2. **Agreement with the designer's moments:** each recorded moment's view rebuilt, the pilot asked what it would do, and the answer compared with what the designer did next, over every designer fight recorded in full. Thousands of moments a fight, so it needs no batch, and it stays valid evidence when tuning changes.
 3. **Real fights,** for every rung: recorded pilot fights compared with the designer's (`compare_behaviour.py`) and batches (`compare_variants.py`), all with their intervals; large batches at milestones.
 
@@ -45,7 +45,7 @@ Each rung is one or two chunks; each chunk ends with the stage check, a commit, 
 1. **Foundation:**
    - the new pilot, beside the old one and chosen by the skill level, reading the fight through a view it builds each decision, so the same code can decide from a recorded moment;
    - the replay (`replay=<recording>`, writing a moments file: each path's term values, the pilot's pick, and the path closest to where the designer went over the look-ahead);
-   - the behaviour tests (`tools/pilot_tests/`: scenarios as data, run on ten seeds, one table of pass rates).
+   - the behaviour tests (`tools/pilot_tests/`: scenarios as data, run on 50 seeds, one table of pass rates with their intervals).
 
    The new pilot starts with only the planner's harm, hazard and drone-danger terms and harvesting: a pure harvester. Its tests: dodges a Lancer's line, never touches a contact enemy, harvests the best material in reach. Replay fidelity: replaying its own recorded fights, the replayed pick matches its actual one on 95% of moments.
 2. **Keeping moving, and keeping what comes at drone reach:** harvesting on the move; enemies coming for it kept at about the drones' engage range. Tests: a wave from one side while it harvests, and a pincer, both passed with its drones meeting only the front.
@@ -61,10 +61,14 @@ Each rung is one or two chunks; each chunk ends with the stage check, a commit, 
 10. **Stop for the designer:** watch the new pilot, decide on merging. CMA-ES for the ceiling pilot's few settings follows only if they want it.
 
 A rung is kept when:
-- its tests pass on at least 8 of 10 seeds;
-- no earlier test drops below that;
+- its tests pass on at least 40 of 50 seeds;
+- no earlier test's pass rate falls beyond its interval (a seed or two is noise, not a drop);
 - agreement with the designer's moments doesn't fall beyond its noise, over every designer fight recorded in full;
 - its effect shows in real fights: at least 20 recorded fights on each plan it is meant to change (`batch.py --record 20`) move `compare_behaviour.py`'s table toward the designer's by more than its intervals, against at least 5 of the designer's fights on that plan, and batch results (`compare_variants.py`, 100 or more fights a side) fall by no more than theirs.
+
+Choosing between candidate values for a weight, by tests, agreement or batches: a candidate wins only if it differs from the others beyond their intervals; otherwise the simpler or unchanged value stays.
+
+Why 50 seeds: on ten, a pass of 8 could be anywhere from 5 to 10 (90%), and a want could be kept, a weight chosen or an earlier test called dropped on the luck of a seed or two. Test fights are short, so 50 seeds cost a few minutes.
 
 Passing its tests alone doesn't keep a rung, and until its real-fight check is done its results are reported as provisional (CLAUDE.md, Evidence before reporting a result). With fewer than 5 designer fights on a plan, ask the designer for more before judging a rung on it. Why 5, not more: fewer designer fights widen the intervals on their numbers, which makes a rung harder to keep, not easier; below about 5, resampling can't estimate the spread at all. The designer set it, as 10 fights a plan took about 70 minutes of play.
 
@@ -76,7 +80,7 @@ Otherwise its change is reverted, and the journal says why.
 - **Never, as everywhere:** push to `main`, merge into or from `main`, force-push, rewrite history, delete a branch, or delete or rewrite the designer's fight logs in `playtests/human/`.
 - **The old pilot's fights don't change** while the new one is built beside it: the stage check's repeatability test and traces on five seeds.
 - **Three rejected chunks in a row:** stop.
-- **Batches stay under a minute,** except the milestones.
+- **Batches stay under a minute,** except the milestones and the behaviour tests on 50 seeds, which take a few minutes.
 - **Tokens:** tools print short tables; at most two map images a chunk, each about 8 pictures; journal entries of ten lines or fewer.
 - **Stop and wait for the designer** when:
   - replay fidelity is under 95% after three chunks;
