@@ -70,10 +70,13 @@ def main():
     logs = [json.load(open(p, encoding='utf-8')) for p in glob.glob(os.path.join(args[0], 'logs', '*.json'))]
     by = collections.defaultdict(list)
     pilots = {log['settings'].get('pilot') for log in logs}
+    plans = {log['settings'].get('fightPlan') for log in logs}
     for log in logs:
-        variant = log['settings'].get('tuningVariant') or 'base'
-        # With more than one pilot, each pilot and variant is compared on its own.
-        by[variant if len(pilots) < 2 else f"{log['settings'].get('pilot')} {variant}"].append(log)
+        # Each variant on its own, and each pilot and plan too when the batch has more than one.
+        key = [log['settings'].get('fightPlan')] if len(plans) > 1 else []
+        key += [log['settings'].get('pilot')] if len(pilots) > 1 else []
+        key.append(log['settings'].get('tuningVariant') or 'base')
+        by[' '.join(key)].append(log)
     fmt = lambda m: '-' if m[0] is None else f'{m[0]:.1f} [{m[1]:.1f}-{m[2]:.1f}]'
     for variant, group in sorted(by.items(), key=lambda kv: (kv[0] != 'base', kv[0])):
         n = len(group)
