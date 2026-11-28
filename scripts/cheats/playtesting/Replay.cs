@@ -66,7 +66,8 @@ public static class Replay
 
 		Directory.CreateDirectory(outFolder);
 		string name = Path.GetFileName(recordingPath)[..^suffix.Length];
-		string outPath = Path.Combine(outFolder, $"{name}_{skill.Id}.moments.jsonl");
+		string variant = FightLog.NextVariant;
+		string outPath = Path.Combine(outFolder, $"{name}_{skill.Id}{(string.IsNullOrEmpty(variant) ? "" : "_" + variant)}.moments.jsonl");
 		using var writer = new StreamWriter(outPath, false, new UTF8Encoding(false));
 		var culture = CultureInfo.InvariantCulture;
 		string F(float v) => v.ToString("0.###", culture);

@@ -330,14 +330,6 @@ public partial class ScenarioRunner : Node
 			_quitting = true;
 			return;
 		}
-		if (_replay != null)
-		{
-			// No fight: the recording is replayed through the pilot's mind, then the harness quits.
-			_exitCode = Replay.Run(ReplayPath, GD.Load<PilotDefinition>($"res://pilots/skill_levels/{_pilotId}.tres"),
-				ProjectSettings.GlobalizePath("res://playtests/replays"), _replayEvery, 0.2f);
-			_quitting = true;
-			return;
-		}
 		Fight.NextBrief = new FightBrief { Seed = _seed, PlanId = _planId, AsteroidAmountId = _asteroidAmount, Quiet = _quiet };
 		if (_perf != null)
 			StartPerf();
@@ -359,6 +351,15 @@ public partial class ScenarioRunner : Node
 			// Before the fight is made, so everything in it reads the changed values.
 			FightLog.NextVariant = _variant;
 			FightLog.NextVariantText = TuningVariant.Apply(_variant);
+		}
+		if (_replay != null)
+		{
+			// No fight: the recording is replayed through the pilot's mind (after any variant, so minds can be
+			// compared on the same moments), then the harness quits.
+			_exitCode = Replay.Run(ReplayPath, GD.Load<PilotDefinition>($"res://pilots/skill_levels/{_pilotId}.tres"),
+				ProjectSettings.GlobalizePath("res://playtests/replays"), _replayEvery, 0.2f);
+			_quitting = true;
+			return;
 		}
 		if (_mute)
 		{

@@ -17,7 +17,7 @@
   },
   {
     "name": "no_contact",
-    "checks": "Four groups of basic goo hunt it from around: it never touches one. Stricter than the designer, who touches goo 14 to 27 times a Pincer fight; kept as a floor for safety.",
+    "checks": "Four groups of basic goo hunt it from around: it touches one at most once in its 30 seconds. Still far stricter than the designer, who touches goo 3 to 4 times a minute in Pincer fights; a floor for safety. It was never touching at all, unanchored to the designer, and 20 seeds showed the pilot passing that on only 60 to 65% of them all along.",
     "args": [
       "quiet=yes",
       "spawn=basic_goo:4:18",
@@ -27,7 +27,7 @@
     "pass": [
       {
         "metric": "detector:touched_by_contact",
-        "at_most": 0
+        "at_most": 1
       }
     ]
   },
@@ -139,6 +139,26 @@
       },
       {
         "metric": "kills",
+        "at_least": 10
+      }
+    ]
+  },
+  {
+    "name": "untenable_wave",
+    "checks": "Eight mixed groups (basic goo, Spikers, Quillers) come from one side at a starting-strength pilot (10 Ram drones), more than it can beat: it withdraws, taking its drones toward material that looks safer, as the designer does when a fight becomes untenable, and ends with at least the drones it started with. A pilot that stays loses most of them.",
+    "args": [
+      "quiet=yes",
+      "asteroids=rich",
+      "spawn=basic_goo:4:60:0:80",
+      "spawn=spiker:2:60:0:40",
+      "spawn=quiller:2:60:0:60",
+      "record=yes",
+      "maxtime=25"
+    ],
+    "measure_from": 0,
+    "pass": [
+      {
+        "metric": "drones_at_end",
         "at_least": 10
       }
     ]

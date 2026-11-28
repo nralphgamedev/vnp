@@ -12,7 +12,9 @@ using NVector2 = System.Numerics.Vector2;
 /// - harvesting: going for the best material it sees until its beam reaches it, or heading on to find some;
 ///   and keeping its beam on material as it goes, so it harvests on the move;
 /// - keeping what comes at drone reach: enemies coming for it kept beyond about its drones' engage range, by where
-///   they will be, and keeping up speed, as the designer does with a wave.
+///   they will be, and keeping up speed, as the designer does with a wave;
+/// - withdrawing: once what comes for it is more than it can afford, pulling away from it, toward material that
+///   looks safer, so it drags its drones out of a fight it can't win.
 /// </summary>
 public sealed class PilotMind
 {
@@ -21,7 +23,7 @@ public sealed class PilotMind
 	private readonly Arbiter.IRandom _random;
 	private readonly Arbiter.PathPlanner _planner = new();
 	private readonly Arbiter.Decision _move = new("move");
-	private readonly int _tHarm, _tClose, _tDrones, _tHarvest, _tBeam, _tIncoming, _tMove, _tExplore, _tTurn;
+	private readonly int _tHarm, _tClose, _tDrones, _tHarvest, _tBeam, _tIncoming, _tMove, _tAway, _tExplore, _tTurn;
 
 	// What the terms aim at this decision.
 	private int _targetId;
@@ -38,6 +40,13 @@ public sealed class PilotMind
 	private float[] _incomingRadius = new float[128];
 	private int _incomingCount;
 	private float _keepIncoming;
+	// How far past what it can afford the threat is, from 0 (affordable) to 1 (twice it), and which way is away.
+	private float _withdraw;
+	private double _lastTime = double.NaN;
+	private NVector2 _away;
+
+	/// <summary>The threat at its latest decision against what it could afford: above 1 it withdraws.</summary>
+	public float Pressure { get; private set; }
 
 	/// <summary>What it is doing, in a word or two, for explaining.</summary>
 	public string Goal { get; private set; } = "";
@@ -61,6 +70,7 @@ public sealed class PilotMind
 		_tHarvest = _move.AddTerm("harvest", HarvestTerm);
 		_tBeam = _move.AddTerm("beam", BeamTerm);
 		_tIncoming = _move.AddTerm("incoming", IncomingTerm);
+		_tAway = _move.AddTerm("away", p => NVector2.Dot(_planner.End(p) - _planner.Start.Position, _away) / _planner.MaxTravel);
 		_tMove = _move.AddTerm("move", p => NVector2.Distance(_planner.End(p), _planner.Start.Position) / _planner.MaxTravel);
 		_tExplore = _move.AddTerm("explore", p => Progress(p, _exploreAt));
 		_tTurn = _move.AddTerm("turn", TurnTerm);
@@ -86,12 +96,13 @@ public sealed class PilotMind
 		view.Situation.Overlook(_skill.DodgeChance, _random);
 		_planner.Assess(view.Situation, view.HitRadius, _mind.KeepClearDistance, view.DroneFlockRadius * 1.5f);
 
+		JudgeThreat(view);
 		bool harvesting = PickMaterial(view);
 		GatherReachable(view);
 		GatherIncoming(view);
 		if (!harvesting)
 			_exploreAt = (view.Position + _exploreHeading * view.MoveSpeed * _planner.Horizon * 2f).ToArbiter();
-		Goal = harvesting ? "harvesting" : "exploring";
+		Goal = _withdraw > 0f ? "withdrawing" : harvesting ? "harvesting" : "exploring";
 
 		_move.SetWeight(_tHarm, _mind.HarmWeight);
 		_move.SetWeight(_tClose, _mind.CloseWeight);
@@ -100,6 +111,7 @@ public sealed class PilotMind
 		_move.SetWeight(_tBeam, _reachableCount > 0 ? _mind.BeamWeight : 0f);
 		_move.SetWeight(_tIncoming, _incomingCount > 0 ? _mind.IncomingWeight : 0f);
 		_move.SetWeight(_tMove, _mind.MoveWeight);
+		_move.SetWeight(_tAway, _withdraw > 0f ? _mind.WithdrawWeight * _withdraw : 0f);
 		_move.SetWeight(_tExplore, harvesting ? 0f : _mind.ExploreWeight);
 		_move.SetWeight(_tTurn, _mind.TurnCost);
 
@@ -112,8 +124,60 @@ public sealed class PilotMind
 
 #if TOOLS
 	/// <summary>Its latest decision in a line: what it was doing and its best few paths, term by term.</summary>
-	public string Explain() => $"MIND {Goal} | paths: {_move.Explain(3, _planner.Describe)}";
+	public string Explain() => $"MIND {Goal} pressure {Pressure:0.00} | paths: {_move.Explain(3, _planner.Describe)}";
 #endif
+
+	// ───────────── Withdrawing ─────────────
+
+	/// <summary>The threat from enemies coming for it, against what it can afford with its drones and level, and
+	/// which way is away from it.</summary>
+	private void JudgeThreat(PilotView view)
+	{
+		float range = view.DroneEngageRange * 2f;
+		float threat = 0f, pull = 0f;
+		Vector2 away = Vector2.Zero;
+		for (int i = 0; i < view.EnemyCount; i++)
+		{
+			PilotView.Enemy e = view.Enemies[i];
+			if (!e.Chasing)
+				continue;
+			Vector2 offset = view.Position - e.Position;
+			float distance = Mathf.Max(0.5f, offset.Length() - e.Radius);
+			float closeness = Mathf.Clamp(1f - distance / range, 0f, 1f);
+			float weight = e.AbsorbsDrones ? _mind.DroneEaterThreat : 1f;
+			threat += weight * closeness * closeness;
+			away += offset / Mathf.Max(0.5f, offset.Length()) * weight * closeness;
+			pull += weight * closeness;
+		}
+		float affordable = _mind.AffordableThreat * (1f + _mind.StrengthPerDrone * view.DroneCount
+			+ _mind.StrengthPerLevel * Mathf.Max(0, view.Level - 1));
+		float pressure = threat / Mathf.Max(0.01f, affordable);
+		// It rises at once and falls slowly.
+		float since = double.IsNaN(_lastTime) ? 0f : (float)Mathf.Max(0.0, view.Time - _lastTime);
+		_lastTime = view.Time;
+		Pressure = Mathf.Max(pressure, Pressure - _mind.PressureFall * since);
+		// Withdrawing is only as strong as the threat is one-sided: from all round, away points nowhere, and pulling
+		// that way only squeezes it through a gap in the ring.
+		float oneSided = pull > 0f ? away.Length() / pull : 0f;
+		_withdraw = Mathf.Clamp(Pressure - 1f, 0f, 1f) * oneSided;
+		_away = away != Vector2.Zero ? away.Normalized().ToArbiter() : NVector2.Zero;
+	}
+
+	/// <summary>How dangerous a spot is: the enemies coming for it near there, drone eaters counting more.</summary>
+	private float DangerAt(PilotView view, Vector2 at)
+	{
+		float danger = 0f;
+		float near = view.DroneEngageRange;
+		for (int i = 0; i < view.EnemyCount; i++)
+		{
+			PilotView.Enemy e = view.Enemies[i];
+			if (!e.Chasing)
+				continue;
+			float closeness = Mathf.Clamp(1f - (e.Position.DistanceTo(at) - e.Radius) / near, 0f, 1f);
+			danger += closeness * (e.AbsorbsDrones ? _mind.DroneEaterThreat : 1f);
+		}
+		return danger;
+	}
 
 	// ───────────── Harvesting ─────────────
 
@@ -142,6 +206,9 @@ public sealed class PilotMind
 			float score = Mathf.Sqrt(Mathf.Max(0.01f, worth)) / (edge + _mind.MaterialDistanceOffset);
 			if (m.Id == _targetId)
 				score *= _mind.KeepTargetBonus;
+			// While withdrawing, material in danger counts for less, so it heads for what looks safer.
+			if (_withdraw > 0f)
+				score /= 1f + _withdraw * DangerAt(view, m.Position);
 			if (score > bestScore)
 			{
 				bestScore = score;
@@ -186,6 +253,7 @@ public sealed class PilotMind
 	{
 		_incomingCount = 0;
 		_keepIncoming = _mind.KeepIncomingDistance > 0f ? _mind.KeepIncomingDistance : view.DroneEngageRange;
+		_keepIncoming = Mathf.Lerp(_keepIncoming, Mathf.Max(_keepIncoming, _mind.WithdrawDistance), _withdraw);
 		for (int i = 0; i < view.EnemyCount; i++)
 		{
 			PilotView.Enemy e = view.Enemies[i];
