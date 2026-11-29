@@ -178,7 +178,8 @@ namespace Arbiter
 				if (hazards[h].Overlooked)
 					continue;
 				Area area = hazards[h].Area;
-				float far = Vector2.Distance(_start.Position, area.Position) - area.Bound - area.Velocity.Length() * Horizon;
+				float speed = Math.Max(area.Velocity.Length(), hazards[h].Pursues);
+				float far = Vector2.Distance(_start.Position, area.Position) - area.Bound - speed * Horizon;
 				if (far > reach)
 					continue;
 				_picked[picked] = h;
@@ -195,28 +196,48 @@ namespace Arbiter
 
 			bool haveLast = false;
 			Area last = default;
+			float lastPursues = 0f;
 			for (int i = 0; i < picked; i++)
 			{
 				ref readonly Hazard hazard = ref hazards[_picked[i]];
 				Area area = hazard.Area;
-				bool reuse = haveLast && SameArea(area, last);
+				bool reuse = haveLast && SameArea(area, last) && hazard.Pursues == lastPursues;
 				if (!reuse)
 					Array.Clear(_measured, 0, Count);
 				last = area;
+				lastPursues = hazard.Pursues;
 				haveLast = true;
 				bool toAgent = (hazard.Endangers & Endangers.Agent) != 0;
 				bool toAllies = (hazard.Endangers & Endangers.Allies) != 0 && allyRadius > 0f;
 				// Where the hazard can be over the look-ahead, as one circle, to skip paths it can't come near.
-				Vector2 sweepCentre = area.Position + area.Velocity * (Horizon * 0.5f);
-				float sweepRadius = area.Velocity.Length() * Horizon * 0.5f + area.Bound;
+				// A pursuer can be anywhere it can reach in the look-ahead.
+				bool pursues = hazard.Pursues > 0f;
+				Vector2 sweepCentre = pursues ? area.Position : area.Position + area.Velocity * (Horizon * 0.5f);
+				float sweepRadius = (pursues ? hazard.Pursues : area.Velocity.Length() * 0.5f) * Horizon + area.Bound;
 				for (int p = 0; p < Count; p++)
 				{
 					if (Vector2.Distance(_boundCentre[p], sweepCentre) - _boundRadius[p] - sweepRadius > margin)
 						continue;
 					if (!_measured[p])
 					{
-						for (int k = 0; k < Steps; k++)
-							_distances[p * Steps + k] = area.DistanceAt(_points[p * Steps + k], (k + 1) * dt);
+						if (pursues)
+						{
+							// It closes on where the agent is at each step, at its speed, from where it is now.
+							Area chaser = area;
+							chaser.Velocity = Vector2.Zero;
+							float stride = hazard.Pursues * dt;
+							for (int k = 0; k < Steps; k++)
+							{
+								Vector2 to = _points[p * Steps + k] - chaser.Position;
+								float gap = to.Length();
+								if (gap > 1e-4f)
+									chaser = chaser.Moved(to * (Math.Min(stride, gap) / gap));
+								_distances[p * Steps + k] = chaser.DistanceAt(_points[p * Steps + k], 0f);
+							}
+						}
+						else
+							for (int k = 0; k < Steps; k++)
+								_distances[p * Steps + k] = area.DistanceAt(_points[p * Steps + k], (k + 1) * dt);
 						_measured[p] = true;
 					}
 					float nearest = float.PositiveInfinity;

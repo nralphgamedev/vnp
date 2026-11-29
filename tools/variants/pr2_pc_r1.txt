@@ -1,0 +1,3 @@
+# Pilot rebuild candidate: chasers predicted as closing on it; harvesting on the move.
+pilots/mind/designer_like.tres:PredictChasers = true
+pilots/mind/designer_like.tres:InReachWeight = 1

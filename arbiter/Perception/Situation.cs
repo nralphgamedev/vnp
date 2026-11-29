@@ -32,6 +32,17 @@ namespace Arbiter
 		public void Add(in Hazard hazard) => _hazards.Add(hazard);
 		public void Add(in Zone zone) => _zones.Add(zone);
 
+	/// <summary>Marks every hazard from <paramref name="source"/> as coming after the agent at
+	/// <paramref name="speed"/> (<see cref="Hazard.Pursues"/>).</summary>
+	public void Pursue(int source, float speed)
+	{
+		if (source == 0)
+			return;
+		foreach (ref Hazard hazard in CollectionsMarshal.AsSpan(_hazards))
+			if (hazard.Source == source)
+				hazard.Pursues = Math.Max(0f, speed);
+	}
+
 		/// <summary>
 		/// Decides which hazards the agent fails to notice this time, as a less skilled player misses things: each
 		/// that comes and goes (a shot, an attack being readied) is noticed with <paramref name="chance"/>, drawn from

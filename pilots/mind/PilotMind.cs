@@ -106,6 +106,11 @@ public sealed class PilotMind
 				ControlRate = planning.ControlRate });
 		// Its drones ride within the ally radius but go out to their engage range to fight, so danger to them can be
 		// counted out to a share of that reach instead (DroneDangerReach).
+		// Enemies coming for it close on where it will be, rather than keeping their course (PredictChasers).
+		if (mind.PredictChasers)
+			foreach (PilotView.Enemy e in view.Enemies)
+				if (e.Chasing)
+					view.Threats.Pursue(e.Id, e.Velocity.Length());
 		float allyRadius = mind.DroneDangerReach > 0f ? planning.DroneReach * mind.DroneDangerReach : planning.AllyRadius;
 		_planner.Assess(view.Threats, planning.HitRadius, mind.HazardClearance, allyRadius);
 

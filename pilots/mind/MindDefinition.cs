@@ -73,6 +73,11 @@ public partial class MindDefinition : Resource
 	/// about twice the pilot's experience a second of harvesting). Behaviour test: heads for a field.</summary>
 	[Export] public float ClusterWeight;
 
+	/// <summary>Whether it predicts enemies coming for it as closing on where it will be along each path, at their
+	/// speed, rather than keeping their course: a goo turns after the VNP, so a path circling a rock with one
+	/// behind it is less safe than its straight course says.</summary>
+	[Export] public bool PredictChasers;
+
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;
