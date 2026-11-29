@@ -39,6 +39,8 @@ public sealed class PilotMind
 	private float _rebuildPull = 1f;
 	// How much what comes for it presses at this decision: 1 at the nearest coming enemy's touch, 0 from MovingReach on.
 	private float _pressure;
+	// The drones' engage range, which some shapes are a share of.
+	private float _droneReach;
 	// The way it explores at this decision, with no material in view: on the way it is going, or out from the gateway.
 	private NVector2 _exploreHeading;
 	// Material a path could pass within beam reach of at this decision: where each is and how near counts, edge in.
@@ -92,6 +94,7 @@ public sealed class PilotMind
 	public int Decide(PilotView view, MindDefinition mind, in Planning planning)
 	{
 		_view = view;
+		_droneReach = planning.DroneReach;
 		ChooseHarvestTarget(view, mind);
 
 		_planner.Horizon = Math.Max(0.2f, planning.LookAheadSeconds);
@@ -101,7 +104,10 @@ public sealed class PilotMind
 		_planner.Build(new Arbiter.Motion { Position = view.Position, Velocity = view.Velocity, Control = view.Control },
 			new Arbiter.Mover { MaxSpeed = view.MoveSpeed, Acceleration = planning.Acceleration, Deceleration = planning.Deceleration,
 				ControlRate = planning.ControlRate });
-		_planner.Assess(view.Threats, planning.HitRadius, mind.HazardClearance, planning.AllyRadius);
+		// Its drones ride within the ally radius but go out to their engage range to fight, so danger to them can be
+		// counted out to a share of that reach instead (DroneDangerReach).
+		float allyRadius = mind.DroneDangerReach > 0f ? planning.DroneReach * mind.DroneDangerReach : planning.AllyRadius;
+		_planner.Assess(view.Threats, planning.HitRadius, mind.HazardClearance, allyRadius);
 
 		// The weights are the mind's own at every moment; judgements scale the terms' values instead, so weights can be
 		// fitted to recorded moments as one set.
@@ -141,11 +147,17 @@ public sealed class PilotMind
 	{
 		_hasTarget = false;
 		float bestPull = 0f;
+		float clusterReach = mind.ClusterReach * _droneReach;
 		foreach (PilotView.Material m in view.Materials)
 		{
-			float worth = m.Mass * (m.IsAsteroid ? 1f : Math.Max(0f, view.DebrisValue));
+			float worth = WorthOf(m, view);
 			if (worth <= 0f)
 				continue;
+			// A rock in a field counts the field around it, which its drones harvest beside it (ClusterWeight).
+			if (mind.ClusterWeight > 0f && clusterReach > 0f)
+				foreach (PilotView.Material other in view.Materials)
+					if (other.Id != m.Id && NVector2.DistanceSquared(other.Position, m.Position) <= clusterReach * clusterReach)
+						worth += mind.ClusterWeight * WorthOf(other, view);
 			float reach = m.Radius + view.BeamRange * mind.HoldWithinBeam;
 			float gap = Math.Max(0f, NVector2.Distance(view.Position, m.Position) - reach);
 			float pull = MathF.Sqrt(worth) / (gap + Math.Max(0.01f, mind.HarvestNearness));
@@ -215,6 +227,9 @@ public sealed class PilotMind
 		}
 		return (float)inReach / Math.Max(1, steps);
 	}
+
+	private static float WorthOf(in PilotView.Material m, PilotView view) =>
+		m.Mass * (m.IsAsteroid ? 1f : Math.Max(0f, view.DebrisValue));
 
 	/// <summary>Closing on the harvest target: how much a path closes the gap to holding distance, as a share of the
 	/// farthest it could go, so a path that overshoots past the rock scores worse than one that stops beside it.</summary>

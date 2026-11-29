@@ -67,6 +67,12 @@ public partial class MindDefinition : Resource
 	/// speed half the time or more. Behaviour test: finds material out of sight.</summary>
 	[Export] public float ExploreWeight;
 
+	/// <summary>How much the material around a rock, within ClusterReach of it, adds to its worth when choosing what to
+	/// harvest, as a share of that material's own worth: its drones harvest a field beside it, so a field is worth
+	/// more than a lone rock (the first pilot's ClusterWeight, from watching the designer; on Dense the designer earns
+	/// about twice the pilot's experience a second of harvesting). Behaviour test: heads for a field.</summary>
+	[Export] public float ClusterWeight;
+
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;
@@ -89,4 +95,13 @@ public partial class MindDefinition : Resource
 	/// <summary>How far off, from the VNP to its edge, the nearest enemy coming for it starts to press it to keep moving,
 	/// as a share of the drones' engage range: pressure is 1 at its touch and falls evenly to nothing here.</summary>
 	[Export(PropertyHint.Range, "0.1,4,0.01")] public float MovingReach = 2f;
+
+	/// <summary>How far from its path it counts hazards to its drones, as a share of the drones' engage range
+	/// (EngageRange in tuning/drones.tres), since they go out that far to fight; 0 counts only the ring they ride in
+	/// (FlockRadius × 1.5). Drones charge into a drone eater's group anywhere within their engage range.</summary>
+	[Export(PropertyHint.Range, "0,1.5,0.01")] public float DroneDangerReach;
+
+	/// <summary>How near another piece of material must be to a rock to count as its field, as a share of the drones'
+	/// engage range.</summary>
+	[Export(PropertyHint.Range, "0.1,1.5,0.01")] public float ClusterReach = 0.75f;
 }

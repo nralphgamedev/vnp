@@ -88,13 +88,15 @@ def passes(result, marks):
     return all(OPS[op](measure(result, path), value) for path, op, value in marks)
 
 
-def run_one(test_path, seconds, seed, pilot, variant=None):
+def run_one(test_path, seconds, seed, pilot, variant=None, harness=()):
     args = [GODOT, '--headless', '--path', ROOT, '--fixed-fps', '60', 'res://scripts/cheats/scenario.tscn', '--',
             f'test={test_path}', f'seed={seed}', f'maxtime={seconds}', 'report=10000000', 'log=none', 'mute=yes']
     if pilot != 'none':
         args += [f'pilot={pilot}', 'build=greedy']
     if variant:
         args.append(f'variant={variant}')
+    # A test can set the fight up further with the harness's own options ("harness": ["drone_weapon=ram"]).
+    args += list(harness)
     try:
         out = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
     except subprocess.TimeoutExpired:
@@ -124,7 +126,8 @@ def main():
             tests[name] = (path, json.load(f))
     jobs = [(name, seed) for name in names for seed in range(1, args.seeds + 1)]
     with ThreadPoolExecutor(args.parallel) as pool:
-        results = list(pool.map(lambda job: run_one(tests[job[0]][0], tests[job[0]][1].get('seconds', 20), job[1], args.pilot, args.variant), jobs))
+        results = list(pool.map(lambda job: run_one(tests[job[0]][0], tests[job[0]][1].get('seconds', 20), job[1], args.pilot, args.variant,
+                                                    tests[job[0]][1].get('harness', [])), jobs))
 
     earlier = {}
     if args.compare:

@@ -1,0 +1,18 @@
+{
+  "name": "heads for a field",
+  "about": "A lone rock near on one side and a field of eight smaller rocks farther on the other, more in all: it must go to the field first, where its drones harvest beside it (the designer heads for fields and earns about twice the pilot's experience a second of harvesting on Dense).",
+  "seconds": 15,
+  "jitter": 2,
+  "material": [
+    {"at": [16, 0], "mass": 15, "asteroid": true, "tag": "lone"},
+    {"at": [-28, 0], "mass": 8, "asteroid": true},
+    {"at": [-29.8, 4.2], "mass": 8, "asteroid": true},
+    {"at": [-34, 6], "mass": 8, "asteroid": true},
+    {"at": [-38.2, 4.2], "mass": 8, "asteroid": true},
+    {"at": [-40, 0], "mass": 8, "asteroid": true},
+    {"at": [-38.2, -4.2], "mass": 8, "asteroid": true},
+    {"at": [-34, -6], "mass": 8, "asteroid": true},
+    {"at": [-29.8, -4.2], "mass": 8, "asteroid": true}
+  ],
+  "pass": [["reached.0", "!=", "lone"], ["reached.0", "!=", null]]
+}
