@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NVector2 = System.Numerics.Vector2;
 
 /// <summary>
@@ -30,7 +31,7 @@ public sealed class PilotMind
 
 	private readonly Arbiter.PathPlanner _planner = new();
 	private readonly Arbiter.Decision _move = new("move");
-	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tKeepAway, _tMoving, _tWithDrones, _tTurn, _tKeepAwayLow;
+	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tKeepAway, _tMoving, _tWithDrones, _tTurn, _tKeepAwayLow, _tInReach;
 
 	// How far it keeps enemies coming for it, and how far it lets its drones' middle get, at this decision.
 	private float _keepAwayAt, _withDronesAt;
@@ -38,6 +39,8 @@ public sealed class PilotMind
 	private float _rebuildPull = 1f;
 	// How much what comes for it presses at this decision: 1 at the nearest coming enemy's touch, 0 from MovingReach on.
 	private float _pressure;
+	// Material a path could pass within beam reach of at this decision: where each is and how near counts, edge in.
+	private readonly List<(NVector2 At, float Reach)> _nearMaterial = new();
 	private NVector2 _droneMiddle;
 	private bool _hasDrones;
 
@@ -74,6 +77,9 @@ public sealed class PilotMind
 		_tWithDrones = _move.AddTerm("with drones", WithDronesTerm);
 		// Turning: 0 straight on, -1 straight back, against flicking from one way to another (the first pilot's lesson).
 		_tTurn = _move.AddTerm("turn", TurnTerm);
+		// Harvesting on the move: the share of a path spent within beam reach of material, so it can keep moving or keep
+		// enemies off while its beam works, as the designer does; pulling harder with fewer drones, as harvesting does.
+		_tInReach = _move.AddTerm("in beam reach", p => _nearMaterial.Count == 0 ? 0f : InReachTerm(p) * _rebuildPull);
 	}
 
 	/// <summary>Chooses a path from the view and returns it, or -1 if there is none. Its control is
@@ -109,6 +115,8 @@ public sealed class PilotMind
 		DroneMiddle(view);
 		_move.SetWeight(_tWithDrones, mind.WithDronesWeight);
 		_move.SetWeight(_tTurn, mind.TurnWeight);
+		NearMaterial(view);
+		_move.SetWeight(_tInReach, mind.InReachWeight);
 		int best = _move.Choose(_planner.Count);
 		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
 		int stop = _planner.Count - 1;
@@ -156,6 +164,39 @@ public sealed class PilotMind
 			if (e.Chasing)
 				nearest = Math.Min(nearest, NVector2.Distance(view.Position, e.Position) - e.Radius);
 		return Math.Clamp(1f - nearest / reach, 0f, 1f);
+	}
+
+	/// <summary>Gathers the material a path could come within beam reach of: worth something, and no farther than the
+	/// farthest a path goes plus its beam reach.</summary>
+	private void NearMaterial(PilotView view)
+	{
+		_nearMaterial.Clear();
+		float travel = _planner.MaxTravel;
+		foreach (PilotView.Material m in view.Materials)
+		{
+			if (m.Mass * (m.IsAsteroid ? 1f : Math.Max(0f, view.DebrisValue)) <= 0f)
+				continue;
+			float reach = m.Radius + view.BeamRange;
+			if (NVector2.Distance(view.Position, m.Position) <= travel + reach)
+				_nearMaterial.Add((m.Position, reach));
+		}
+	}
+
+	/// <summary>The share of a path's steps within beam reach of any material near enough to matter.</summary>
+	private float InReachTerm(int p)
+	{
+		int steps = _planner.Steps, inReach = 0;
+		for (int i = 0; i < steps; i++)
+		{
+			NVector2 at = _planner.Point(p, i);
+			foreach ((NVector2 m, float reach) in _nearMaterial)
+				if (NVector2.DistanceSquared(at, m) <= reach * reach)
+				{
+					inReach++;
+					break;
+				}
+		}
+		return (float)inReach / Math.Max(1, steps);
 	}
 
 	/// <summary>Closing on the harvest target: how much a path closes the gap to holding distance, as a share of the

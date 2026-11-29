@@ -55,6 +55,13 @@ public partial class MindDefinition : Resource
 	/// can't afford while it rebuilds, so harvesting can pull harder without flying into enemies.</summary>
 	[Export] public float KeepAwayWhenLow;
 
+	/// <summary>Harvesting on the move: how much it wants a path to stay within beam reach of material, as the share of
+	/// the path's steps spent there, pulling harder with fewer drones as harvesting does (RebuildPull). With nothing
+	/// pressing, every path within reach ties and it parks; with moving or keeping away, it moves among the material
+	/// rather than leaving it. With 3 drones or fewer, the designer is at full speed nearly all the time with enemies
+	/// within 20, and harvesting most of it.</summary>
+	[Export] public float InReachWeight;
+
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;
