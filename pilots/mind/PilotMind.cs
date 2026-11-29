@@ -34,6 +34,8 @@ public sealed class PilotMind
 
 	// How far it keeps enemies coming for it, and how far it lets its drones' middle get, at this decision.
 	private float _keepAwayAt, _withDronesAt;
+	// Harvesting's pull at this decision: 1 at the drone cap, growing as drones fall (RebuildPull).
+	private float _rebuildPull = 1f;
 	private NVector2 _droneMiddle;
 	private bool _hasDrones;
 
@@ -58,7 +60,8 @@ public sealed class PilotMind
 		_tHarm = _move.AddTerm("harm", p => -_planner.HarmOf(p) / Math.Max(1f, _view.Health));
 		_tHazard = _move.AddTerm("hazard", p => -_planner.ClosenessOf(p));
 		_tDrones = _move.AddTerm("drones", p => -_planner.AllyDangerOf(p) * _reliance);
-		_tHarvest = _move.AddTerm("harvest", p => _hasTarget ? HarvestTerm(p) : 0f);
+		// Harvesting pulls harder the fewer drones it has, as the designer harvests first when low (rebuilding).
+		_tHarvest = _move.AddTerm("harvest", p => _hasTarget ? HarvestTerm(p) * _rebuildPull : 0f);
 		_tKeepAway = _move.AddTerm("keep away", KeepAwayTerm);
 		// Keeping moving: how far a path goes, as a share of the farthest it could.
 		_tMoving = _move.AddTerm("moving", p => NVector2.Distance(_planner.End(p), _planner.Start.Position) / _planner.MaxTravel);
@@ -89,6 +92,7 @@ public sealed class PilotMind
 		_move.SetWeight(_tHarm, mind.HarmWeight);
 		_move.SetWeight(_tHazard, mind.HazardWeight);
 		_move.SetWeight(_tDrones, mind.DroneDangerWeight);
+		_rebuildPull = 1f + Math.Max(0f, mind.RebuildPull) * (1f - _reliance);
 		_move.SetWeight(_tHarvest, mind.HarvestWeight);
 		_keepAwayAt = planning.DroneReach * mind.KeepAwayReach;
 		_move.SetWeight(_tKeepAway, mind.KeepAwayWeight);

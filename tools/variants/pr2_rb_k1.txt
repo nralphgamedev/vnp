@@ -1,0 +1,2 @@
+# Pilot rebuild candidate: rebuilding, harvest pull 1 + 1 x missing share of the drone cap.
+pilots/mind/designer_like.tres:RebuildPull = 1

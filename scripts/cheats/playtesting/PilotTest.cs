@@ -28,6 +28,8 @@ using System.Text.Json;
 ///                     chase from any distance as a wave does, count of them placed within spread of the point, and
 ///                     a group name shared by enemies that flock together, as a spawned group does (default: the entry)
 ///   material          a list of {at: [x, y], mass, asteroid, tag}: debris unless asteroid is true
+///   drones            how many drones it starts with (default: the fight's own)
+///   rebuildTo         a drone count: rebuiltAt is the fight time its drones first reach it (999 if never)
 ///   pass              the pass mark, judged by the runner: a list of [measure, op, value], all of which must hold
 ///
 /// Measures: seconds, died, health, damage (by enemy type ID), drones, dronesLost, reached (material tags in the
@@ -37,7 +39,8 @@ using System.Text.Json;
 /// drones' engage range, on average), surrounded (the share of frames with two or more of those not all on one
 /// side of the VNP, so its drones can't meet only the front), nearest (the median distance from the VNP's edge to
 /// the nearest chasing enemy's edge, within 48), fullSpeed (the share at 80% of its move speed or more) and
-/// harvestMoving (the share within beam reach of material while moving at half its speed or more), and fromDrones
+/// harvestMoving (the share within beam reach of material while moving at half its speed or more), rebuiltAt (see
+/// rebuildTo), and fromDrones
 /// (the median distance from the VNP to the middle of its fighting drones, when three or more fight; 0 if never).
 /// Editor only, like every cheat.
 /// </summary>
@@ -65,6 +68,8 @@ public sealed class PilotTest
 	private double _lastTracked = -1;
 	private int _frames, _surroundedFrames, _fullSpeedFrames, _harvestMovingFrames;
 	private long _inReachSum;
+	private int _rebuildTo;
+	private double _rebuiltAt = 999;
 	private readonly List<float> _fromDrones = new();
 
 	/// <summary>Reads a test file, or gives the reason it can't.</summary>
@@ -103,6 +108,19 @@ public sealed class PilotTest
 		EnemySwarm swarm = fight.Enemies;
 		typeof(EnemySwarm).GetProperty("Count").SetValue(swarm, 0);
 		fight.Harvestables.PlaceAgain(new AsteroidAmountDefinition { Id = "none", FieldScale = 0f, LoneScale = 0f });
+		if (_root.TryGetProperty("drones", out JsonElement startDrones))
+		{
+			DroneSwarm drones = fight.Drones;
+			int wanted = startDrones.GetInt32();
+			if (wanted < drones.Count)
+				typeof(DroneSwarm).GetProperty("Count").SetValue(drones, Math.Max(0, wanted));
+			else if (wanted > drones.Count)
+			{
+				drones.Cap = Math.Max(drones.Cap, wanted);
+				drones.Add(wanted - drones.Count, fight.Vnp.PlanePosition);
+			}
+		}
+		_rebuildTo = _root.TryGetProperty("rebuildTo", out JsonElement rebuild) ? rebuild.GetInt32() : 0;
 
 		var random = new System.Random(fight.Seed * 7919 + 101);
 		bool rotate = !_root.TryGetProperty("rotate", out JsonElement r) || r.GetBoolean();
@@ -237,6 +255,8 @@ public sealed class PilotTest
 		}
 		_frames++;
 		_inReachSum += _angles.Count;
+		if (_rebuildTo > 0 && _rebuiltAt >= 999 && fight.Drones.Count >= _rebuildTo)
+			_rebuiltAt = fight.Elapsed;
 		if (_angles.Count >= 2 && LargestGap(_angles) < Mathf.Pi)
 			_surroundedFrames++;
 		if (!float.IsPositiveInfinity(nearest))
@@ -322,6 +342,7 @@ public sealed class PilotTest
 			["nearest"] = _nearest.Count > 0 ? Math.Round(_nearest.OrderBy(x => x).ElementAt(_nearest.Count / 2), 2) : 999,
 			["fullSpeed"] = _frames > 0 ? Math.Round((double)_fullSpeedFrames / _frames, 3) : 0,
 			["harvestMoving"] = _frames > 0 ? Math.Round((double)_harvestMovingFrames / _frames, 3) : 0,
+			["rebuiltAt"] = Math.Round(_rebuiltAt, 2),
 			["fromDrones"] = _fromDrones.Count > 0 ? Math.Round(_fromDrones.OrderBy(x => x).ElementAt(_fromDrones.Count / 2), 2) : 0,
 			["closest"] = _enemies.ToDictionary(p => p.Tag, p => float.IsPositiveInfinity(p.Closest) ? 999f : MathF.Round(p.Closest, 2)),
 		};

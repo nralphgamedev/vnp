@@ -44,6 +44,11 @@ public partial class MindDefinition : Resource
 	/// flicking from one way to another.</summary>
 	[Export] public float TurnWeight;
 
+	/// <summary>How much harder harvesting pulls with no drones than at the cap: its pull is multiplied by 1 + this times
+	/// the share of the drone cap it is missing. The designer harvests twice as much of the time as the pilot when down
+	/// to a few drones, and rebuilds fast. Behaviour test (pending): rebuilds its drones.</summary>
+	[Export] public float RebuildPull;
+
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;

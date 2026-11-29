@@ -9,7 +9,7 @@ Editor-only testing tool: nothing here is part of the game.
 import json
 import sys
 
-MEASURES = ['nearest', 'surrounded', 'inReach', 'fromDrones', 'fullSpeed', 'harvestMoving', 'harvestedTotal', 'dronesLost', 'health']
+MEASURES = ['rebuiltAt', 'nearest', 'surrounded', 'inReach', 'fromDrones', 'fullSpeed', 'harvestMoving', 'harvestedTotal', 'dronesLost', 'health']
 
 
 def main():
