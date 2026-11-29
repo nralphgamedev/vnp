@@ -71,6 +71,11 @@ public partial class MindDefinition : Resource
 	/// within 20, and harvesting most of it.</summary>
 	[Export] public float InReachWeight;
 
+	/// <summary>The share of its health at and below which harvesting on the move counts for nothing, rising evenly to
+	/// full at full health: lingering by rocks while hurt costs touches (the low-health rebuild test: 70 of 100
+	/// untouched with it counted by health alone, 81 without it).</summary>
+	[Export(PropertyHint.Range, "0,0.99,0.01")] public float InReachBelowHealth;
+
 	/// <summary>Exploring: with no material in view, how strongly it goes on to find some, along the way it is moving or,
 	/// when nearly still, out from the gateway, rather than sitting idle. With nothing within 48, the designer is at full
 	/// speed half the time or more. Behaviour test: finds material out of sight.</summary>

@@ -18,6 +18,7 @@ WithdrawWeight = 8.0
 ChasersAlone = 5.0
 WithdrawWhenHurt = true
 InReachWeight = 1.0
+InReachBelowHealth = 0.4
 WithDronesWeight = 2.0
 WithFightingDrones = true
 HazardClearance = 5.0
