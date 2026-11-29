@@ -1,0 +1,16 @@
+{
+  "name": "escapes a horde",
+  "about": "One drone and a horde of sixteen basic goos hunting it from one side, rocks beyond them and away from them: it must get away rather than stay among them, as its early deaths on Dense begin (chasers outnumbering its drones, then a horde of 30 or more), keeping most of its health.",
+  "seconds": 30,
+  "jitter": 2,
+  "drones": 1,
+  "material": [
+    {"at": [-30, 4], "mass": 10, "asteroid": true},
+    {"at": [36, -6], "mass": 10, "asteroid": true},
+    {"at": [40, 8], "mass": 10, "asteroid": true}
+  ],
+  "enemies": [
+    {"type": "basic_goo", "at": [-16, 0], "hunting": true, "count": 16, "spread": 6, "tag": "horde"}
+  ],
+  "pass": [["health", ">=", 70]]
+}

@@ -1,0 +1,4 @@
+# Pilot rebuild candidate: withdrawing when outnumbered, by health lost.
+pilots/mind/designer_like.tres:WithdrawWeight = 4
+pilots/mind/designer_like.tres:ChasersAlone = 5
+pilots/mind/designer_like.tres:WithdrawWhenHurt = true

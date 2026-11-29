@@ -88,6 +88,28 @@ public partial class MindDefinition : Resource
 	/// share: harvesting it would wake them. 1 counts it fully.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float NearIdleWorth = 1f;
 
+	/// <summary>Withdrawing when outnumbered: how strongly it moves away from the middle of what chases it, scaled by
+	/// how far its chasers (within WithdrawReach) outnumber its drones (ChasersPerDrone each), over WithdrawRamp. On
+	/// Dense, its early deaths start with 14 chasers near it in the first 15 s and its drones gone by 0:30, then a
+	/// horde of 30 or more; in fights it lives through, chasers stay about 10 against 10-14 drones. Behaviour test:
+	/// escapes a horde.</summary>
+	[Export] public float WithdrawWeight;
+
+	/// <summary>Whether withdrawing is scaled by the share of its health it has lost too, so at full health it stands
+	/// and fights a wave (on Pincer, withdrawing from every wave cost harvesting and drones), and backs off from a
+	/// horde as it is worn down (its early deaths on Dense come with health falling all along).</summary>
+	[Export] public bool WithdrawWhenHurt;
+
+	/// <summary>How many chasers it can face with its weapons alone before it counts as outnumbered, so with few drones
+	/// it still rebuilds near a few chasers rather than backing off from every one.</summary>
+	[Export] public float ChasersAlone;
+
+	/// <summary>How many chasers each of its drones can meet before it counts as outnumbered.</summary>
+	[Export] public float ChasersPerDrone = 1f;
+
+	/// <summary>How many chasers beyond what its drones can meet make it withdraw fully.</summary>
+	[Export] public float WithdrawRamp = 10f;
+
 	/// <summary>Whether it predicts enemies coming for it as closing on where it will be along each path, at their
 	/// speed, rather than keeping their course: a goo turns after the VNP, so a path circling a rock with one
 	/// behind it is less safe than its straight course says.</summary>
@@ -128,4 +150,7 @@ public partial class MindDefinition : Resource
 	/// <summary>How near an idle enemy it lets itself come, edge to edge, as a share of the drones' engage range: beyond
 	/// a basic goo's aggro range (24), and far enough that its drones, out to their engage range, don't go for it.</summary>
 	[Export(PropertyHint.Range, "0,3,0.01")] public float IdleClearance = 1.5f;
+
+	/// <summary>How near, edge to edge, chasers count toward being outnumbered, as a share of the drones' engage range.</summary>
+	[Export(PropertyHint.Range, "0,4,0.01")] public float WithdrawReach = 2.4f;
 }

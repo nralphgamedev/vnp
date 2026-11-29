@@ -1,0 +1,3 @@
+# Pilot rebuild candidate: withdrawing when chasers outnumber its drones, beyond a few it faces alone.
+pilots/mind/designer_like.tres:WithdrawWeight = 4
+pilots/mind/designer_like.tres:ChasersAlone = 8

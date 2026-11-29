@@ -31,7 +31,7 @@ public sealed class PilotMind
 
 	private readonly Arbiter.PathPlanner _planner = new();
 	private readonly Arbiter.Decision _move = new("move");
-	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tKeepAway, _tMoving, _tWithDrones, _tTurn, _tKeepAwayLow, _tInReach, _tExplore, _tLeaveIdle;
+	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tKeepAway, _tMoving, _tWithDrones, _tTurn, _tKeepAwayLow, _tInReach, _tExplore, _tLeaveIdle, _tWithdraw;
 
 	// How far it keeps enemies coming for it, and how far it lets its drones' middle get, at this decision.
 	private float _keepAwayAt, _withDronesAt;
@@ -45,6 +45,10 @@ public sealed class PilotMind
 	private float _droneReach;
 	// How near an idle enemy it can come without waking it, edge to edge, at this decision (IdleClearance).
 	private float _idleClearance;
+	// How outnumbered it is at this decision (0 to 1), and the way away from what chases it.
+	private float _outnumbered;
+	public float Outnumbering => _outnumbered;
+	private NVector2 _withdrawHeading;
 	// The way it explores at this decision, with no material in view: on the way it is going, or out from the gateway.
 	private NVector2 _exploreHeading;
 	// Material a path could pass within beam reach of at this decision: where each is and how near counts, edge in.
@@ -89,6 +93,10 @@ public sealed class PilotMind
 		// enemies off while its beam works, as the designer does; pulling harder with fewer drones, as harvesting does.
 		// Leaving idle enemies alone: waking one wakes its group, and a field woken a group at a time becomes a horde.
 		_tLeaveIdle = _move.AddTerm("leave idle", LeaveIdleTerm);
+		// Withdrawing when outnumbered: away from what chases it, by how far its chasers outnumber its drones, so a
+		// bad start doesn't become a horde (they lose interest once far enough off).
+		_tWithdraw = _move.AddTerm("withdraw", p => _outnumbered <= 0f ? 0f
+			: _outnumbered * NVector2.Dot(_planner.End(p) - _planner.Start.Position, _withdrawHeading) / _planner.MaxTravel);
 		// Exploring: with no material in view, going on to find some rather than sitting idle, as the designer does.
 		_tExplore = _move.AddTerm("explore", p => _hasTarget ? 0f
 			: NVector2.Dot(_planner.End(p) - _planner.Start.Position, _exploreHeading) / _planner.MaxTravel);
@@ -145,6 +153,8 @@ public sealed class PilotMind
 		_exploreHeading = ExploreHeading(view);
 		_move.SetWeight(_tExplore, mind.ExploreWeight);
 		_move.SetWeight(_tLeaveIdle, mind.LeaveIdleWeight);
+		Outnumbered(view, mind, planning.DroneReach * mind.WithdrawReach);
+		_move.SetWeight(_tWithdraw, mind.WithdrawWeight);
 		int best = _move.Choose(_planner.Count);
 		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
 		int stop = _planner.Count - 1;
@@ -244,6 +254,35 @@ public sealed class PilotMind
 				}
 		}
 		return (float)inReach / Math.Max(1, steps);
+	}
+
+	/// <summary>How outnumbered it is: the enemies chasing it within <paramref name="reach"/> (edge in) beyond
+	/// ChasersAlone and ChasersPerDrone for each of its drones, over WithdrawRamp, from 0 to 1; and the way away from them, from their
+	/// middle.</summary>
+	private void Outnumbered(PilotView view, MindDefinition mind, float reach)
+	{
+		_outnumbered = 0f;
+		if (reach <= 0f || mind.WithdrawRamp <= 0f)
+			return;
+		int chasing = 0;
+		NVector2 sum = NVector2.Zero;
+		foreach (PilotView.Enemy e in view.Enemies)
+			if (e.Chasing && NVector2.Distance(view.Position, e.Position) - e.Radius <= reach)
+			{
+				chasing++;
+				sum += e.Position;
+			}
+		float excess = chasing - mind.ChasersAlone - view.Drones * mind.ChasersPerDrone;
+		if (chasing == 0 || excess <= 0f)
+			return;
+		NVector2 away = view.Position - sum / chasing;
+		if (away.LengthSquared() < 1e-6f)
+			return;
+		_withdrawHeading = NVector2.Normalize(away);
+		_outnumbered = Math.Clamp(excess / mind.WithdrawRamp, 0f, 1f);
+		// Only as hurt as it is: at full health it stands and lets its drones and weapons fight a wave.
+		if (mind.WithdrawWhenHurt && view.MaxHealth > 0f)
+			_outnumbered *= Math.Clamp(1f - view.Health / view.MaxHealth, 0f, 1f);
 	}
 
 	/// <summary>Whether an idle enemy is within <paramref name="clearance"/> of <paramref name="point"/>, edge in.</summary>
