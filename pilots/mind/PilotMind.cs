@@ -30,7 +30,7 @@ public sealed class PilotMind
 
 	private readonly Arbiter.PathPlanner _planner = new();
 	private readonly Arbiter.Decision _move = new("move");
-	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tKeepAway, _tMoving, _tWithDrones;
+	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tKeepAway, _tMoving, _tWithDrones, _tTurn;
 
 	// How far it keeps enemies coming for it, and how far it lets its drones' middle get, at this decision.
 	private float _keepAwayAt, _withDronesAt;
@@ -63,6 +63,8 @@ public sealed class PilotMind
 		// Keeping moving: how far a path goes, as a share of the farthest it could.
 		_tMoving = _move.AddTerm("moving", p => NVector2.Distance(_planner.End(p), _planner.Start.Position) / _planner.MaxTravel);
 		_tWithDrones = _move.AddTerm("with drones", WithDronesTerm);
+		// Turning: 0 straight on, -1 straight back, against flicking from one way to another (the first pilot's lesson).
+		_tTurn = _move.AddTerm("turn", TurnTerm);
 	}
 
 	/// <summary>Chooses a path from the view and returns it, or -1 if there is none. Its control is
@@ -94,6 +96,7 @@ public sealed class PilotMind
 		_withDronesAt = planning.DroneReach * mind.WithDronesReach;
 		DroneMiddle(view);
 		_move.SetWeight(_tWithDrones, mind.WithDronesWeight);
+		_move.SetWeight(_tTurn, mind.TurnWeight);
 		int best = _move.Choose(_planner.Count);
 		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
 		int stop = _planner.Count - 1;
@@ -158,6 +161,16 @@ public sealed class PilotMind
 			total += now - then;
 		}
 		return total / _planner.MaxTravel;
+	}
+
+	/// <summary>A cost for heading off at an angle to the way it is going: 0 straight on, -1 straight back; nothing
+	/// when it is nearly still.</summary>
+	private float TurnTerm(int p)
+	{
+		NVector2 velocity = _planner.Start.Velocity, moved = _planner.End(p) - _planner.Start.Position;
+		if (velocity.LengthSquared() < 4f || moved.LengthSquared() < 0.01f)
+			return 0f;
+		return -(1f - NVector2.Dot(NVector2.Normalize(velocity), NVector2.Normalize(moved))) * 0.5f;
 	}
 
 	/// <summary>The middle of its drones, where three or more are in view.</summary>

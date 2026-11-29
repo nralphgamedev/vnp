@@ -40,6 +40,10 @@ public partial class MindDefinition : Resource
 	/// <summary>How strongly it stays within WithDronesReach of its drones' middle, so moving doesn't outrun them.</summary>
 	[Export] public float WithDronesWeight;
 
+	/// <summary>How much it minds turning sharply or reversing, so it carries its speed through turns rather than
+	/// flicking from one way to another.</summary>
+	[Export] public float TurnWeight;
+
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;
