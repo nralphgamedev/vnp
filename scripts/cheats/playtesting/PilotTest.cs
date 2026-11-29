@@ -29,6 +29,7 @@ using System.Text.Json;
 ///                     a group name shared by enemies that flock together, as a spawned group does (default: the entry)
 ///   material          a list of {at: [x, y], mass, asteroid, tag}: debris unless asteroid is true
 ///   drones            how many drones it starts with (default: the fight's own)
+///   vnpHealth         the VNP's starting health as a share of its maximum (default 1)
 ///   rebuildTo         a drone count: rebuiltAt is the fight time its drones first reach it (999 if never)
 ///   pass              the pass mark, judged by the runner: a list of [measure, op, value], all of which must hold
 ///
@@ -120,6 +121,8 @@ public sealed class PilotTest
 				drones.Add(wanted - drones.Count, fight.Vnp.PlanePosition);
 			}
 		}
+		if (_root.TryGetProperty("vnpHealth", out JsonElement vnpHealth))
+			typeof(Vnp).GetProperty("Health").SetValue(fight.Vnp, fight.Vnp.MaxHealth * Math.Clamp(vnpHealth.GetSingle(), 0.01f, 1f));
 		_rebuildTo = _root.TryGetProperty("rebuildTo", out JsonElement rebuild) ? rebuild.GetInt32() : 0;
 
 		var random = new System.Random(fight.Seed * 7919 + 101);

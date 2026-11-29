@@ -1,6 +1,6 @@
 {
   "name": "rebuilds its drones",
-  "about": "Down to 2 drones, with three basic goos kept alive hunting it and rocks spread around: it must harvest while keeping off them, back to 10 drones within 30 seconds (the designer rebuilds from 3 or fewer to 10 in a median of 23-27 seconds in real fights), untouched.",
+  "about": "Down to 2 drones, with three basic goos kept alive hunting it and rocks spread around: it must harvest while keeping off them, back to 10 drones within 30 seconds (the designer rebuilds from 3 or fewer to 10 in a median of 23-27 seconds in real fights), touched no more than twice at full health (the designer took 10 damage at a first wave while keeping their drones; a basic goo touch does 6).",
   "seconds": 40,
   "jitter": 2,
   "drones": 2,
@@ -111,8 +111,8 @@
     ],
     [
       "damage.basic_goo",
-      "==",
-      0
+      "<=",
+      12
     ]
   ]
 }

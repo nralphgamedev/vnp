@@ -1,0 +1,2 @@
+# Pilot rebuild candidate: rebuilding, harvest pull 1.5 (kept: 1).
+pilots/mind/designer_like.tres:RebuildPull = 1.5
