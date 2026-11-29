@@ -64,14 +64,6 @@ drain.Add(Hazard.Lasting(Area.Circle(new Vector2(6f, 0f), 2f), 12f, Endangers.Al
 planner.Assess(drain, 0.5f, 0f, 6f);
 Check(planner.AllyDangerOf(0) > planner.AllyDangerOf(4), "planner: danger to allies is worse heading toward a drain");
 Check(Near(planner.HarmOf(0), 0f), "planner: a hazard to allies does the agent no harm");
-var still = new Situation();
-still.Add(Hazard.Lasting(Area.Circle(new Vector2(0f, 8f), 1f), 10f, Endangers.Agent, source: 7));
-planner.Assess(still, 0.5f, 0f, 0f);
-Check(Near(planner.HarmOf(8), 0f), "planner: a body standing still doesn't reach an agent that stays put");
-still.Pursue(7, 12f);
-planner.Assess(still, 0.5f, 0f, 0f);
-Check(planner.HarmOf(8) >= 10f, "planner: the same body coming after it at 12 a second does");
-Check(Near(planner.HarmOf(6), 0f), "planner: but not along a path away from it at top speed");
 var slow = new PathPlanner { Horizon = 1f, Steps = 10, Directions = 4, Strengths = new[] { 1f }, IncludeStop = false };
 slow.Build(new Motion { Position = Vector2.Zero, Velocity = new Vector2(20f, 0f), Control = new Vector2(1f, 0f) },
 	new Mover { MaxSpeed = 20f, Acceleration = 80f, Deceleration = 60f, ControlRate = 6f });

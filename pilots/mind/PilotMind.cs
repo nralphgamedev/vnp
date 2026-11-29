@@ -7,9 +7,8 @@ using NVector2 = System.Numerics.Vector2;
 /// else, so it decides the same from the live fight or a recorded moment, and remembers nothing between decisions.
 /// Arbiter's planner tries short paths from where it is, and the decision core scores them by its wants, each always
 /// on: harm a path would take, coming close to hazards, danger to its drones, and closing on the material it would
-/// harvest. Its one memory is the material it has seen (RememberMaterial), as a player remembers where the fields
-/// were; a replay feeds it every moment in order, so it remembers the same. Behaviours are added one at a time, each kept only when its tests, agreement with the designer's moments
-/// and real fights say it works.
+/// harvest. Behaviours are added one at a time, each kept only when its tests, agreement with the designer's moments
+/// and real fights say it works; the rejected ones are in the journal and git history, not left in the code at 0.
 /// </summary>
 public sealed class PilotMind
 {
@@ -32,35 +31,24 @@ public sealed class PilotMind
 
 	private readonly Arbiter.PathPlanner _planner = new();
 	private readonly Arbiter.Decision _move = new("move");
-	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tKeepAway, _tMoving, _tWithDrones, _tTurn, _tKeepAwayLow, _tInReach, _tExplore, _tLeaveIdle, _tWithdraw;
+	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tWithDrones, _tInReach, _tExplore, _tWithdraw;
 
-	// How far it keeps enemies coming for it, and how far it lets its drones' middle get, at this decision.
-	private float _keepAwayAt, _withDronesAt;
+	// How far it lets its drones' middle get, at this decision.
+	private float _withDronesAt;
 	// Harvesting's pull at this decision: 1 at the drone cap, growing as drones fall (RebuildPull).
 	private float _rebuildPull = 1f;
-	// How much more it minds harm for being low on health, beyond counting it against its health (LowHealthCare).
-	private float _lowHealthCare = 1f;
 	// Its health as a share of its maximum, at this decision.
 	private float _healthShare = 1f;
 	// How much harvesting on the move counts for its health, at this decision.
 	private float _inReachHealth = 1f;
-	// How much what comes for it presses at this decision: 1 at the nearest coming enemy's touch, 0 from MovingReach on.
-	private float _pressure;
 	// The drones' engage range, which some shapes are a share of.
 	private float _droneReach;
-	// How near an idle enemy it can come without waking it, edge to edge, at this decision (IdleClearance).
-	private float _idleClearance;
 	// How outnumbered it is at this decision (0 to 1), and the way away from what chases it.
 	private float _outnumbered;
 	public float Outnumbering => _outnumbered;
 	private NVector2 _withdrawHeading;
 	// The way it explores at this decision, with no material in view: on the way it is going, or out from the gateway.
 	private NVector2 _exploreHeading;
-	// Material it has seen and not seen gone, by ID: where it is, its size and its worth.
-	private readonly Dictionary<int, (NVector2 At, float Radius, float Worth)> _remembered = new();
-	private readonly HashSet<int> _seenNow = new();
-	private readonly List<int> _forget = new();
-	private const int MaxRemembered = 256;
 	// Material a path could pass within beam reach of at this decision: where each is and how near counts, edge in.
 	private readonly List<(NVector2 At, float Reach)> _nearMaterial = new();
 	private NVector2 _droneMiddle;
@@ -86,27 +74,14 @@ public sealed class PilotMind
 
 	public PilotMind()
 	{
-		_tHarm = _move.AddTerm("harm", p => -_planner.HarmOf(p) / Math.Max(1f, _view.Health) * _lowHealthCare);
+		_tHarm = _move.AddTerm("harm", p => -_planner.HarmOf(p) / Math.Max(1f, _view.Health));
 		_tHazard = _move.AddTerm("hazard", p => -_planner.ClosenessOf(p));
 		_tDrones = _move.AddTerm("drones", p => -_planner.AllyDangerOf(p) * _reliance);
 		// Harvesting pulls harder the fewer drones it has, as the designer harvests first when low (rebuilding).
 		_tHarvest = _move.AddTerm("harvest", p => _hasTarget ? HarvestTerm(p) * _rebuildPull : 0f);
-		_tKeepAway = _move.AddTerm("keep away", KeepAwayTerm);
-		// Avoiding fights it can't afford: keeping away again, by the share of its drones it is missing.
-		_tKeepAwayLow = _move.AddTerm("keep away, few drones", p => KeepAwayTerm(p) * (1f - _reliance));
-		// Keeping moving: how far a path goes, as a share of the farthest it could, by how much what comes for it presses,
-		// so it parks to harvest when nothing is near and keeps moving when something is (the designer's play).
-		_tMoving = _move.AddTerm("moving", p => _pressure <= 0f ? 0f
-			: _pressure * NVector2.Distance(_planner.End(p), _planner.Start.Position) / _planner.MaxTravel);
 		// With its fighting drones, it counts by how much it relies on them, so with few it harvests to rebuild first, and by
 		// the share of health left, as the designer avoids being touched more when low.
 		_tWithDrones = _move.AddTerm("with drones", p => _fightingMiddle ? WithDronesTerm(p) * _reliance * _healthShare : WithDronesTerm(p));
-		// Turning: 0 straight on, -1 straight back, against flicking from one way to another (the first pilot's lesson).
-		_tTurn = _move.AddTerm("turn", TurnTerm);
-		// Harvesting on the move: the share of a path spent within beam reach of material, so it can keep moving or keep
-		// enemies off while its beam works, as the designer does; pulling harder with fewer drones, as harvesting does.
-		// Leaving idle enemies alone: waking one wakes its group, and a field woken a group at a time becomes a horde.
-		_tLeaveIdle = _move.AddTerm("leave idle", LeaveIdleTerm);
 		// Withdrawing when outnumbered: away from what chases it, by how far its chasers outnumber its drones, so a
 		// bad start doesn't become a horde (they lose interest once far enough off).
 		_tWithdraw = _move.AddTerm("withdraw", p => _outnumbered <= 0f ? 0f
@@ -114,8 +89,10 @@ public sealed class PilotMind
 		// Exploring: with no material in view, going on to find some rather than sitting idle, as the designer does.
 		_tExplore = _move.AddTerm("explore", p => _hasTarget ? 0f
 			: NVector2.Dot(_planner.End(p) - _planner.Start.Position, _exploreHeading) / _planner.MaxTravel);
-		// It pulls less as health falls, as the designer avoids being touched more when low on health: from full health
-		// down to nothing at InReachBelowHealth.
+		// Harvesting on the move: the share of a path spent within beam reach of material, so it can withdraw or fight
+		// beside its drones while its beam works, as the designer does; pulling harder with fewer drones, as harvesting
+		// does, and less as health falls, as the designer avoids being touched more when low on health: from full
+		// health down to nothing at InReachBelowHealth.
 		_tInReach = _move.AddTerm("in beam reach", p => _nearMaterial.Count == 0 ? 0f : InReachTerm(p) * _rebuildPull * _inReachHealth);
 	}
 
@@ -125,9 +102,6 @@ public sealed class PilotMind
 	{
 		_view = view;
 		_droneReach = planning.DroneReach;
-		_idleClearance = planning.DroneReach * mind.IdleClearance;
-		if (mind.RememberMaterial)
-			Remember(view);
 		ChooseHarvestTarget(view, mind);
 
 		_planner.Horizon = Math.Max(0.2f, planning.LookAheadSeconds);
@@ -137,36 +111,20 @@ public sealed class PilotMind
 		_planner.Build(new Arbiter.Motion { Position = view.Position, Velocity = view.Velocity, Control = view.Control },
 			new Arbiter.Mover { MaxSpeed = view.MoveSpeed, Acceleration = planning.Acceleration, Deceleration = planning.Deceleration,
 				ControlRate = planning.ControlRate });
-		// Its drones ride within the ally radius but go out to their engage range to fight, so danger to them can be
-		// counted out to a share of that reach instead (DroneDangerReach).
-		// Enemies coming for it close on where it will be, rather than keeping their course (PredictChasers).
-		if (mind.PredictChasers)
-			foreach (PilotView.Enemy e in view.Enemies)
-				if (e.Chasing)
-					view.Threats.Pursue(e.Id, e.Velocity.Length());
-		float allyRadius = mind.DroneDangerReach > 0f ? planning.DroneReach * mind.DroneDangerReach : planning.AllyRadius;
-		_planner.Assess(view.Threats, planning.HitRadius, mind.HazardClearance, allyRadius);
+		_planner.Assess(view.Threats, planning.HitRadius, mind.HazardClearance, planning.AllyRadius);
 
 		// The weights are the mind's own at every moment; judgements scale the terms' values instead, so weights can be
 		// fitted to recorded moments as one set.
 		_reliance = view.DroneCap > 0 ? Math.Clamp((float)view.Drones / view.DroneCap, 0f, 1f) : 0f;
-		_lowHealthCare = mind.LowHealthCare > 0f && view.Health > 0f
-			? MathF.Pow(Math.Max(1f, view.MaxHealth / view.Health), mind.LowHealthCare) : 1f;
 		_move.SetWeight(_tHarm, mind.HarmWeight);
 		_move.SetWeight(_tHazard, mind.HazardWeight);
 		_move.SetWeight(_tDrones, mind.DroneDangerWeight);
 		_rebuildPull = 1f + Math.Max(0f, mind.RebuildPull) * (1f - _reliance);
 		_move.SetWeight(_tHarvest, mind.HarvestWeight);
-		_keepAwayAt = planning.DroneReach * mind.KeepAwayReach;
-		_move.SetWeight(_tKeepAway, mind.KeepAwayWeight);
-		_move.SetWeight(_tKeepAwayLow, mind.KeepAwayWhenLow);
-		_pressure = PressureOf(view, planning.DroneReach * mind.MovingReach);
-		_move.SetWeight(_tMoving, mind.MovingWeight);
 		_withDronesAt = planning.DroneReach * mind.WithDronesReach;
 		_fightingMiddle = mind.WithFightingDrones;
 		DroneMiddle(view, mind.WithFightingDrones);
 		_move.SetWeight(_tWithDrones, mind.WithDronesWeight);
-		_move.SetWeight(_tTurn, mind.TurnWeight);
 		_healthShare = view.MaxHealth > 0f ? Math.Clamp(view.Health / view.MaxHealth, 0f, 1f) : 1f;
 		_inReachHealth = mind.InReachBelowHealth < 1f
 			? Math.Clamp((_healthShare - mind.InReachBelowHealth) / (1f - mind.InReachBelowHealth), 0f, 1f) : 0f;
@@ -174,7 +132,6 @@ public sealed class PilotMind
 		_move.SetWeight(_tInReach, mind.InReachWeight);
 		_exploreHeading = ExploreHeading(view);
 		_move.SetWeight(_tExplore, mind.ExploreWeight);
-		_move.SetWeight(_tLeaveIdle, mind.LeaveIdleWeight);
 		Outnumbered(view, mind, planning.DroneReach * mind.WithdrawReach);
 		_move.SetWeight(_tWithdraw, mind.WithdrawWeight);
 		int best = _move.Choose(_planner.Count);
@@ -192,30 +149,6 @@ public sealed class PilotMind
 	/// </summary>
 	private void ChooseHarvestTarget(PilotView view, MindDefinition mind)
 	{
-		ChooseInView(view, mind);
-		if (_hasTarget || !mind.RememberMaterial || _remembered.Count == 0)
-			return;
-		// Nothing in view: the remembered material with the most pull, as the designer heads back to fields they passed.
-		float bestPull = 0f;
-		foreach (var (id, seen) in _remembered)
-		{
-			float reach = seen.Radius + view.BeamRange * mind.HoldWithinBeam;
-			float gap = Math.Max(0f, NVector2.Distance(view.Position, seen.At) - reach);
-			float pull = MathF.Sqrt(seen.Worth) / (gap + Math.Max(0.01f, mind.HarvestNearness));
-			if (pull > bestPull)
-			{
-				bestPull = pull;
-				_hasTarget = true;
-				_targetId = id;
-				_targetAt = seen.At;
-				_targetReach = reach;
-			}
-		}
-	}
-
-	/// <summary>The material in view with the most pull, as below.</summary>
-	private void ChooseInView(PilotView view, MindDefinition mind)
-	{
 		_hasTarget = false;
 		float bestPull = 0f;
 		float clusterReach = mind.ClusterReach * _droneReach;
@@ -232,10 +165,8 @@ public sealed class PilotMind
 			float reach = m.Radius + view.BeamRange * mind.HoldWithinBeam;
 			float gap = Math.Max(0f, NVector2.Distance(view.Position, m.Position) - reach);
 			float pull = MathF.Sqrt(worth) / (gap + Math.Max(0.01f, mind.HarvestNearness));
-			// Material beside idle enemies, or with them on the way to it, is worth less: going there would wake them
-			// (NearIdleWorth; the first pilot's lesson that an enemy on the way to material counts as danger at it).
-			if (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach,
-				mind.IdleOnTheWay ? view.Position : m.Position))
+			// Material beside idle enemies is worth less: going there would wake them (NearIdleWorth).
+			if (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach))
 				pull *= Math.Max(0f, mind.NearIdleWorth);
 			if (pull > bestPull)
 			{
@@ -246,19 +177,6 @@ public sealed class PilotMind
 				_targetReach = reach;
 			}
 		}
-	}
-
-	/// <summary>How much what comes for it presses: 1 at the nearest coming enemy's touch, falling evenly to 0 at
-	/// <paramref name="reach"/> from the VNP to its edge.</summary>
-	private static float PressureOf(PilotView view, float reach)
-	{
-		if (reach <= 0f)
-			return 0f;
-		float nearest = float.MaxValue;
-		foreach (PilotView.Enemy e in view.Enemies)
-			if (e.Chasing)
-				nearest = Math.Min(nearest, NVector2.Distance(view.Position, e.Position) - e.Radius);
-		return Math.Clamp(1f - nearest / reach, 0f, 1f);
 	}
 
 	/// <summary>The way to explore: on the way it is going, if it is moving at a quarter of its speed or more, so it
@@ -337,74 +255,16 @@ public sealed class PilotMind
 	}
 
 	/// <summary>Whether an idle enemy is within <paramref name="clearance"/> of <paramref name="point"/>, edge in.</summary>
-	private static bool NearIdle(PilotView view, NVector2 point, float clearance) => NearIdle(view, point, clearance, point);
-
-	/// <summary>Whether an idle enemy is within <paramref name="clearance"/> of the way from <paramref name="from"/>
-	/// to <paramref name="point"/>, edge in.</summary>
-	private static bool NearIdle(PilotView view, NVector2 point, float clearance, NVector2 from)
+	private static bool NearIdle(PilotView view, NVector2 point, float clearance)
 	{
 		foreach (PilotView.Enemy e in view.Enemies)
-			if (!e.Chasing && Arbiter.Area.DistanceToSegment(e.Position, from, point) - e.Radius < clearance)
+			if (!e.Chasing && NVector2.Distance(e.Position, point) - e.Radius < clearance)
 				return true;
 		return false;
 	}
 
-	/// <summary>Leaving idle enemies alone: for each idle enemy within reach, how much a path takes it out of its
-	/// clearance (IdleClearance), from where it is to where the path ends, 1 for all of it; negative closing in.</summary>
-	private float LeaveIdleTerm(int p)
-	{
-		if (_idleClearance <= 0f)
-			return 0f;
-		NVector2 start = _planner.Start.Position, end = _planner.End(p);
-		float total = 0f;
-		foreach (PilotView.Enemy e in _view.Enemies)
-		{
-			if (e.Chasing)
-				continue;
-			float now = Math.Clamp(1f - (NVector2.Distance(start, e.Position) - e.Radius) / _idleClearance, 0f, 1f);
-			float then = Math.Clamp(1f - (NVector2.Distance(end, e.Position) - e.Radius) / _idleClearance, 0f, 1f);
-			total += now - then;
-		}
-		return total;
-	}
-
 	private static float WorthOf(in PilotView.Material m, PilotView view) =>
 		m.Mass * (m.IsAsteroid ? 1f : Math.Max(0f, view.DebrisValue));
-
-	/// <summary>Remembers the material in view, and forgets material it remembers where it can see it isn't any more.</summary>
-	private void Remember(PilotView view)
-	{
-		_seenNow.Clear();
-		foreach (PilotView.Material m in view.Materials)
-		{
-			_seenNow.Add(m.Id);
-			float worth = WorthOf(m, view);
-			if (worth > 0f)
-				_remembered[m.Id] = (m.Position, m.Radius, worth);
-		}
-		_forget.Clear();
-		foreach (var (id, seen) in _remembered)
-			if (!_seenNow.Contains(id) && view.Sees(seen.At))
-				_forget.Add(id);
-		foreach (int id in _forget)
-			_remembered.Remove(id);
-		// Beyond what it can keep, the farthest go first.
-		while (_remembered.Count > MaxRemembered)
-		{
-			int farthest = 0;
-			float far = -1f;
-			foreach (var (id, seen) in _remembered)
-			{
-				float d = NVector2.DistanceSquared(seen.At, view.Position);
-				if (d > far)
-				{
-					far = d;
-					farthest = id;
-				}
-			}
-			_remembered.Remove(farthest);
-		}
-	}
 
 	/// <summary>Closing on the harvest target: how much a path closes the gap to holding distance, as a share of the
 	/// farthest it could go, so a path that overshoots past the rock scores worse than one that stops beside it.</summary>
@@ -412,38 +272,6 @@ public sealed class PilotMind
 	{
 		float Gap(NVector2 at) => Math.Max(0f, NVector2.Distance(at, _targetAt) - _targetReach);
 		return (Gap(_planner.Start.Position) - Gap(_planner.End(p))) / _planner.MaxTravel;
-	}
-
-	/// <summary>Keeping enemies coming for it out at its drones' reach: for each, how much a path keeps it from
-	/// closing inside that distance, edge to edge, by how near it can come to the path's end, as a share of the farthest
-	/// the path could go. Enemies inside it already count most, and a crowd counts for more than one.</summary>
-	private float KeepAwayTerm(int p)
-	{
-		if (_keepAwayAt <= 0f)
-			return 0f;
-		NVector2 start = _planner.Start.Position, end = _planner.End(p);
-		float horizon = _planner.Horizon, total = 0f;
-		foreach (PilotView.Enemy e in _view.Enemies)
-		{
-			if (!e.Chasing)
-				continue;
-			float now = Math.Max(0f, _keepAwayAt - (NVector2.Distance(start, e.Position) - e.Radius));
-			// It comes for the VNP, so by the path's end it has closed on where the VNP will be at its own speed. Carried
-			// straight on instead, an enemy met head-on would seem to pass behind a path straight through it.
-			float then = Math.Max(0f, _keepAwayAt - (NVector2.Distance(end, e.Position) - e.Radius - e.Velocity.Length() * horizon));
-			total += now - then;
-		}
-		return total / _planner.MaxTravel;
-	}
-
-	/// <summary>A cost for heading off at an angle to the way it is going: 0 straight on, -1 straight back; nothing
-	/// when it is nearly still.</summary>
-	private float TurnTerm(int p)
-	{
-		NVector2 velocity = _planner.Start.Velocity, moved = _planner.End(p) - _planner.Start.Position;
-		if (velocity.LengthSquared() < 4f || moved.LengthSquared() < 0.01f)
-			return 0f;
-		return -(1f - NVector2.Dot(NVector2.Normalize(velocity), NVector2.Normalize(moved))) * 0.5f;
 	}
 
 	/// <summary>The middle of its drones, where three or more are in view.</summary>

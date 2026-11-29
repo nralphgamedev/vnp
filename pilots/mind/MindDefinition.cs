@@ -18,11 +18,6 @@ public partial class MindDefinition : Resource
 	[ExportGroup("Weights")]
 	[Export] public float HarmWeight = 10f;
 
-	/// <summary>Care at low health: harm is minded more by (maximum health / health) to this power, on top of counting
-	/// it against its health, so a hit it would shrug off at full health is avoided at a third of it. The designer
-	/// avoids being touched more when lower on health.</summary>
-	[Export] public float LowHealthCare;
-
 	/// <summary>How much it minds coming close to hazards that hurt it, such as a contact enemy's body, a Lancer's
 	/// line or a shot: up to 1 a hazard, at its edge, falling to nothing at HazardClearance.</summary>
 	[Export] public float HazardWeight = 2f;
@@ -34,40 +29,22 @@ public partial class MindDefinition : Resource
 	/// <summary>How strongly it closes on the material it would harvest, per full-speed look-ahead of progress.</summary>
 	[Export] public float HarvestWeight = 1f;
 
-	/// <summary>How strongly it keeps enemies coming for it out at its drones' reach (KeepAwayReach), so the drones
-	/// meet them before the VNP does. Behaviour tests (pending): meets a wave from one side; gets out of a pincer.</summary>
-	[Export] public float KeepAwayWeight;
-
-	/// <summary>How much it wants to keep moving rather than park: a path's travel, as a share of the farthest it could
-	/// go, scaled by how much what comes for it presses (MovingReach). The designer parks to harvest when nothing is
-	/// near and moves at full speed nearly all the time once anything comes within about 20 units. Behaviour tests
-	/// (pending): meets a wave from one side; gets out of a pincer.</summary>
-	[Export] public float MovingWeight;
-
-	/// <summary>How strongly it stays within WithDronesReach of its drones' middle, so moving doesn't outrun them.</summary>
+	/// <summary>How strongly it stays within WithDronesReach of its drones' middle, so it doesn't draw away from them.</summary>
 	[Export] public float WithDronesWeight;
 
 	/// <summary>Whether staying with its drones means its fighting drones (three or more), so it doesn't leave them
 	/// fighting a pack that then lives on to chase it, rather than the middle of them all.</summary>
 	[Export] public bool WithFightingDrones;
 
-	/// <summary>How much it minds turning sharply or reversing, so it carries its speed through turns rather than
-	/// flicking from one way to another.</summary>
-	[Export] public float TurnWeight;
-
 	/// <summary>How much harder harvesting pulls with no drones than at the cap: its pull is multiplied by 1 + this times
 	/// the share of the drone cap it is missing. The designer harvests twice as much of the time as the pilot when down
-	/// to a few drones, and rebuilds fast. Behaviour test (pending): rebuilds its drones.</summary>
+	/// to a few drones, and rebuilds fast. Behaviour test: rebuilds its drones.</summary>
 	[Export] public float RebuildPull;
-
-	/// <summary>Keeping away again, scaled by the share of its drones it is missing: with few drones it avoids fights it
-	/// can't afford while it rebuilds, so harvesting can pull harder without flying into enemies.</summary>
-	[Export] public float KeepAwayWhenLow;
 
 	/// <summary>Harvesting on the move: how much it wants a path to stay within beam reach of material, as the share of
 	/// the path's steps spent there, pulling harder with fewer drones as harvesting does (RebuildPull). With nothing
-	/// pressing, every path within reach ties and it parks; with moving or keeping away, it moves among the material
-	/// rather than leaving it. With 3 drones or fewer, the designer is at full speed nearly all the time with enemies
+	/// pressing, every path within reach ties and it parks; withdrawing, it moves among the material rather than
+	/// leaving it. With 3 drones or fewer, the designer is at full speed nearly all the time with enemies
 	/// within 20, and harvesting most of it.</summary>
 	[Export] public float InReachWeight;
 
@@ -81,31 +58,15 @@ public partial class MindDefinition : Resource
 	/// speed half the time or more. Behaviour test: finds material out of sight.</summary>
 	[Export] public float ExploreWeight;
 
-	/// <summary>Remembering material: it keeps the material it has seen, forgets what it can see is gone, and with
-	/// nothing in view heads for the remembered material with the most pull before exploring. Low on drones and chased
-	/// through empty space, it otherwise can't get back to a field it passed; the designer, low on drones, is harvesting
-	/// 65-73% of the time. Behaviour test: goes back to a field it saw.</summary>
-	[Export] public bool RememberMaterial;
-
 	/// <summary>How much the material around a rock, within ClusterReach of it, adds to its worth when choosing what to
 	/// harvest, as a share of that material's own worth: its drones harvest a field beside it, so a field is worth
 	/// more than a lone rock (the first pilot's ClusterWeight, from watching the designer; on Dense the designer earns
 	/// about twice the pilot's experience a second of harvesting). Behaviour test: heads for a field.</summary>
 	[Export] public float ClusterWeight;
 
-	/// <summary>Leaving idle enemies alone: how strongly it keeps out of IdleClearance of enemies not yet coming for
-	/// it. Waking one wakes its group, and on Dense the pilot's early deaths come from a field woken a group at a time
-	/// (chasing enemies near it growing from 14 to over 30 by 2:00, where the designer's stay about 10). A player can
-	/// tell idle enemies apart (drawn darker). Behaviour test: leaves an idle group alone.</summary>
-	[Export] public float LeaveIdleWeight;
-
 	/// <summary>How much material within IdleClearance of an idle enemy is worth when choosing what to harvest, as a
 	/// share: harvesting it would wake them. 1 counts it fully.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float NearIdleWorth = 1f;
-
-	/// <summary>Whether material with an idle enemy on the straight way to it counts as beside one (NearIdleWorth):
-	/// it once flew through a sleeping group to reach a field beyond.</summary>
-	[Export] public bool IdleOnTheWay;
 
 	/// <summary>Withdrawing when outnumbered: how strongly it moves away from the middle of what chases it, scaled by
 	/// how far its chasers (within WithdrawReach) outnumber its drones (ChasersPerDrone each), over WithdrawRamp. On
@@ -129,11 +90,6 @@ public partial class MindDefinition : Resource
 	/// <summary>How many chasers beyond what its drones can meet make it withdraw fully.</summary>
 	[Export] public float WithdrawRamp = 10f;
 
-	/// <summary>Whether it predicts enemies coming for it as closing on where it will be along each path, at their
-	/// speed, rather than keeping their course: a goo turns after the VNP, so a path circling a rock with one
-	/// behind it is less safe than its straight course says.</summary>
-	[Export] public bool PredictChasers;
-
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;
@@ -146,21 +102,8 @@ public partial class MindDefinition : Resource
 	/// drifting a little doesn't break the beam.</summary>
 	[Export(PropertyHint.Range, "0.1,1,0.01")] public float HoldWithinBeam = 0.6f;
 
-	/// <summary>How far it keeps enemies coming for it, edge to edge, as a share of the drones' engage range
-	/// (EngageRange in tuning/drones.tres): far enough that its drones, riding round it, meet them first.</summary>
-	[Export(PropertyHint.Range, "0.1,1.5,0.01")] public float KeepAwayReach = 0.6f;
-
 	/// <summary>How far from its drones' middle it lets itself get, as a share of the drones' engage range.</summary>
 	[Export(PropertyHint.Range, "0.1,1.5,0.01")] public float WithDronesReach = 0.4f;
-
-	/// <summary>How far off, from the VNP to its edge, the nearest enemy coming for it starts to press it to keep moving,
-	/// as a share of the drones' engage range: pressure is 1 at its touch and falls evenly to nothing here.</summary>
-	[Export(PropertyHint.Range, "0.1,4,0.01")] public float MovingReach = 2f;
-
-	/// <summary>How far from its path it counts hazards to its drones, as a share of the drones' engage range
-	/// (EngageRange in tuning/drones.tres), since they go out that far to fight; 0 counts only the ring they ride in
-	/// (FlockRadius × 1.5). Drones charge into a drone eater's group anywhere within their engage range.</summary>
-	[Export(PropertyHint.Range, "0,1.5,0.01")] public float DroneDangerReach;
 
 	/// <summary>How near another piece of material must be to a rock to count as its field, as a share of the drones'
 	/// engage range.</summary>

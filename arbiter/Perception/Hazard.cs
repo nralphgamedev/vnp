@@ -39,10 +39,6 @@ namespace Arbiter
 		/// <summary>Set by <see cref="Situation.Overlook"/> when the agent failed to notice it this time. Planning
 		/// leaves an overlooked hazard out.</summary>
 		public bool Overlooked;
-		/// <summary>The speed at which it comes after the agent, for something that chases it: over the look-ahead it
-		/// closes on where the agent will be along each path, rather than keeping its course. 0 for something that
-		/// keeps its course (<see cref="Area"/>'s velocity).</summary>
-		public float Pursues;
 
 		/// <summary>Whether it hurts at <paramref name="seconds"/> from now.</summary>
 		public readonly bool ActiveAt(float seconds) => seconds >= LandsIn && seconds <= LandsIn + Lasts;

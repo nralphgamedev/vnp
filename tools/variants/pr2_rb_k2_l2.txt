@@ -1,3 +1,0 @@
-# Pilot rebuild candidate: rebuilding, pull 2, keep away when low 2.
-pilots/mind/designer_like.tres:RebuildPull = 2
-pilots/mind/designer_like.tres:KeepAwayWhenLow = 2
