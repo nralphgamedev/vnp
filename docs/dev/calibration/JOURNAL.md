@@ -198,3 +198,12 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 - Rejected rung 2: 20 drones, long straight runs; as the wave's enemies arrive it moves off while its drones stay engaged behind it, 10-15 units away; drones 20 to 14 in three seconds. The strip confirms it leaves its drones fighting.
 - Designer's drones over the Pincer fights (timeline): they lose them too (0 at 1:35-1:50 in 16:45; 3 at 2:10 in 12:04) and rebuild fast (27 and 23 by 2:40). The 12:20 fight keeps 28-35 from 0:45 to 2:40, through both waves. Rung 2's candidates were stuck rebuilding in 100 of 100 fights, so rebuilding (the plan's rung 5) may matter as much as keeping.
 - **Next:** strips of the designer's 12:20 fight at the first wave (0:49-0:56) and the second (1:44-1:51), the one fight that keeps its drones through both.
+
+### 2026-11-28: maps, chunk 2: the designer's 12:20 Pincer fight at both waves (how they keep their drones)
+
+- Strips: `playtests/human/2026-11-28_12-20-47_seed667760316/stretch_49-56s.png` and `stretch_104-111s.png` (30 then 35 drones; Pulse Laser and Seeker Missiles; Projectile then Ram drones).
+- They keep moving, but in tight loops and zigzags within 15-20 units, not straight runs: the path at both waves is a knot of turns.
+- They stay beside the drone cloud (5-12 units off all the time). When a wave's enemies arrive the drones engage about 10 out, and the VNP moves round and just behind that fight rather than away. Hits are taken (health 100 to 90 at the first wave); drones kept (30 throughout; 35 to 29 at the second, swinging into a goo group).
+- The rejected rung 2 ran long straight lines away from the same arrivals and left its drones fighting.
+- **Flaw found:** the `moving` want scored a path's distance from where it starts, which rewards straight runs; the designer moves fast with little net displacement. Scored as speed (the path's stick strength) instead, any full-speed direction counts as moving, and keep away and with drones choose among them, which decision by decision can curl round the drones as the designer does.
+- **Next:** rung 2, third attempt: `moving` as speed; candidates with `with drones` weighted more (its earlier cost in the tests came with displacement-moving); tests, agreement, then batches of 100 a side.
