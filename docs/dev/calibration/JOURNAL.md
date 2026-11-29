@@ -283,3 +283,13 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 - 50 seeds, full health / low health: pull 1 50 / 44 (rebuilt at a median 22.2 s in both; touched in 7 / 6 seeds), pull 1.5 50 / 34, pull 2 43 / 25; old expert 42 / 5; standing still 0 / 0.
 - Stronger pulls fail from low health, so pull 1 stays; it passes both, and the low-health version joins the tests as a guard. The pilot barely changes with health (harm is counted against current health, yet it was touched in 6 seeds at 30% against 7 at full): care at low health is the plan's rung 6. Variants `pr2_rb_k15`, `pr2_rb_k2` replay the candidates. Rejected chunks: 1.
 - **Next:** rung 2 again, `moving` scaled by pressure. First maps: the designer says they often stop while harvesting and safe. Strips of such moments in their fights, beside pull 1 at like moments, to shape what pressure is.
+
+### 2026-11-29: maps and numbers for rung 2: how speed follows pressure, designer against pull 1
+
+- New `tools/pilot_tests/by_pressure.py`: after 1:00, moments binned by the nearest coming enemy's edge, with full speed, slow, harvesting and parked (of the harvesting) in each bin, with intervals. Designer (5 fights a plan) against pull 1 (60 recorded a plan), bins none within 48 / 20-48 / 10-20 / under 10:
+  - full speed: Pincer 49 / 62 / 87 / 95% against 23 / 31 / 45 / 87%; Dense 60 / 69 / 83 / 86% against 15 / 34 / 44 / 84%.
+  - parked while harvesting: Pincer 37 / 24 / 6 / 2% against 47 / 38 / 18 / 2%; Dense 21 / 9 / 3 / 1% against 42 / 31 / 19 / 3%.
+- The designer's remark holds: they park to harvest when nothing is near (strip: their Dense fight of 17:07 at 6:52-6:59, `stretch_413-420s.png` in its folder: parked in a rich field, rebuilding from 4 drones to 11), and keep moving once anything is within 20. Pull 1 reaches the designer's full speed only with an enemy within 10; from 10 to 48 it moves at full speed half as often.
+- Safe and not harvesting: on Dense with nothing within 48, pull 1 is slow 66% of the time and harvests 25% (designer 15% and 57%). It sits idle with nothing in view (strip: pull 1, Dense seed 10, 2:18-2:30, `maps/` in `*_pr2-rb-dense-pooled/logs`: 25 drones, no material and no enemy in sight). That belongs to the plan's rung 6 (remembering and exploring for material), not to keeping moving.
+- No pilot change in this chunk.
+- **Next:** rung 2 again: `moving` scaled by pressure from the nearest coming enemy (full within about 10 units, fading to nothing by about 30), so it parks to harvest when nothing is near and keeps moving when something is; judged by tests, agreement, `by_pressure.py` and batches of 100 a side.
