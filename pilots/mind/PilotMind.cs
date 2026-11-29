@@ -190,8 +190,10 @@ public sealed class PilotMind
 			float reach = m.Radius + view.BeamRange * mind.HoldWithinBeam;
 			float gap = Math.Max(0f, NVector2.Distance(view.Position, m.Position) - reach);
 			float pull = MathF.Sqrt(worth) / (gap + Math.Max(0.01f, mind.HarvestNearness));
-			// Material beside idle enemies is worth less: harvesting it would wake them (NearIdleWorth).
-			if (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach))
+			// Material beside idle enemies, or with them on the way to it, is worth less: going there would wake them
+			// (NearIdleWorth; the first pilot's lesson that an enemy on the way to material counts as danger at it).
+			if (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach,
+				mind.IdleOnTheWay ? view.Position : m.Position))
 				pull *= Math.Max(0f, mind.NearIdleWorth);
 			if (pull > bestPull)
 			{
@@ -293,10 +295,14 @@ public sealed class PilotMind
 	}
 
 	/// <summary>Whether an idle enemy is within <paramref name="clearance"/> of <paramref name="point"/>, edge in.</summary>
-	private static bool NearIdle(PilotView view, NVector2 point, float clearance)
+	private static bool NearIdle(PilotView view, NVector2 point, float clearance) => NearIdle(view, point, clearance, point);
+
+	/// <summary>Whether an idle enemy is within <paramref name="clearance"/> of the way from <paramref name="from"/>
+	/// to <paramref name="point"/>, edge in.</summary>
+	private static bool NearIdle(PilotView view, NVector2 point, float clearance, NVector2 from)
 	{
 		foreach (PilotView.Enemy e in view.Enemies)
-			if (!e.Chasing && NVector2.Distance(point, e.Position) - e.Radius < clearance)
+			if (!e.Chasing && Arbiter.Area.DistanceToSegment(e.Position, from, point) - e.Radius < clearance)
 				return true;
 		return false;
 	}

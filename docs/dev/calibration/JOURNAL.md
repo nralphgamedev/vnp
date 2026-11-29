@@ -355,3 +355,10 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 - Final version, 100 a plan: Dense wins 78 vs 75, experience by 5:00 10605 vs 10096, harvesting 45% vs 40%, while low +4.6 [+1.2 to +8.3], dead by 3:00 1 vs 0, moving away 19% vs 22%; Pincer wins 90 vs 91, experience 10453 vs 10494, harvesting while low +2.4 [+0.1 to +4.8], stuck rebuilding 73 vs 81. Agreement up beyond noise: Pincer +0.6 [+0.2 to +1.0], Dense +0.8 [+0.5 to +1.1].
 - **Kept** (`InReachWeight` 1): more harvesting where the designer asked for it, no lost safety, closer to the designer's moments. The idle test is left failing at 37/50 as a known borderline (within noise of the previous pilot on 100 seeds), to fix rather than to loosen. Base fights for seeds 1-100: `pr2_wr_1` in `*_pr2-wr2-<plan>`. Rejected chunks: 0.
 - **Next:** the idle test's failing seeds (the pilot passes the group to reach the far rocks); then early Dense level and experience against the designer's.
+
+### 2026-11-29: the idle-group test was flawed (fixed); idle enemies on the way (no effect)
+
+- Failing seed 1, recorded and drawn: the group came for the VNP within the first seconds, before the pilot went near it. The group's home was 34 out and idle goos wander up to `WanderRadius` (10) from home, so it could drift within its aggro range (24) of a VNP standing still; it was a test of the seed, not the pilot. (Seeker Missiles in the strip's loadout were a level-up at 7.8 s, not the cause.)
+- New `IdleOnTheWay` (material with an idle enemy on the straight way to it counts as beside one, the first pilot's lesson): no change in the test at all, so off in code.
+- **Test fixed:** group at 42, the far field at 64-72, Pulse Laser and Projectile drones set (`"harness"`). 100 seeds: current pilot 100, without harvesting on the move 100, old expert 28, standing still 0 (harvests nothing). All tests pass now (idle 50/50).
+- **Next:** early Dense level and experience against the designer's (level 5-6 vs 7 at 1:00).

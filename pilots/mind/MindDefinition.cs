@@ -88,6 +88,10 @@ public partial class MindDefinition : Resource
 	/// share: harvesting it would wake them. 1 counts it fully.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float NearIdleWorth = 1f;
 
+	/// <summary>Whether material with an idle enemy on the straight way to it counts as beside one (NearIdleWorth):
+	/// it once flew through a sleeping group to reach a field beyond.</summary>
+	[Export] public bool IdleOnTheWay;
+
 	/// <summary>Withdrawing when outnumbered: how strongly it moves away from the middle of what chases it, scaled by
 	/// how far its chasers (within WithdrawReach) outnumber its drones (ChasersPerDrone each), over WithdrawRamp. On
 	/// Dense, its early deaths start with 14 chasers near it in the first 15 s and its drones gone by 0:30, then a
