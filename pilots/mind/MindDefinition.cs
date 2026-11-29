@@ -49,6 +49,10 @@ public partial class MindDefinition : Resource
 	/// to a few drones, and rebuilds fast. Behaviour test (pending): rebuilds its drones.</summary>
 	[Export] public float RebuildPull;
 
+	/// <summary>Keeping away again, scaled by the share of its drones it is missing: with few drones it avoids fights it
+	/// can't afford while it rebuilds, so harvesting can pull harder without flying into enemies.</summary>
+	[Export] public float KeepAwayWhenLow;
+
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;
