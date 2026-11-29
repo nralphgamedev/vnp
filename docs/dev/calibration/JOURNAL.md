@@ -207,3 +207,10 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 - The rejected rung 2 ran long straight lines away from the same arrivals and left its drones fighting.
 - **Flaw found:** the `moving` want scored a path's distance from where it starts, which rewards straight runs; the designer moves fast with little net displacement. Scored as speed (the path's stick strength) instead, any full-speed direction counts as moving, and keep away and with drones choose among them, which decision by decision can curl round the drones as the designer does.
 - **Next:** rung 2, third attempt: `moving` as speed; candidates with `with drones` weighted more (its earlier cost in the tests came with displacement-moving); tests, agreement, then batches of 100 a side.
+
+### 2026-11-28: rung 2, third attempt: moving as speed (rejected, reverted)
+
+- From the maps: `moving` scored by speed, not displacement. First as the stick's strength, then as the speed a path reaches by its end; with keep away 2, with drones 1 or 2, moving 1, 2 or 4.
+- Pincer agreement fell beyond noise for every candidate (−2.5 to −3.6 points; the displacement version reached −0.3 within noise), and `harvests_on_the_move` failed 0/50 for all (full speed 6% of the time: full stick, but the direction changes from one decision to the next, so it never builds speed; over a one-second look-ahead every full-stick path reaches top speed, so the two forms barely differed). Moving 2 and 4 gave identical results: above some weight it only means "always full stick".
+- Reverted; the candidate variants removed. Rung 1's tests 50/50. Rejected chunks since the restart: 1.
+- **Next:** rung 2, fourth attempt: the old pilot's turn cost (against reversing; its "what the judgements learned"), with the displacement `moving` and `with drones`, so speed is carried through gentle turns as in the designer's loops. If agreement still won't hold on Pincer, the exact-path agreement itself (straight paths against a looping designer) is the question for the designer.
