@@ -47,6 +47,10 @@ public partial class MindDefinition : Resource
 	/// <summary>How strongly it stays within WithDronesReach of its drones' middle, so moving doesn't outrun them.</summary>
 	[Export] public float WithDronesWeight;
 
+	/// <summary>Whether staying with its drones means its fighting drones (three or more), so it doesn't leave them
+	/// fighting a pack that then lives on to chase it, rather than the middle of them all.</summary>
+	[Export] public bool WithFightingDrones;
+
 	/// <summary>How much it minds turning sharply or reversing, so it carries its speed through turns rather than
 	/// flicking from one way to another.</summary>
 	[Export] public float TurnWeight;

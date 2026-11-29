@@ -62,6 +62,8 @@ public sealed class PilotMind
 	// Material a path could pass within beam reach of at this decision: where each is and how near counts, edge in.
 	private readonly List<(NVector2 At, float Reach)> _nearMaterial = new();
 	private NVector2 _droneMiddle;
+	// Whether the middle is its fighting drones' (WithFightingDrones).
+	private bool _fightingMiddle;
 	private bool _hasDrones;
 
 	private PilotView _view;
@@ -94,7 +96,9 @@ public sealed class PilotMind
 		// so it parks to harvest when nothing is near and keeps moving when something is (the designer's play).
 		_tMoving = _move.AddTerm("moving", p => _pressure <= 0f ? 0f
 			: _pressure * NVector2.Distance(_planner.End(p), _planner.Start.Position) / _planner.MaxTravel);
-		_tWithDrones = _move.AddTerm("with drones", WithDronesTerm);
+		// With its fighting drones, it counts by how much it relies on them, so with few it harvests to rebuild first, and by
+		// the share of health left, as the designer avoids being touched more when low.
+		_tWithDrones = _move.AddTerm("with drones", p => _fightingMiddle ? WithDronesTerm(p) * _reliance * _healthShare : WithDronesTerm(p));
 		// Turning: 0 straight on, -1 straight back, against flicking from one way to another (the first pilot's lesson).
 		_tTurn = _move.AddTerm("turn", TurnTerm);
 		// Harvesting on the move: the share of a path spent within beam reach of material, so it can keep moving or keep
@@ -156,7 +160,8 @@ public sealed class PilotMind
 		_pressure = PressureOf(view, planning.DroneReach * mind.MovingReach);
 		_move.SetWeight(_tMoving, mind.MovingWeight);
 		_withDronesAt = planning.DroneReach * mind.WithDronesReach;
-		DroneMiddle(view);
+		_fightingMiddle = mind.WithFightingDrones;
+		DroneMiddle(view, mind.WithFightingDrones);
 		_move.SetWeight(_tWithDrones, mind.WithDronesWeight);
 		_move.SetWeight(_tTurn, mind.TurnWeight);
 		_healthShare = view.MaxHealth > 0f ? Math.Clamp(view.Health / view.MaxHealth, 0f, 1f) : 1f;
@@ -437,15 +442,31 @@ public sealed class PilotMind
 	}
 
 	/// <summary>The middle of its drones, where three or more are in view.</summary>
-	private void DroneMiddle(PilotView view)
+	private void DroneMiddle(PilotView view, bool fighting)
 	{
+		// The middle of its fighting drones when three or more fight (WithFightingDrones), else of them all.
+		if (fighting)
+		{
+			NVector2 sum = NVector2.Zero;
+			int n = 0;
+			for (int i = 0; i < view.DronePositions.Count; i++)
+				if (i < view.DroneFighting.Count && view.DroneFighting[i])
+				{
+					sum += view.DronePositions[i];
+					n++;
+				}
+			_hasDrones = n >= 3;
+			if (_hasDrones)
+				_droneMiddle = sum / n;
+			return;
+		}
 		_hasDrones = view.DronePositions.Count >= 3;
 		if (!_hasDrones)
 			return;
-		NVector2 sum = NVector2.Zero;
+		NVector2 all = NVector2.Zero;
 		foreach (NVector2 d in view.DronePositions)
-			sum += d;
-		_droneMiddle = sum / view.DronePositions.Count;
+			all += d;
+		_droneMiddle = all / view.DronePositions.Count;
 	}
 
 	/// <summary>Staying with its drones: how much a path keeps it from drawing away from their middle past
