@@ -190,3 +190,11 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 
 - The designer asked whether the run review's maps had been used to compare their play with the rungs' (they hadn't: only `compare_behaviour.py` tables, agreement and batches), and restarted the loop to draw strips and compare. Marker created again; the guard refuses a push to main. Rejected chunks counted afresh from here.
 - **Next:** strips (two images a chunk, about 8 pictures each) of the designer's Pincer fights at a wave and in a fight, beside rung 1 and the rejected rung 2 (`pr2_r2b_m6_wd05`, recorded in `*_pr2-r2b-pincer-pooled`) at like moments: how the designer keeps the drones while moving. Findings here, then the next attempt at rung 2 built on them.
+
+### 2026-11-28: maps, chunk 1: the second wave on Pincer (1:44-1:51), designer and rejected rung 2
+
+- Pincer's large waves come at 0:50 and 1:45 in every fight, so moments line up. Strips (`tools\maps.cmd ... strip=104-111:1`): designer 16:45 fight, `playtests/human/2026-11-28_16-45-36_seed1490285106/stretch_104-111s.png`; rejected rung 2 seed 3, `maps/pr2_r2b_m6_wd05_..._pincer_s3_stretch_104-111s.png` in `*_pr2-r2b-pincer-pooled/logs`.
+- Designer there: no drones (lost by 1:35), inside the goo crowd with Scatter Shot and Shockwave, enemies a few units off, heading changing nearly every second: weapons-only fighting, not drone keeping.
+- Rejected rung 2: 20 drones, long straight runs; as the wave's enemies arrive it moves off while its drones stay engaged behind it, 10-15 units away; drones 20 to 14 in three seconds. The strip confirms it leaves its drones fighting.
+- Designer's drones over the Pincer fights (timeline): they lose them too (0 at 1:35-1:50 in 16:45; 3 at 2:10 in 12:04) and rebuild fast (27 and 23 by 2:40). The 12:20 fight keeps 28-35 from 0:45 to 2:40, through both waves. Rung 2's candidates were stuck rebuilding in 100 of 100 fights, so rebuilding (the plan's rung 5) may matter as much as keeping.
+- **Next:** strips of the designer's 12:20 fight at the first wave (0:49-0:56) and the second (1:44-1:51), the one fight that keeps its drones through both.
