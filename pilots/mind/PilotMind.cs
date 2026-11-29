@@ -39,6 +39,8 @@ public sealed class PilotMind
 	private float _rebuildPull = 1f;
 	// How much more it minds harm for being low on health, beyond counting it against its health (LowHealthCare).
 	private float _lowHealthCare = 1f;
+	// Its health as a share of its maximum, at this decision.
+	private float _healthShare = 1f;
 	// How much what comes for it presses at this decision: 1 at the nearest coming enemy's touch, 0 from MovingReach on.
 	private float _pressure;
 	// The drones' engage range, which some shapes are a share of.
@@ -100,7 +102,8 @@ public sealed class PilotMind
 		// Exploring: with no material in view, going on to find some rather than sitting idle, as the designer does.
 		_tExplore = _move.AddTerm("explore", p => _hasTarget ? 0f
 			: NVector2.Dot(_planner.End(p) - _planner.Start.Position, _exploreHeading) / _planner.MaxTravel);
-		_tInReach = _move.AddTerm("in beam reach", p => _nearMaterial.Count == 0 ? 0f : InReachTerm(p) * _rebuildPull);
+		// It pulls less as health falls, as the designer avoids being touched more when low on health.
+		_tInReach = _move.AddTerm("in beam reach", p => _nearMaterial.Count == 0 ? 0f : InReachTerm(p) * _rebuildPull * _healthShare);
 	}
 
 	/// <summary>Chooses a path from the view and returns it, or -1 if there is none. Its control is
@@ -148,7 +151,8 @@ public sealed class PilotMind
 		DroneMiddle(view);
 		_move.SetWeight(_tWithDrones, mind.WithDronesWeight);
 		_move.SetWeight(_tTurn, mind.TurnWeight);
-		NearMaterial(view);
+		_healthShare = view.MaxHealth > 0f ? Math.Clamp(view.Health / view.MaxHealth, 0f, 1f) : 1f;
+		NearMaterial(view, mind);
 		_move.SetWeight(_tInReach, mind.InReachWeight);
 		_exploreHeading = ExploreHeading(view);
 		_move.SetWeight(_tExplore, mind.ExploreWeight);
@@ -225,7 +229,7 @@ public sealed class PilotMind
 
 	/// <summary>Gathers the material a path could come within beam reach of: worth something, and no farther than the
 	/// farthest a path goes plus its beam reach.</summary>
-	private void NearMaterial(PilotView view)
+	private void NearMaterial(PilotView view, MindDefinition mind)
 	{
 		_nearMaterial.Clear();
 		float travel = _planner.MaxTravel;
@@ -234,6 +238,9 @@ public sealed class PilotMind
 			if (m.Mass * (m.IsAsteroid ? 1f : Math.Max(0f, view.DebrisValue)) <= 0f)
 				continue;
 			float reach = m.Radius + view.BeamRange;
+			// Material beside idle enemies isn't worth lingering by, as it isn't worth heading for (NearIdleWorth).
+			if (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach))
+				continue;
 			if (NVector2.Distance(view.Position, m.Position) <= travel + reach)
 				_nearMaterial.Add((m.Position, reach));
 		}
