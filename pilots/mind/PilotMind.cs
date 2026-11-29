@@ -36,6 +36,8 @@ public sealed class PilotMind
 	private float _keepAwayAt, _withDronesAt;
 	// Harvesting's pull at this decision: 1 at the drone cap, growing as drones fall (RebuildPull).
 	private float _rebuildPull = 1f;
+	// How much what comes for it presses at this decision: 1 at the nearest coming enemy's touch, 0 from MovingReach on.
+	private float _pressure;
 	private NVector2 _droneMiddle;
 	private bool _hasDrones;
 
@@ -65,8 +67,10 @@ public sealed class PilotMind
 		_tKeepAway = _move.AddTerm("keep away", KeepAwayTerm);
 		// Avoiding fights it can't afford: keeping away again, by the share of its drones it is missing.
 		_tKeepAwayLow = _move.AddTerm("keep away, few drones", p => KeepAwayTerm(p) * (1f - _reliance));
-		// Keeping moving: how far a path goes, as a share of the farthest it could.
-		_tMoving = _move.AddTerm("moving", p => NVector2.Distance(_planner.End(p), _planner.Start.Position) / _planner.MaxTravel);
+		// Keeping moving: how far a path goes, as a share of the farthest it could, by how much what comes for it presses,
+		// so it parks to harvest when nothing is near and keeps moving when something is (the designer's play).
+		_tMoving = _move.AddTerm("moving", p => _pressure <= 0f ? 0f
+			: _pressure * NVector2.Distance(_planner.End(p), _planner.Start.Position) / _planner.MaxTravel);
 		_tWithDrones = _move.AddTerm("with drones", WithDronesTerm);
 		// Turning: 0 straight on, -1 straight back, against flicking from one way to another (the first pilot's lesson).
 		_tTurn = _move.AddTerm("turn", TurnTerm);
@@ -99,6 +103,7 @@ public sealed class PilotMind
 		_keepAwayAt = planning.DroneReach * mind.KeepAwayReach;
 		_move.SetWeight(_tKeepAway, mind.KeepAwayWeight);
 		_move.SetWeight(_tKeepAwayLow, mind.KeepAwayWhenLow);
+		_pressure = PressureOf(view, planning.DroneReach * mind.MovingReach);
 		_move.SetWeight(_tMoving, mind.MovingWeight);
 		_withDronesAt = planning.DroneReach * mind.WithDronesReach;
 		DroneMiddle(view);
@@ -138,6 +143,19 @@ public sealed class PilotMind
 				_targetReach = reach;
 			}
 		}
+	}
+
+	/// <summary>How much what comes for it presses: 1 at the nearest coming enemy's touch, falling evenly to 0 at
+	/// <paramref name="reach"/> from the VNP to its edge.</summary>
+	private static float PressureOf(PilotView view, float reach)
+	{
+		if (reach <= 0f)
+			return 0f;
+		float nearest = float.MaxValue;
+		foreach (PilotView.Enemy e in view.Enemies)
+			if (e.Chasing)
+				nearest = Math.Min(nearest, NVector2.Distance(view.Position, e.Position) - e.Radius);
+		return Math.Clamp(1f - nearest / reach, 0f, 1f);
 	}
 
 	/// <summary>Closing on the harvest target: how much a path closes the gap to holding distance, as a share of the

@@ -34,7 +34,9 @@ public partial class MindDefinition : Resource
 	[Export] public float KeepAwayWeight;
 
 	/// <summary>How much it wants to keep moving rather than park: a path's travel, as a share of the farthest it could
-	/// go. The designer moves at full speed most of the time, harvesting as they pass.</summary>
+	/// go, scaled by how much what comes for it presses (MovingReach). The designer parks to harvest when nothing is
+	/// near and moves at full speed nearly all the time once anything comes within about 20 units. Behaviour tests
+	/// (pending): meets a wave from one side; gets out of a pincer.</summary>
 	[Export] public float MovingWeight;
 
 	/// <summary>How strongly it stays within WithDronesReach of its drones' middle, so moving doesn't outrun them.</summary>
@@ -71,4 +73,8 @@ public partial class MindDefinition : Resource
 
 	/// <summary>How far from its drones' middle it lets itself get, as a share of the drones' engage range.</summary>
 	[Export(PropertyHint.Range, "0.1,1.5,0.01")] public float WithDronesReach = 0.4f;
+
+	/// <summary>How far off, from the VNP to its edge, the nearest enemy coming for it starts to press it to keep moving,
+	/// as a share of the drones' engage range: pressure is 1 at its touch and falls evenly to nothing here.</summary>
+	[Export(PropertyHint.Range, "0.1,4,0.01")] public float MovingReach = 2f;
 }

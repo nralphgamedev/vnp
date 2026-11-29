@@ -29,7 +29,7 @@ BINS = [('none within 48', OLD_REACH, float('inf')), ('20-48', 20, OLD_REACH), (
 RESAMPLES = 1000
 
 
-def fight(rec):
+def fight(rec, most_drones=None):
     """Per bin: [moments, full, slow, harvesting, parked while harvesting]; None for a fight of a minute or less."""
     log = json.load(open(log_for(rec), encoding='utf-8'))
     if log['outcome']['time'] <= AFTER:
@@ -42,7 +42,7 @@ def fight(rec):
     counts = [[0] * 5 for _ in BINS]
     t_i = 0
     for f in frames:
-        if f['time'] < AFTER:
+        if f['time'] < AFTER or (most_drones is not None and f['drones'] > most_drones):
             continue
         x, y, vx, vy = f['vnp']
         speed = math.hypot(vx, vy)
@@ -76,6 +76,7 @@ def main():
     parser.add_argument('groups', nargs='+')
     parser.add_argument('--since')
     parser.add_argument('--limit', type=int, default=0, help='at most this many recordings a group (0: all)')
+    parser.add_argument('--drones-at-most', type=int, help='only moments with this many drones or fewer')
     args = parser.parse_args()
     rng = random.Random(1)
     names = ['time', 'full', 'slow', 'harvest', 'parked']
@@ -85,7 +86,7 @@ def main():
         label, recs = group(arg, args.since)
         if args.limit:
             recs = recs[:args.limit]
-        fights = [c for c in (fight(r) for r in recs) if c is not None]
+        fights = [c for c in (fight(r, args.drones_at_most) for r in recs) if c is not None]
         print(f'{label} ({len(fights)} fights)')
         if not fights:
             continue
