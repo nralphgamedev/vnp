@@ -10,6 +10,7 @@ HazardWeight = 2.0
 DroneDangerWeight = 1.0
 HarvestWeight = 1.0
 RebuildPull = 1.0
+ExploreWeight = 1.0
 HazardClearance = 5.0
 HarvestNearness = 10.0
 HoldWithinBeam = 0.6

@@ -31,7 +31,7 @@ public sealed class PilotMind
 
 	private readonly Arbiter.PathPlanner _planner = new();
 	private readonly Arbiter.Decision _move = new("move");
-	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tKeepAway, _tMoving, _tWithDrones, _tTurn, _tKeepAwayLow, _tInReach;
+	private readonly int _tHarm, _tHazard, _tDrones, _tHarvest, _tKeepAway, _tMoving, _tWithDrones, _tTurn, _tKeepAwayLow, _tInReach, _tExplore;
 
 	// How far it keeps enemies coming for it, and how far it lets its drones' middle get, at this decision.
 	private float _keepAwayAt, _withDronesAt;
@@ -39,6 +39,8 @@ public sealed class PilotMind
 	private float _rebuildPull = 1f;
 	// How much what comes for it presses at this decision: 1 at the nearest coming enemy's touch, 0 from MovingReach on.
 	private float _pressure;
+	// The way it explores at this decision, with no material in view: on the way it is going, or out from the gateway.
+	private NVector2 _exploreHeading;
 	// Material a path could pass within beam reach of at this decision: where each is and how near counts, edge in.
 	private readonly List<(NVector2 At, float Reach)> _nearMaterial = new();
 	private NVector2 _droneMiddle;
@@ -79,6 +81,9 @@ public sealed class PilotMind
 		_tTurn = _move.AddTerm("turn", TurnTerm);
 		// Harvesting on the move: the share of a path spent within beam reach of material, so it can keep moving or keep
 		// enemies off while its beam works, as the designer does; pulling harder with fewer drones, as harvesting does.
+		// Exploring: with no material in view, going on to find some rather than sitting idle, as the designer does.
+		_tExplore = _move.AddTerm("explore", p => _hasTarget ? 0f
+			: NVector2.Dot(_planner.End(p) - _planner.Start.Position, _exploreHeading) / _planner.MaxTravel);
 		_tInReach = _move.AddTerm("in beam reach", p => _nearMaterial.Count == 0 ? 0f : InReachTerm(p) * _rebuildPull);
 	}
 
@@ -117,6 +122,8 @@ public sealed class PilotMind
 		_move.SetWeight(_tTurn, mind.TurnWeight);
 		NearMaterial(view);
 		_move.SetWeight(_tInReach, mind.InReachWeight);
+		_exploreHeading = ExploreHeading(view);
+		_move.SetWeight(_tExplore, mind.ExploreWeight);
 		int best = _move.Choose(_planner.Count);
 		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
 		int stop = _planner.Count - 1;
@@ -164,6 +171,16 @@ public sealed class PilotMind
 			if (e.Chasing)
 				nearest = Math.Min(nearest, NVector2.Distance(view.Position, e.Position) - e.Radius);
 		return Math.Clamp(1f - nearest / reach, 0f, 1f);
+	}
+
+	/// <summary>The way to explore: on the way it is going, if it is moving at a quarter of its speed or more, so it
+	/// doesn't turn back over ground it has seen; otherwise out from the gateway (the arena's origin, which the screen's
+	/// indicator always shows), since fields are placed as the arena is explored outward.</summary>
+	private static NVector2 ExploreHeading(PilotView view)
+	{
+		if (view.Velocity.LengthSquared() >= 0.0625f * view.MoveSpeed * view.MoveSpeed)
+			return NVector2.Normalize(view.Velocity);
+		return view.Position.LengthSquared() > 1f ? NVector2.Normalize(view.Position) : NVector2.UnitX;
 	}
 
 	/// <summary>Gathers the material a path could come within beam reach of: worth something, and no farther than the

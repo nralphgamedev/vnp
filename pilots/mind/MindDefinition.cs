@@ -62,6 +62,11 @@ public partial class MindDefinition : Resource
 	/// within 20, and harvesting most of it.</summary>
 	[Export] public float InReachWeight;
 
+	/// <summary>Exploring: with no material in view, how strongly it goes on to find some, along the way it is moving or,
+	/// when nearly still, out from the gateway, rather than sitting idle. With nothing within 48, the designer is at full
+	/// speed half the time or more. Behaviour test: finds material out of sight.</summary>
+	[Export] public float ExploreWeight;
+
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;

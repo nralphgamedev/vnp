@@ -1,0 +1,17 @@
+{
+  "name": "finds material out of sight",
+  "about": "Nothing in view, and a ring of rocks 90 units out, beyond what it can see: it must go and find them rather than sit idle (with nothing near, the designer is at full speed half the time or more), and harvest one rock's worth within 30 seconds.",
+  "seconds": 30,
+  "jitter": 4,
+  "material": [
+    {"at": [90, 0], "mass": 15, "asteroid": true},
+    {"at": [63.6, 63.6], "mass": 15, "asteroid": true},
+    {"at": [0, 90], "mass": 15, "asteroid": true},
+    {"at": [-63.6, 63.6], "mass": 15, "asteroid": true},
+    {"at": [-90, 0], "mass": 15, "asteroid": true},
+    {"at": [-63.6, -63.6], "mass": 15, "asteroid": true},
+    {"at": [0, -90], "mass": 15, "asteroid": true},
+    {"at": [63.6, -63.6], "mass": 15, "asteroid": true}
+  ],
+  "pass": [["harvestedTotal", ">=", 15]]
+}
