@@ -72,6 +72,12 @@ public partial class MindDefinition : Resource
 	/// speed half the time or more. Behaviour test: finds material out of sight.</summary>
 	[Export] public float ExploreWeight;
 
+	/// <summary>Remembering material: it keeps the material it has seen, forgets what it can see is gone, and with
+	/// nothing in view heads for the remembered material with the most pull before exploring. Low on drones and chased
+	/// through empty space, it otherwise can't get back to a field it passed; the designer, low on drones, is harvesting
+	/// 65-73% of the time. Behaviour test: goes back to a field it saw.</summary>
+	[Export] public bool RememberMaterial;
+
 	/// <summary>How much the material around a rock, within ClusterReach of it, adds to its worth when choosing what to
 	/// harvest, as a share of that material's own worth: its drones harvest a field beside it, so a field is worth
 	/// more than a lone rock (the first pilot's ClusterWeight, from watching the designer; on Dense the designer earns

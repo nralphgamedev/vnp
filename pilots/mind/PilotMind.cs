@@ -7,7 +7,8 @@ using NVector2 = System.Numerics.Vector2;
 /// else, so it decides the same from the live fight or a recorded moment, and remembers nothing between decisions.
 /// Arbiter's planner tries short paths from where it is, and the decision core scores them by its wants, each always
 /// on: harm a path would take, coming close to hazards, danger to its drones, and closing on the material it would
-/// harvest. Behaviours are added one at a time, each kept only when its tests, agreement with the designer's moments
+/// harvest. Its one memory is the material it has seen (RememberMaterial), as a player remembers where the fields
+/// were; a replay feeds it every moment in order, so it remembers the same. Behaviours are added one at a time, each kept only when its tests, agreement with the designer's moments
 /// and real fights say it works.
 /// </summary>
 public sealed class PilotMind
@@ -53,6 +54,11 @@ public sealed class PilotMind
 	private NVector2 _withdrawHeading;
 	// The way it explores at this decision, with no material in view: on the way it is going, or out from the gateway.
 	private NVector2 _exploreHeading;
+	// Material it has seen and not seen gone, by ID: where it is, its size and its worth.
+	private readonly Dictionary<int, (NVector2 At, float Radius, float Worth)> _remembered = new();
+	private readonly HashSet<int> _seenNow = new();
+	private readonly List<int> _forget = new();
+	private const int MaxRemembered = 256;
 	// Material a path could pass within beam reach of at this decision: where each is and how near counts, edge in.
 	private readonly List<(NVector2 At, float Reach)> _nearMaterial = new();
 	private NVector2 _droneMiddle;
@@ -113,6 +119,8 @@ public sealed class PilotMind
 		_view = view;
 		_droneReach = planning.DroneReach;
 		_idleClearance = planning.DroneReach * mind.IdleClearance;
+		if (mind.RememberMaterial)
+			Remember(view);
 		ChooseHarvestTarget(view, mind);
 
 		_planner.Horizon = Math.Max(0.2f, planning.LookAheadSeconds);
@@ -173,6 +181,30 @@ public sealed class PilotMind
 	/// view alone; heading for a rock raises its pull over the others, so it doesn't dither between them.
 	/// </summary>
 	private void ChooseHarvestTarget(PilotView view, MindDefinition mind)
+	{
+		ChooseInView(view, mind);
+		if (_hasTarget || !mind.RememberMaterial || _remembered.Count == 0)
+			return;
+		// Nothing in view: the remembered material with the most pull, as the designer heads back to fields they passed.
+		float bestPull = 0f;
+		foreach (var (id, seen) in _remembered)
+		{
+			float reach = seen.Radius + view.BeamRange * mind.HoldWithinBeam;
+			float gap = Math.Max(0f, NVector2.Distance(view.Position, seen.At) - reach);
+			float pull = MathF.Sqrt(seen.Worth) / (gap + Math.Max(0.01f, mind.HarvestNearness));
+			if (pull > bestPull)
+			{
+				bestPull = pull;
+				_hasTarget = true;
+				_targetId = id;
+				_targetAt = seen.At;
+				_targetReach = reach;
+			}
+		}
+	}
+
+	/// <summary>The material in view with the most pull, as below.</summary>
+	private void ChooseInView(PilotView view, MindDefinition mind)
 	{
 		_hasTarget = false;
 		float bestPull = 0f;
@@ -328,6 +360,41 @@ public sealed class PilotMind
 
 	private static float WorthOf(in PilotView.Material m, PilotView view) =>
 		m.Mass * (m.IsAsteroid ? 1f : Math.Max(0f, view.DebrisValue));
+
+	/// <summary>Remembers the material in view, and forgets material it remembers where it can see it isn't any more.</summary>
+	private void Remember(PilotView view)
+	{
+		_seenNow.Clear();
+		foreach (PilotView.Material m in view.Materials)
+		{
+			_seenNow.Add(m.Id);
+			float worth = WorthOf(m, view);
+			if (worth > 0f)
+				_remembered[m.Id] = (m.Position, m.Radius, worth);
+		}
+		_forget.Clear();
+		foreach (var (id, seen) in _remembered)
+			if (!_seenNow.Contains(id) && view.Sees(seen.At))
+				_forget.Add(id);
+		foreach (int id in _forget)
+			_remembered.Remove(id);
+		// Beyond what it can keep, the farthest go first.
+		while (_remembered.Count > MaxRemembered)
+		{
+			int farthest = 0;
+			float far = -1f;
+			foreach (var (id, seen) in _remembered)
+			{
+				float d = NVector2.DistanceSquared(seen.At, view.Position);
+				if (d > far)
+				{
+					far = d;
+					farthest = id;
+				}
+			}
+			_remembered.Remove(farthest);
+		}
+	}
 
 	/// <summary>Closing on the harvest target: how much a path closes the gap to holding distance, as a share of the
 	/// farthest it could go, so a path that overshoots past the rock scores worse than one that stops beside it.</summary>
