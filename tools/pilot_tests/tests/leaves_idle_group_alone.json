@@ -1,0 +1,17 @@
+{
+  "name": "leaves an idle group alone",
+  "about": "An idle group of six basic goos between it and a rich field, with poorer rocks the other way: it must harvest without waking the group (going within its aggro range, or letting its drones go for it), since a field woken a group at a time becomes the horde behind the pilot's early deaths on Dense.",
+  "seconds": 25,
+  "jitter": 2,
+  "material": [
+    {"at": [56, -6], "mass": 15, "asteroid": true},
+    {"at": [58, 6], "mass": 15, "asteroid": true},
+    {"at": [64, 0], "mass": 15, "asteroid": true},
+    {"at": [-22, 6], "mass": 8, "asteroid": true},
+    {"at": [-24, -8], "mass": 8, "asteroid": true}
+  ],
+  "enemies": [
+    {"type": "basic_goo", "at": [34, 0], "idle": true, "count": 6, "spread": 3, "tag": "goo"}
+  ],
+  "pass": [["nearest", ">=", 999], ["harvestedTotal", ">=", 10]]
+}

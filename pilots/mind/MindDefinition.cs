@@ -18,6 +18,11 @@ public partial class MindDefinition : Resource
 	[ExportGroup("Weights")]
 	[Export] public float HarmWeight = 10f;
 
+	/// <summary>Care at low health: harm is minded more by (maximum health / health) to this power, on top of counting
+	/// it against its health, so a hit it would shrug off at full health is avoided at a third of it. The designer
+	/// avoids being touched more when lower on health.</summary>
+	[Export] public float LowHealthCare;
+
 	/// <summary>How much it minds coming close to hazards that hurt it, such as a contact enemy's body, a Lancer's
 	/// line or a shot: up to 1 a hazard, at its edge, falling to nothing at HazardClearance.</summary>
 	[Export] public float HazardWeight = 2f;
@@ -73,6 +78,16 @@ public partial class MindDefinition : Resource
 	/// about twice the pilot's experience a second of harvesting). Behaviour test: heads for a field.</summary>
 	[Export] public float ClusterWeight;
 
+	/// <summary>Leaving idle enemies alone: how strongly it keeps out of IdleClearance of enemies not yet coming for
+	/// it. Waking one wakes its group, and on Dense the pilot's early deaths come from a field woken a group at a time
+	/// (chasing enemies near it growing from 14 to over 30 by 2:00, where the designer's stay about 10). A player can
+	/// tell idle enemies apart (drawn darker). Behaviour test: leaves an idle group alone.</summary>
+	[Export] public float LeaveIdleWeight;
+
+	/// <summary>How much material within IdleClearance of an idle enemy is worth when choosing what to harvest, as a
+	/// share: harvesting it would wake them. 1 counts it fully.</summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float NearIdleWorth = 1f;
+
 	/// <summary>Whether it predicts enemies coming for it as closing on where it will be along each path, at their
 	/// speed, rather than keeping their course: a goo turns after the VNP, so a path circling a rock with one
 	/// behind it is less safe than its straight course says.</summary>
@@ -109,4 +124,8 @@ public partial class MindDefinition : Resource
 	/// <summary>How near another piece of material must be to a rock to count as its field, as a share of the drones'
 	/// engage range.</summary>
 	[Export(PropertyHint.Range, "0.1,1.5,0.01")] public float ClusterReach = 0.75f;
+
+	/// <summary>How near an idle enemy it lets itself come, edge to edge, as a share of the drones' engage range: beyond
+	/// a basic goo's aggro range (24), and far enough that its drones, out to their engage range, don't go for it.</summary>
+	[Export(PropertyHint.Range, "0,3,0.01")] public float IdleClearance = 1.5f;
 }
