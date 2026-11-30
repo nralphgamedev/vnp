@@ -484,3 +484,10 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - Why it missed: in real fights debris is nearly always in view, so it has a target. `explain` on s148 at 3:20 (the fight had drifted: 3 drones, 46%) shows a harvest target with every top path moving away from it (harvest −1.8). What drives the running there isn't yet known.
 - Maps: none new (explain instead). Rejected chunks: 1.
 - **Next:** a diagnosis over many moments, not one: in the second halves of late-running sparse Pincer fights, from `explain` traces, which terms the chosen paths score on (withdraw, harm, hazard, harvest), with a target or not, and how far the target is past the pack.
+
+### 2026-11-29: stage 5: what drives the late running; withdrawing less (rejected)
+
+- **Diagnosis,** `explain` over the second halves of 8 late-running sparse Pincer fights (8019 decisions; scratch script): a harvest target 95% of the time, median 0 drones, 4 material and 60 enemies in view. Withdraw on in 97% of chosen paths, mean +3.08; harvest negative in 84% (mean −1.12): 83% of the time with a target it takes a path away from it, withdrawing in 99% of those. With 0 drones every chaser within 2.4 × the engage range counts, so it is always fully outnumbered.
+- **Candidates** (all tests pass, none dropped; 100 a plan, `*_pg-wr-screen`): `WithdrawReach` 1.0: Dense −0.91 [−1.58 −0.29], Pincer −0.04, mostly running 17 to 18. 0.5: Pincer +0.28 [−0.08 +0.65], mostly running 17 to 10 ([−16 +2]); Dense worse beyond 99%, drones at 4:00 tripped. `WithdrawWeight` 4: Dense −1.02, experience and drones at 4:00 tripped; Pincer −0.16. Rejected: withdrawing is what ended Dense's early deaths, so less of it everywhere costs Dense.
+- Maps: none new (the diagnosis read 8 fights' decisions). Rejected chunks: 2.
+- **Next:** make harvesting compete at 0 drones instead (`RebuildPull` 2 and 3: today ×2 at 0 drones), leaving withdrawing as it is.
