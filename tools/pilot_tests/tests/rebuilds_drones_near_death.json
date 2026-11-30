@@ -1,0 +1,119 @@
+{
+  "name": "rebuilds its drones near death",
+  "about": "Down to 2 drones at 10% health, one or two touches from death, with three basic goos kept alive hunting it and rocks spread around: it must rebuild, back to 10 drones within 40 seconds, untouched: the designer never takes \"one more hit\" when nearly dead.",
+  "seconds": 45,
+  "vnpHealth": 0.1,
+  "jitter": 2,
+  "drones": 2,
+  "rebuildTo": 10,
+  "material": [
+    {
+      "at": [
+        14,
+        6
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        -12,
+        14
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        6,
+        -18
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        -20,
+        -8
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        28,
+        -14
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        -30,
+        18
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        22,
+        26
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        -6,
+        -32
+      ],
+      "mass": 15,
+      "asteroid": true
+    }
+  ],
+  "enemies": [
+    {
+      "type": "basic_goo",
+      "at": [
+        30,
+        6
+      ],
+      "hunting": true,
+      "health": 100000,
+      "tag": "chaser_a"
+    },
+    {
+      "type": "basic_goo",
+      "at": [
+        -28,
+        -14
+      ],
+      "hunting": true,
+      "health": 100000,
+      "tag": "chaser_b"
+    },
+    {
+      "type": "basic_goo",
+      "at": [
+        4,
+        32
+      ],
+      "hunting": true,
+      "health": 100000,
+      "tag": "chaser_c"
+    }
+  ],
+  "pass": [
+    [
+      "rebuiltAt",
+      "<=",
+      40
+    ],
+    [
+      "damage.basic_goo",
+      "==",
+      0
+    ]
+  ]
+}

@@ -19,6 +19,12 @@ This replaces stage 5's open candidates; the keep rule, tests, maps first and st
 
 **Decided 2026-11-29 (designer):** with few drones and a big pack on it, the pilot harvests beside the pack, as the designer does, rather than shedding it and coming back. Why: in other scenarios outrunning enemies will be very hard, so shedding won't hold up. Running that sheds a pack does work today (Dense seed 91: 29 chasers to 2, then 1 to 23 drones), so changes toward harvesting beside it will cost results at first; step 1 works toward making close kiting rebuild, from maps of why it doesn't.
 
+**Decided 2026-11-30 (designer), after the milestone:**
+- **Sight is the whole screen, always** (`AwarenessRadius` 200 in `rebuilt.tres`): not a candidate to be judged again.
+- **Memory with a time limit:** a remembered piece is forgotten a minute after it leaves view, and the pull back to remembered material falls with its distance. Then screened by the keep rule.
+- **Touches:** the low-health rebuild test (30% health) allows two touches, as at full health; what can't be allowed is taking "one more hit" when it is nearly dead, which a new test at about 10% health checks with no touches.
+- **The search waits.**
+
 Then the milestone as before (500 fights a plan against stage 2's pilot; stop for the designer to watch).
 
 ## Revised 2026-11-29, after stage 3 stopped

@@ -53,7 +53,7 @@ public sealed class PilotMind
 	private readonly List<(NVector2 At, float Reach)> _nearMaterial = new();
 	// Memory (RememberMaterial): every piece of material it has seen, where, how big and its field's worth, until it
 	// sees the spot without it; the farthest go first beyond MaxRemembered. Its only memory between decisions.
-	private readonly Dictionary<int, (NVector2 At, float Radius, float Worth)> _remembered = new();
+	private readonly Dictionary<int, (NVector2 At, float Radius, float Worth, float Seen)> _remembered = new();
 	private readonly HashSet<int> _seenNow = new();
 	private readonly List<int> _forget = new();
 	private const int MaxRemembered = 512;
@@ -191,7 +191,7 @@ public sealed class PilotMind
 			if (mind.RememberMaterial)
 			{
 				_seenNow.Add(m.Id);
-				_remembered[m.Id] = (m.Position, m.Radius, worth);
+				_remembered[m.Id] = (m.Position, m.Radius, worth, view.Time);
 			}
 			Consider(m.Id, m.Position, m.Radius, worth, 1f);
 		}
@@ -204,10 +204,15 @@ public sealed class PilotMind
 		foreach (var (id, seen) in _remembered)
 			if (!_seenNow.Contains(id))
 			{
-				if (view.Sees(seen.At))
+				// Forgotten when it can see the spot without it, or RememberSeconds after it was last in view.
+				if (view.Sees(seen.At) || view.Time - seen.Seen > mind.RememberSeconds || view.Time < seen.Seen)
 					_forget.Add(id);
 				else
-					Consider(id, seen.At, seen.Radius, seen.Worth, Math.Max(0f, mind.RememberedWorth));
+				{
+					// Its pull falls evenly with distance, to nothing at RememberReach.
+					float near = Math.Clamp(1f - NVector2.Distance(view.Position, seen.At) / Math.Max(1f, mind.RememberReach), 0f, 1f);
+					Consider(id, seen.At, seen.Radius, seen.Worth, Math.Max(0f, mind.RememberedWorth) * near);
+				}
 			}
 		foreach (int id in _forget)
 			_remembered.Remove(id);

@@ -1,0 +1,2 @@
+# Memory: a minute, pull falling to nothing at 150.
+pilots/mind/designer_like.tres:RememberMaterial = true

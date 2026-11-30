@@ -85,6 +85,12 @@ public partial class MindDefinition : Resource
 	/// debris) or far. At 1, memory cost about 1,600 experience by 5:00 on both plans.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float RememberedWorth = 1f;
 
+	/// <summary>How long it remembers a piece after last seeing it, in seconds (the designer: a minute).</summary>
+	[Export] public float RememberSeconds = 60f;
+
+	/// <summary>How far off remembered material still pulls, in units: its pull falls evenly to nothing here.</summary>
+	[Export] public float RememberReach = 150f;
+
 	/// <summary>Withdrawing when outnumbered: how strongly it moves away from the middle of what chases it, scaled by
 	/// how far its chasers (within WithdrawReach) outnumber its drones (ChasersPerDrone each), over WithdrawRamp. On
 	/// Dense, its early deaths start with 14 chasers near it in the first 15 s and its drones gone by 0:30, then a
