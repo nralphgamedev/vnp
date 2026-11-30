@@ -555,3 +555,12 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - **Keep, 200 paired seeds** (with `*_pg-cs-keep`): Pincer **+0.33 [+0.06 +0.58]**, mostly running −8; Dense −0.45 [−0.88 −0.06], 99% [−1.13 +0.18]; no result's guard tripped, running not up. Stage check passes. **Kept:** `ChaserSideWorth` 0.2. Rejected chunks: 0.
 - `WithdrawWithin` stays in code, off: close kiting alone cost Dense and sparse Pincer, but it may pair with later steps.
 - **Next:** step 2, sight equal to the screen.
+
+### 2026-11-29: step 2: sight equal to the screen (rejected on a test)
+
+- Sight is the screen capped at the skill level's `AwarenessRadius` (80); `rebuilt.tres` 200 lifts the cap (no code). No cost in batch time (141 s for 200 fights either way).
+- Tests: `leaves_idle_group_alone` 50 to 38 (dropped). Seed 1 recorded: the kept pilot passes by losing sight of everything once the near rocks are gone and exploring off; seeing the whole screen it goes for the rich field beyond the group (within 24 of the group, so already ×0.3 by `NearIdleWorth`), wakes it, fights it with its drones and harvests the field (16 drones by 0:14, full health).
+- Tried `IdleRouteWorth` (material with an idle enemy on its straight route worth this share): 0 passes every test, 0.3 doesn't. Screen 100 a plan (base `*_pg-cs-screen`; `*_pg-sight-screen`, `*_pg-sight-iso`): sight with route 0 Dense −1.34, experience −2507 (tripped); Pincer −0.46, experience −1661 (tripped). Apart: **sight alone Dense +0.36 [−0.33 +1.04], Pincer +0.36 [−0.20 +0.93]**, level; route 0 alone Dense −1.20, Pincer −1.34, experience tripped on both. Ignoring material behind idle groups is what costs.
+- Rejected: sight drops a test, and the only fix that keeps the test costs badly. Route code removed. Rejected chunks: 1.
+- **Questions for the designer:** with full sight the pilot wakes a small idle group to reach a field behind it, and real fights don't punish it (sight alone level to slightly better). Keep `leaves_idle_group_alone` as it is, or allow waking a small group (its premise came from Dense's early idle-field hordes)?
+- Maps: seed 1 of the test, positions from a recording. **Next:** step 3, memory of material (code at 7d092b5), on today's sight.

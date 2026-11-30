@@ -1,2 +1,0 @@
-# Revised step 1: withdraw only while the nearest chaser is within 10.
-pilots/mind/designer_like.tres:WithdrawWithin = 10

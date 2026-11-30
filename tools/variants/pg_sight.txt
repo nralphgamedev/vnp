@@ -1,0 +1,2 @@
+# Isolation: sight equal to the screen alone.
+pilots/skill_levels/rebuilt.tres:AwarenessRadius = 200
