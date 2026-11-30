@@ -476,3 +476,11 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - Maps: pilot Pincer s148 at 3:20 (`playtests/pilot/2026-11-29_20-13-51_seed148/strip14_requested_200s.png`): level 5, 0 drones, a pack of about 15 just behind, almost no material. Designer 16:37 at 4:56-5:01 (`stretch_296-301.6s.png`): 28% health, 3 drones, weaving among debris from their own kills beside Devourers, 3 to 6 drones in 5 s, level 14.
 - **Diagnosis:** on sparse fields material comes from kills. Withdrawing from a pack it can't escape means no kills, no debris, no drones: it stays stuck. The designer fights near the pack and harvests what it drops. Withdrawing doesn't ask whether it gains anything.
 - **Next:** a test that fails today: 0 drones, hurt, a pack hunting it, no rocks; pass when it has rebuilt drones from kills' debris. Then candidates: no withdrawing with nothing to harvest in view, or withdrawing weaker with no drones.
+
+### 2026-11-29: stage 5: holding its ground with nothing to harvest (rejected)
+
+- New test `rebuilds_from_kills` (0 drones, 60% health, ten basic goos hunting, no rocks; back to 3 drones within 35 s, alive): today 3/50 (full speed 99.5% of the time, pack 32 away), standing still 0/50.
+- Candidate `FightWhenEmpty`: with no harvest target and chasers within reach, no withdrawing or exploring. Test 50/50, all others unchanged. 100 a plan (`*_pg-fwe-screen`): Dense −0.16 [−0.82 +0.48], Pincer −0.17 [−0.84 +0.46]; second half mostly running on sparse Pincer 12 of 31 either way. Rejected; code reverted; the test kept in `tests/pending/` (it fails today, so it would block every keep).
+- Why it missed: in real fights debris is nearly always in view, so it has a target. `explain` on s148 at 3:20 (the fight had drifted: 3 drones, 46%) shows a harvest target with every top path moving away from it (harvest −1.8). What drives the running there isn't yet known.
+- Maps: none new (explain instead). Rejected chunks: 1.
+- **Next:** a diagnosis over many moments, not one: in the second halves of late-running sparse Pincer fights, from `explain` traces, which terms the chosen paths score on (withdraw, harm, hazard, harvest), with a target or not, and how far the target is past the pack.

@@ -1,0 +1,14 @@
+{
+  "name": "rebuilds from kills",
+  "about": "No drones, worn to 60% health, ten basic goos hunting it and no rocks, as on sparse fields late on: it must fight them with its weapon and harvest what they drop, back to 3 drones within 35 seconds and alive, rather than run with nothing to harvest. The designer on sparse Pincer weaves among debris from their own kills and rebuilds from 1-3 drones, moving away 12-14% of the time; the pilot ran for most of the second half in 26 of 65 sparse Pincer fights, at 0 drones.",
+  "seconds": 40,
+  "vnpHealth": 0.6,
+  "jitter": 2,
+  "drones": 0,
+  "rebuildTo": 3,
+  "material": [],
+  "enemies": [
+    {"type": "basic_goo", "at": [-22, 0], "hunting": true, "count": 10, "spread": 6, "tag": "pack"}
+  ],
+  "pass": [["rebuiltAt", "<=", 35], ["died", "==", false]]
+}
