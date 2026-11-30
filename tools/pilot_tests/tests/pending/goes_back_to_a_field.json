@@ -1,0 +1,18 @@
+{
+  "name": "goes back to a field it saw",
+  "about": "A very rich rock far to one side and a field the other way, both in sight at the start but beyond sight of each other: having harvested the rock it must go back for the field rather than wander off (the designer heads back to fields they passed; low on drones and chased, the pilot was found running through empty space). Not turned, so both start in sight (the screen is wider than it is tall).",
+  "seconds": 45,
+  "rotate": false,
+  "jitter": 1,
+  "material": [
+    {"at": [70, 0], "mass": 200, "asteroid": true, "tag": "rock"},
+    {"at": [-37, 0], "mass": 6, "asteroid": true, "tag": "f0"},
+    {"at": [-38.9, 3.9], "mass": 6, "asteroid": true, "tag": "f1"},
+    {"at": [-43.1, 4.9], "mass": 6, "asteroid": true, "tag": "f2"},
+    {"at": [-46.5, 2.2], "mass": 6, "asteroid": true, "tag": "f3"},
+    {"at": [-46.5, -2.2], "mass": 6, "asteroid": true, "tag": "f4"},
+    {"at": [-43.1, -4.9], "mass": 6, "asteroid": true, "tag": "f5"},
+    {"at": [-38.9, -3.9], "mass": 6, "asteroid": true, "tag": "f6"}
+  ],
+  "pass": [["reached.0", "==", "rock"], ["reached.1", "!=", null]]
+}

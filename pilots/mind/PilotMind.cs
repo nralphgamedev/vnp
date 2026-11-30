@@ -51,6 +51,12 @@ public sealed class PilotMind
 	private NVector2 _exploreHeading;
 	// Material a path could pass within beam reach of at this decision: where each is and how near counts, edge in.
 	private readonly List<(NVector2 At, float Reach)> _nearMaterial = new();
+	// Memory (RememberMaterial): every piece of material it has seen, where, how big and its field's worth, until it
+	// sees the spot without it; the farthest go first beyond MaxRemembered. Its only memory between decisions.
+	private readonly Dictionary<int, (NVector2 At, float Radius, float Worth)> _remembered = new();
+	private readonly HashSet<int> _seenNow = new();
+	private readonly List<int> _forget = new();
+	private const int MaxRemembered = 512;
 	// Material along the ways it could withdraw, at this decision (WithdrawPastMaterial).
 	private readonly List<(NVector2 At, float Reach)> _lineMaterial = new();
 	private NVector2 _droneMiddle;
@@ -182,20 +188,62 @@ public sealed class PilotMind
 				foreach (PilotView.Material other in view.Materials)
 					if (other.Id != m.Id && NVector2.DistanceSquared(other.Position, m.Position) <= clusterReach * clusterReach)
 						worth += mind.ClusterWeight * WorthOf(other, view);
-			float reach = m.Radius + view.BeamRange * mind.HoldWithinBeam;
-			float gap = Math.Max(0f, NVector2.Distance(view.Position, m.Position) - reach);
-			float pull = MathF.Sqrt(worth) / (gap + Math.Max(0.01f, mind.HarvestNearness));
+			if (mind.RememberMaterial)
+			{
+				_seenNow.Add(m.Id);
+				_remembered[m.Id] = (m.Position, m.Radius, worth);
+			}
+			Consider(m.Id, m.Position, m.Radius, worth, 1f);
+		}
+
+		// Memory (RememberMaterial): material it has seen and can't see now competes by the same pull, its field's worth
+		// as last seen. It forgets a piece only when it can see the spot and the piece isn't there.
+		if (!mind.RememberMaterial)
+			return;
+		_forget.Clear();
+		foreach (var (id, seen) in _remembered)
+			if (!_seenNow.Contains(id))
+			{
+				if (view.Sees(seen.At))
+					_forget.Add(id);
+				else
+					Consider(id, seen.At, seen.Radius, seen.Worth, Math.Max(0f, mind.RememberedWorth));
+			}
+		foreach (int id in _forget)
+			_remembered.Remove(id);
+		_seenNow.Clear();
+		while (_remembered.Count > MaxRemembered)
+		{
+			int farthestId = 0;
+			float far = -1f;
+			foreach (var (id, seen) in _remembered)
+			{
+				float d = NVector2.DistanceSquared(seen.At, view.Position);
+				if (d > far)
+				{
+					far = d;
+					farthestId = id;
+				}
+			}
+			_remembered.Remove(farthestId);
+		}
+
+		void Consider(int id, NVector2 at, float radius, float worth, float share)
+		{
+			float reach = radius + view.BeamRange * mind.HoldWithinBeam;
+			float gap = Math.Max(0f, NVector2.Distance(view.Position, at) - reach);
+			float pull = share * MathF.Sqrt(worth) / (gap + Math.Max(0.01f, mind.HarvestNearness));
 			// Material beside idle enemies is worth less: going there would wake them (NearIdleWorth).
-			if (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach))
+			if (mind.NearIdleWorth < 1f && NearIdle(view, at, mind.IdleClearance * _droneReach))
 				pull *= Math.Max(0f, mind.NearIdleWorth);
-			if (chased && NVector2.Dot(m.Position - view.Position, chaserSide) > 0f)
+			if (chased && NVector2.Dot(at - view.Position, chaserSide) > 0f)
 				pull *= Math.Max(0f, mind.ChaserSideWorth);
 			if (pull > bestPull)
 			{
 				bestPull = pull;
 				_hasTarget = true;
-				_targetId = m.Id;
-				_targetAt = m.Position;
+				_targetId = id;
+				_targetAt = at;
 				_targetReach = reach;
 			}
 		}

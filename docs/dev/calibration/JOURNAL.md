@@ -571,3 +571,11 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - **200 paired seeds a plan** (`*_pg-sight-iso` + `*_pg-sight-keep`, base the kept pilot `*_pg-cs-screen` + `*_pg-cs-keep`): Pincer **+0.63 [+0.18 +1.09]**, wins +7 points, alive at 3:00 +6, mostly running **−12 [−22 −3]**; Dense +0.20 [−0.32 +0.72]; no guard tripped. It passes the keep rule on its numbers.
 - `leaves_idle_group_alone` moved to `tests/pending/`: its pass relied on the pilot not seeing the field beyond the group (entry above). All other tests pass. Stage check passes.
 - **Kept.** Rejected chunks: 0. **Next:** step 3, memory of material, on full sight.
+
+### 2026-11-30: step 3: memory of material (rejected; in code, off)
+
+- `RememberMaterial`: every piece seen, no time limit (cap 512, farthest first), forgotten only when its spot is in view without it; remembered pieces compete with what is in view by the same pull (`RememberedWorth` times it). Test `goes_back_to_a_field` (restored from 7d092b5) 0/50 to 50/50; nothing else drops.
+- 100 a plan against the sighted pilot (`*_pg-sight-iso`): at 1 (`*_pg-mem-screen`) Dense −0.37, experience −1551 (tripped), Pincer −0.82 [−1.48 −0.17], experience −1733 (tripped); sparse Pincer (`*_pg-sparse-mem`, own base) +0.51 [−0.34 +1.32], mostly running 23 to 16. `RememberedWorth` 0.5 (`*_pg-mem2-screen`): Dense −0.02, Pincer −1.07 [−1.80 −0.35]; 0.25: −0.17, −0.60. Likely: it goes after far or already-absorbed material instead of what is near; not yet confirmed from maps.
+- Left in code, off, at the designer's interest in memory; `goes_back_to_a_field`: it fails 0/50 without memory, so it goes to `tests/pending/` with the code.
+- Where late running stands now (100 seeds): Pincer mostly running 17 (stage 2's pilot) to 6 (sight and chaser side); sparse Pincer 39 to 23. Rejected chunks: 2.
+- Maps: none (screen numbers). **Next:** step 4, withdrawing scaled less by health lost, since sparse Pincer still runs in about a quarter of fights.

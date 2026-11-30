@@ -74,6 +74,17 @@ public partial class MindDefinition : Resource
 	/// harvests on the side the pack isn't, with it trailing behind.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float ChaserSideWorth = 1f;
 
+	/// <summary>Remembering material: it keeps every piece it has seen, with no time limit, forgets one only when it can
+	/// see the spot and the piece is gone, and remembered pieces compete by the same pull as what is in view. Running from a
+	/// pack carried a debris field out of sight in about 3 s and it never went back (Pincer seed 148 at 3:10); the
+	/// rebuild's memory, used only with nothing in view, made no difference, since a stray piece in sight hid the field.
+	/// Behaviour test: goes back to a field it saw.</summary>
+	[Export] public bool RememberMaterial;
+
+	/// <summary>How much remembered material's pull counts against what is in view, as a share: it may be gone (goos absorb
+	/// debris) or far. At 1, memory cost about 1,600 experience by 5:00 on both plans.</summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float RememberedWorth = 1f;
+
 	/// <summary>Withdrawing when outnumbered: how strongly it moves away from the middle of what chases it, scaled by
 	/// how far its chasers (within WithdrawReach) outnumber its drones (ChasersPerDrone each), over WithdrawRamp. On
 	/// Dense, its early deaths start with 14 chasers near it in the first 15 s and its drones gone by 0:30, then a
