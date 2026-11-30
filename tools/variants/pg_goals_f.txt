@@ -1,0 +1,6 @@
+# Isolation: field goals only (light sticking); withdrawing as today.
+pilots/mind/designer_like.tres:Goals = true
+pilots/mind/designer_like.tres:GoalInterval = 0
+pilots/mind/designer_like.tres:GoalStick = 0.02
+pilots/mind/designer_like.tres:GoalHold = 1
+pilots/mind/designer_like.tres:KiteDirections = 0

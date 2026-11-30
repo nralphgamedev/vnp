@@ -36,6 +36,8 @@ public sealed class PilotView
 	public NVector2 Control;
 	public float Health, MaxHealth, MoveSpeed;
 	public int Level;
+	/// <summary>Fight time, in seconds, for how long its goal has held.</summary>
+	public float Time;
 
 	// Its drones.
 	public int Drones, DroneCap;

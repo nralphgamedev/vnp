@@ -64,9 +64,23 @@ public sealed class PilotMind
 
 	// The material it would harvest at this decision: where it is, and how near counts as there.
 	private bool _hasTarget;
+	// Whether any material in view is worth heading for, whatever the goal (exploring waits for none).
+	private bool _sawMaterial;
+	// Every material's pull at this decision, for choosing among fields as goals.
+	private readonly List<(int Id, NVector2 At, float Reach, float Pull)> _pulls = new();
 	private int _targetId;
 	private NVector2 _targetAt;
 	private float _targetReach;
+
+	// Its goal (Goals): what kind, the field's material ID or the kite point, when it was chosen and when last weighed.
+	// The only thing it remembers between decisions.
+	private enum GoalKind { None, Field, Kite }
+	private GoalKind _goal;
+	private int _goalId;
+	private NVector2 _goalAt;
+	private float _goalChosenAt, _goalWeighedAt = float.NegativeInfinity;
+	private float _threat, _dangerScale;
+	private NVector2 _away;
 
 	public Arbiter.PathPlanner Planner => _planner;
 	public Arbiter.Decision Move => _move;
@@ -89,7 +103,7 @@ public sealed class PilotMind
 		_tWithdraw = _move.AddTerm("withdraw", p => _outnumbered <= 0f ? 0f
 			: _outnumbered * NVector2.Dot(_planner.End(p) - _planner.Start.Position, _withdrawHeading) / _planner.MaxTravel);
 		// Exploring: with no material in view, going on to find some rather than sitting idle, as the designer does.
-		_tExplore = _move.AddTerm("explore", p => _hasTarget ? 0f
+		_tExplore = _move.AddTerm("explore", p => _sawMaterial ? 0f
 			: NVector2.Dot(_planner.End(p) - _planner.Start.Position, _exploreHeading) / _planner.MaxTravel);
 		// Harvesting on the move: the share of a path spent within beam reach of material, so it can withdraw or fight
 		// beside its drones while its beam works, as the designer does; pulling harder with fewer drones, as harvesting
@@ -135,6 +149,8 @@ public sealed class PilotMind
 		_exploreHeading = ExploreHeading(view);
 		_move.SetWeight(_tExplore, mind.ExploreWeight);
 		Outnumbered(view, mind, planning.DroneReach * mind.WithdrawReach);
+		if (mind.Goals)
+			FollowGoal(view, mind);
 		_move.SetWeight(_tWithdraw, mind.WithdrawWeight);
 		int best = _move.Choose(_planner.Count);
 		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
@@ -152,6 +168,7 @@ public sealed class PilotMind
 	private void ChooseHarvestTarget(PilotView view, MindDefinition mind)
 	{
 		_hasTarget = false;
+		_pulls.Clear();
 		float bestPull = 0f;
 		float clusterReach = mind.ClusterReach * _droneReach;
 		foreach (PilotView.Material m in view.Materials)
@@ -170,6 +187,8 @@ public sealed class PilotMind
 			// Material beside idle enemies is worth less: going there would wake them (NearIdleWorth).
 			if (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach))
 				pull *= Math.Max(0f, mind.NearIdleWorth);
+			if (pull > 0f)
+				_pulls.Add((m.Id, m.Position, reach, pull));
 			if (pull > bestPull)
 			{
 				bestPull = pull;
@@ -179,6 +198,7 @@ public sealed class PilotMind
 				_targetReach = reach;
 			}
 		}
+		_sawMaterial = _hasTarget;
 	}
 
 	/// <summary>The way to explore: on the way it is going, if it is moving at a quarter of its speed or more, so it
@@ -250,6 +270,7 @@ public sealed class PilotMind
 		if (away.LengthSquared() < 1e-6f)
 			return;
 		_withdrawHeading = NVector2.Normalize(away);
+		_away = _withdrawHeading;
 		if (mind.WithdrawPastMaterial > 0f)
 			_withdrawHeading = PastMaterial(view, mind, _withdrawHeading);
 		_outnumbered = Math.Clamp(excess / mind.WithdrawRamp, 0f, 1f);
@@ -369,9 +390,154 @@ public sealed class PilotMind
 		return (Gap(_planner.Start.Position) - Gap(_planner.End(p))) / _planner.MaxTravel;
 	}
 
+	/// <summary>
+	/// Goals: weighs its goal again every GoalInterval, or at once when the goal is gone (its field harvested or out of
+	/// view, its kite point reached, or no longer outnumbered), and points the wants underneath at it: a field becomes
+	/// the harvest target, a kite point the way to withdraw. Neither switches the other want off: with goals exclusive,
+	/// a kite goal with 0 drones and a horde behind never harvested (Dense seed 57, the first attempt).
+	/// </summary>
+	private void FollowGoal(PilotView view, MindDefinition mind)
+	{
+		_threat = _outnumbered;
+		// Chasers at a goal count by how outnumbered it is or, if more, by the share of health lost, as the designer
+		// avoids being touched more when low.
+		_dangerScale = Math.Max(_threat, 1f - _healthShare);
+		bool gone = _goal == GoalKind.None
+			|| (_goal == GoalKind.Field && !_pulls.Exists(c => c.Id == _goalId))
+			|| (_goal == GoalKind.Kite && (_threat <= 0f || NVector2.Distance(view.Position, _goalAt) < 4f));
+		if (gone || view.Time - _goalWeighedAt >= mind.GoalInterval || view.Time < _goalWeighedAt)
+			ChooseGoal(view, mind, gone);
+		if (_goal == GoalKind.Field)
+		{
+			var c = _pulls.Find(f => f.Id == _goalId);
+			_hasTarget = true;
+			_targetId = c.Id;
+			_targetAt = c.At;
+			_targetReach = c.Reach;
+		}
+		else if (_goal == GoalKind.Kite)
+		{
+			NVector2 way = _goalAt - view.Position;
+			if (way.LengthSquared() > 1e-6f)
+				_withdrawHeading = NVector2.Normalize(way);
+		}
+	}
+
+	private void ChooseGoal(PilotView view, MindDefinition mind, bool gone)
+	{
+		_goalWeighedAt = view.Time;
+		GoalKind bestKind = GoalKind.None;
+		int bestId = 0;
+		NVector2 bestAt = default;
+		float best = float.NegativeInfinity, current = float.NegativeInfinity;
+		GoalKind goal = _goal;
+		int goalId = _goalId;
+		NVector2 goalAt = _goalAt;
+
+		void Weigh(GoalKind kind, int id, NVector2 at, float score)
+		{
+			if (!gone && kind == goal && (kind == GoalKind.Field ? id == goalId : at == goalAt))
+				current = score;
+			if (score > best)
+			{
+				best = score;
+				bestKind = kind;
+				bestId = id;
+				bestAt = at;
+			}
+		}
+
+		// Fields: the few with most pull, and the current one wherever it ranks.
+		_pulls.Sort((a, b) => b.Pull.CompareTo(a.Pull));
+		for (int i = 0; i < _pulls.Count; i++)
+			if (i < Math.Max(1, mind.GoalFields) || (goal == GoalKind.Field && _pulls[i].Id == goalId))
+				Weigh(GoalKind.Field, _pulls[i].Id, _pulls[i].At,
+					_pulls[i].Pull * _rebuildPull - mind.GoalDanger * _dangerScale * Danger(view, mind, _pulls[i].At));
+
+		// Kite points, when outnumbered: lines away from the chasers that pass material, and the current point.
+		if (_threat > 0f && mind.KiteDirections > 0)
+		{
+			int ways = Math.Max(4, mind.KiteDirections);
+			float start = MathF.Atan2(_away.Y, _away.X);
+			for (int w = 0; w < ways; w++)
+			{
+				float angle = start + MathF.Tau * w / ways;
+				NVector2 at = view.Position + new NVector2(MathF.Cos(angle), MathF.Sin(angle)) * mind.KiteDistance;
+				if (KiteScore(view, mind, at) is float score)
+					Weigh(GoalKind.Kite, 0, at, score);
+			}
+			if (goal == GoalKind.Kite && !gone && KiteScore(view, mind, goalAt) is float kept)
+				Weigh(GoalKind.Kite, 0, goalAt, kept);
+		}
+
+		// Sticking with it: the current goal stays unless another beats it by GoalStick, or by three times that
+		// within GoalHold of choosing it.
+		if (!gone && current > float.NegativeInfinity)
+		{
+			float margin = mind.GoalStick * (view.Time - _goalChosenAt < mind.GoalHold ? 3f : 1f);
+			if (best <= current + margin)
+				return;
+		}
+		_goal = bestKind;
+		_goalId = bestId;
+		_goalAt = bestAt;
+		_goalChosenAt = view.Time;
+	}
+
+	/// <summary>A kite point's score, or none for one toward the chasers: the material along the line there, as
+	/// harvesting's pull counts it, plus getting away, less the chasers expected near it.</summary>
+	private float? KiteScore(PilotView view, MindDefinition mind, NVector2 at)
+	{
+		NVector2 line = at - view.Position;
+		float length = line.Length();
+		if (length < 1e-3f)
+			return null;
+		NVector2 heading = line / length;
+		float direct = NVector2.Dot(heading, _away);
+		if (direct < 0f)
+			return null;
+		const int Samples = 10;
+		float worth = 0f, first = -1f;
+		foreach (PilotView.Material m in view.Materials)
+		{
+			float value = WorthOf(m, view);
+			if (value <= 0f || (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach)))
+				continue;
+			float reach = m.Radius + view.BeamRange;
+			for (int s = 0; s <= Samples; s++)
+			{
+				float along = length * s / Samples;
+				if (NVector2.DistanceSquared(view.Position + heading * along, m.Position) <= reach * reach)
+				{
+					worth += value;
+					if (first < 0f || along < first)
+						first = along;
+					break;
+				}
+			}
+		}
+		float pull = worth > 0f ? MathF.Sqrt(worth) / (first + Math.Max(0.01f, mind.HarvestNearness)) : 0f;
+		return pull * _rebuildPull + mind.KiteEscape * _threat * direct - mind.GoalDanger * _dangerScale * Danger(view, mind, at);
+	}
+
+	/// <summary>The chasers expected within KiteMargin of a point when it gets there at full speed, each coming
+	/// straight for it at its speed now: from 0 at KiteMargin to 1 at touching, summed.</summary>
+	private float Danger(PilotView view, MindDefinition mind, NVector2 at)
+	{
+		float t = NVector2.Distance(view.Position, at) / Math.Max(1f, view.MoveSpeed);
+		float margin = Math.Max(0.1f, mind.KiteMargin), danger = 0f;
+		foreach (PilotView.Enemy e in view.Enemies)
+			if (e.Chasing)
+			{
+				float gap = NVector2.Distance(e.Position, at) - e.Radius - e.Velocity.Length() * t;
+				danger += Math.Clamp(1f - gap / margin, 0f, 1f);
+			}
+		return danger;
+	}
+
 	/// <summary>Its latest decision in a line: the target and the best few paths with the terms that scored them.</summary>
 	public string Explain() =>
-		$"target {(_hasTarget ? _targetId.ToString() : "none")} | seen: enemies {_view.Enemies.Count}, material {_view.Materials.Count}, " +
+		$"target {(_hasTarget ? _targetId.ToString() : "none")} | goal {_goal}{(_goal == GoalKind.Kite ? $" ({_goalAt.X:0},{_goalAt.Y:0})" : "")} | seen: enemies {_view.Enemies.Count}, material {_view.Materials.Count}, " +
 		$"hazards {_view.Threats.Hazards.Length} | drones {_view.Drones}/{_view.DroneCap} | health {_view.Health:0} | " +
 		$"paths: {_move.Explain(3, _planner.Describe)}";
 }

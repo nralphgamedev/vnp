@@ -424,3 +424,13 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - **Kept:** `WithdrawPastMaterial` 1. Rejected chunks: 0. The designer gap while low stays large (harvesting 39% / 36% against 73% / 65%).
 - **Questions for the designer:** (1) The objective's scales are A's spreads, so a keep is scored in the kept pilot's units; (2) the kite tests start hurt, as above.
 - **Next:** stage 3, the goal layer (work a field, kite past material) beside the current wants, behind a setting, the current pilot's fights traced unchanged on five seeds with it off.
+
+### 2026-11-29: stage 3: the goal layer, first two attempts (rejected)
+
+- Built beside the current wants, off by default (`Goals`; with it off, five traced Pincer seeds unchanged, `old_pilot_unchanged.py --pilot rebuilt`, traces in `playtests/pilot/pg-rebuilt-traces`). `PilotView.Time` added. Field goals: the top `GoalFields` by pull, less `GoalDanger` per chaser expected within `KiteMargin` on arrival (scaled by outnumbering or health lost); kite points: `KiteDirections` at `KiteDistance`, line material by pull plus `KiteEscape`; sticking by `GoalStick` and `GoalHold`.
+- Tests: weighed once a second, rebuild tests fall (44 to 35, 43 to 31, dropped): it held a field with a chaser on it. Weighed every decision (`GoalInterval` 0) with light sticking (0.02, hold 1 s): 41, 41, all others level.
+- **Attempt 1, goals exclusive** (a kite goal had no harvest target, a field goal no withdrawing): 100 a plan vs the kept pilot, Dense −1.17 [−2.11 −0.24], light −0.70, Pincer light trips drones at 4:00. Explain on Dense s57 at 1:20: 0 drones, 31 chasers, kiting point to point 700 from the gateway, never harvesting the 2 rocks in view; the kept pilot rebuilds there.
+- **Attempt 2, blended** (goals only set the target and the way): Dense −1.96 [−2.96 −1.04], four guards; light −0.54, Pincer −1.12.
+- **Isolation** (`*_pg-goals-iso`): kite goals only, Dense −0.64 [−1.31 −0.03], Pincer +0.07; field goals only, −0.76 [−1.67 +0.13], −0.29. Sticking to fields brings nothing; kite points choose worse ways than stage 2's: `KiteEscape` × threat is tiny next to line pull, so they pick by material, not by getting away.
+- Maps: the s57 strip didn't draw from the scenario (to look into); `explain=80-81` used instead. Rejected chunks: 2.
+- **Next:** attempt 3: kite points scored as stage 2's heading (directness plus `WithdrawPastMaterial` × line share), less chaser danger, with sticking; if rejected, a maps diagnosis of where goals and the kept pilot part on Dense.

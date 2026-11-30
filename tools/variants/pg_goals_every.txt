@@ -1,0 +1,3 @@
+# Goals weighed every decision, sticking by bonus.
+pilots/mind/designer_like.tres:Goals = true
+pilots/mind/designer_like.tres:GoalInterval = 0

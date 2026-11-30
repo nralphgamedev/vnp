@@ -5,6 +5,7 @@ second, against traces saved before the rebuild started.
 
     python tools/pilot_tests/old_pilot_unchanged.py          # compare with the saved traces
     python tools/pilot_tests/old_pilot_unchanged.py --save   # save the traces to compare with
+    python tools/pilot_tests/old_pilot_unchanged.py --pilot rebuilt [--save]   # another skill level, its own traces
 
 The traces are kept in playtests/pilot/pr2-old-pilot-traces/. GODOT can name another editor binary.
 Editor-only testing tool: nothing here is part of the game.
@@ -18,11 +19,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 GODOT = os.environ.get('GODOT', os.path.join(os.path.dirname(ROOT), 'godot', 'bin', 'godot.windows.editor.x86_64.mono.console.exe'))
 SAVED = os.path.join(ROOT, 'playtests', 'pilot', 'pr2-old-pilot-traces')
 SEEDS = [1, 2, 3, 4, 5]
+# --pilot NAME traces another skill level, such as rebuilt while goals are built beside it (PILOT_GOALS_PLAN.md).
+PILOT = sys.argv[sys.argv.index('--pilot') + 1] if '--pilot' in sys.argv else 'expert'
+if PILOT != 'expert':
+    SAVED = os.path.join(ROOT, 'playtests', 'pilot', f'pg-{PILOT}-traces')
 
 
 def trace(seed):
     args = [GODOT, '--headless', '--path', ROOT, '--fixed-fps', '60', 'res://scripts/cheats/scenario.tscn', '--',
-            f'seed={seed}', 'pilot=expert', 'build=designer', 'plan=pincer', 'frames=7200', 'report=100000',
+            f'seed={seed}', f'pilot={PILOT}', 'build=designer', 'plan=pincer', 'frames=7200', 'report=100000',
             'trace=60', 'log=none']
     out = subprocess.run(args, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600).stdout
     return [line for line in out.splitlines() if line.startswith('TRACE')]

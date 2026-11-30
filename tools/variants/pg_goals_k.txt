@@ -1,0 +1,7 @@
+# Isolation: kite goals only; fields as today.
+pilots/mind/designer_like.tres:Goals = true
+pilots/mind/designer_like.tres:GoalInterval = 0
+pilots/mind/designer_like.tres:GoalStick = 0
+pilots/mind/designer_like.tres:GoalHold = 0
+pilots/mind/designer_like.tres:GoalDanger = 0
+pilots/mind/designer_like.tres:GoalFields = 1
