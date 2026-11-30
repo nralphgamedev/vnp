@@ -450,7 +450,7 @@ public sealed class PilotMind
 		// Fields: the few with most pull, and the current one wherever it ranks.
 		_pulls.Sort((a, b) => b.Pull.CompareTo(a.Pull));
 		for (int i = 0; i < _pulls.Count; i++)
-			if (i < Math.Max(1, mind.GoalFields) || (goal == GoalKind.Field && _pulls[i].Id == goalId))
+			if (i < mind.GoalFields || (mind.GoalFields > 0 && goal == GoalKind.Field && _pulls[i].Id == goalId))
 				Weigh(GoalKind.Field, _pulls[i].Id, _pulls[i].At,
 					_pulls[i].Pull * _rebuildPull - mind.GoalDanger * _dangerScale * Danger(view, mind, _pulls[i].At));
 

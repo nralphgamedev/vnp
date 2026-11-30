@@ -442,3 +442,13 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - Maps: Dense s27 at 0:11, goals (stick 0.05) and kept (`playtests/pilot/2026-11-29_19-34-3x_seed27/`): already apart by 0:07; the goals pilot holds by a rock arc while its drones fight a goo pack there and loses 11 drones by 0:20 at full health, with no kite goals in play. Consistent with field sticking; one seed, so provisional. Scenario `strip=` takes moments, not ranges.
 - Every goal variant so far (exclusive, blended, kite-only by pull, field-only, kite as stage 2 with sticking) is level or worse; none better on either plan.
 - **Next:** attempt 4: kite goals only (scored as stage 2, with danger and sticking), fields re-picked every decision as today (`GoalFields` 0). If rejected, attempt 5 drops sticking on kites too, which tests whether commitment itself is what costs.
+
+### 2026-11-29: stage 3, attempts 4 and 5: kite goals alone, with and without sticking (rejected)
+
+- `GoalFields` 0 now means no field goals (the target re-picked each decision, as today). Note: the entry above was committed before its stage check; the check ran after (passes, `--full` too) before the push.
+- **Attempt 4,** kite goals only, scored as stage 2, sticking (`*_pg-goals4-screen`): stick 0.05 Dense −0.51 [−0.97 −0.09], drones at 4:00 guard tripped; 0.02 Dense −0.76 [−1.44 −0.15], Pincer −0.25 [−0.47 −0.02].
+- **Attempt 5,** no sticking (`*_pg-goals5-screen`): with the chaser danger cost, Dense −0.32 [−0.84 +0.21], Pincer −0.17; without it (close to stage 2's heading), −0.13, +0.09.
+- **Finding:** every form of commitment tried (fields, kite points, both, by pull or by stage 2's score; stick 0.02-0.05, weighed every decision or once a second) is level or worse, worse as sticking grows; the danger cost on arrival brings nothing. The per-decision planner reacting to chasers does better here than a held destination. This weighs against the plan's first diagnosis (no goal); stage 1's own finding (material in sight 92% of the low-drone time, within beam reach 20-25%) is about where it goes, which stage 2's heading already changed.
+- Maps: none new; attempt 5 was the planned test of the diagnosis above. Rejected chunks: 5.
+- **Questions for the designer:** should stage 3 go on as a goal layer, given commitment costs in every form here? Or turn to what decides where it goes with few drones, without holding a goal (stage 2's heading, farther lines, fields beyond 25)?
+- **Next:** attempt 6, the last before the stopping rule: kite points farther out (`KiteDistance` 45, toward material beyond stage 2's 25-unit line), no sticking. If rejected, stop for the designer.

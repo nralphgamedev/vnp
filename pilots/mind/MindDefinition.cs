@@ -114,7 +114,8 @@ public partial class MindDefinition : Resource
 	/// <summary>How much better, in score, another goal must be to replace the current one, so it doesn't dither.</summary>
 	[Export] public float GoalStick = 0.05f;
 
-	/// <summary>How many of the fields with the most pull it weighs as goals.</summary>
+	/// <summary>How many of the fields with the most pull it weighs as goals; 0 for none, its harvest target chosen
+	/// afresh each decision as without goals.</summary>
 	[Export] public int GoalFields = 3;
 
 	/// <summary>How many ways it weighs kite points in, when outnumbered; 0 for none, withdrawing as without goals.</summary>
