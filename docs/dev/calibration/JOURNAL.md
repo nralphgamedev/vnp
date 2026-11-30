@@ -595,3 +595,11 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - Memory now forgets a piece `RememberSeconds` (60) after last seeing it; remembered pull falls evenly to nothing at `RememberReach` (150). `PilotView.Time` back. Off, traces unchanged. On: `goes_back_to_a_field` 50/50 (at reach 100, 0/50: that field is farther), nothing dropped.
 - 100 a plan (`*_pg-mem60-screen`, `*_pg-sparse-mem60`): Dense −0.68 [−1.34 +0.00], drones at 4:00 −3.6 (tripped); Pincer −0.95 [−1.58 −0.35], drones at 3:00 −3.4 (tripped); sparse Pincer +0.05. Rejected; code off. Rejected chunks: 4.
 - **Next:** diagnosis: where memory loses drones, with its remembered targets marked in `explain`.
+
+### 2026-11-30: memory again, on fresh seeds: level; a flaw in how screens were judged
+
+- `explain` now marks a remembered target "(remembered)". Memory's worst Pincer fight on seeds 1-100 (s7, 24 drones to 0 at 2:40-3:00): 1 of 241 decisions had a remembered target; the wipe was an ordinary wave in a fight that had already drifted apart. (Running Godot directly, without `scenario.cmd`'s frame settings, plays a different fight: use `scenario.cmd`.)
+- **Fresh seeds** 501-700, both pilots (`*_pg-mem60-fresh`, `*_pg-mem60-fresh2`): memory (one minute, reach 150) Dense −0.25 [−0.71 +0.25], Pincer +0.10 [−0.33 +0.50]; no guard near tripping. On seeds 1-100 the same variant read −0.68 and −0.95 with drones tripped.
+- **Finding:** seeds 1-100 (and 101-200) are where sight and the chaser side were chosen, so the kept pilot's fights there are a lucky draw and later candidates screened there look worse. Plan rule added: after each keep, screens move to fresh seeds. Earlier rejections screened on 1-100 after the chaser-side keep (sight with route 0, the health cap, memory) may have been judged too harshly; sight was kept anyway.
+- Memory is level: not kept by the rule, which needs an improvement; in code, off. The designer asked for memory, so it is their call. Fresh block for the next screens: 701-900.
+- Rejected chunks: 4 (this was a diagnosis). Stopped for the designer: memory, and the milestone fights still to watch. Marker removed.

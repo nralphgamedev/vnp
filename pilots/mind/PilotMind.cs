@@ -71,6 +71,8 @@ public sealed class PilotMind
 	// The material it would harvest at this decision: where it is, and how near counts as there.
 	private bool _hasTarget;
 	private int _targetId;
+	// Whether the target is remembered rather than in view (RememberMaterial), for Explain.
+	private bool _targetRemembered;
 	private NVector2 _targetAt;
 	private float _targetReach;
 
@@ -158,6 +160,7 @@ public sealed class PilotMind
 	private void ChooseHarvestTarget(PilotView view, MindDefinition mind)
 	{
 		_hasTarget = false;
+		_targetRemembered = false;
 		float bestPull = 0f;
 		// Outnumbered by what chases it, the side they are on (ChaserSideWorth): material that way is behind the pack.
 		bool chased = false;
@@ -193,7 +196,7 @@ public sealed class PilotMind
 				_seenNow.Add(m.Id);
 				_remembered[m.Id] = (m.Position, m.Radius, worth, view.Time);
 			}
-			Consider(m.Id, m.Position, m.Radius, worth, 1f);
+			Consider(m.Id, m.Position, m.Radius, worth, 1f, false);
 		}
 
 		// Memory (RememberMaterial): material it has seen and can't see now competes by the same pull, its field's worth
@@ -211,7 +214,7 @@ public sealed class PilotMind
 				{
 					// Its pull falls evenly with distance, to nothing at RememberReach.
 					float near = Math.Clamp(1f - NVector2.Distance(view.Position, seen.At) / Math.Max(1f, mind.RememberReach), 0f, 1f);
-					Consider(id, seen.At, seen.Radius, seen.Worth, Math.Max(0f, mind.RememberedWorth) * near);
+					Consider(id, seen.At, seen.Radius, seen.Worth, Math.Max(0f, mind.RememberedWorth) * near, true);
 				}
 			}
 		foreach (int id in _forget)
@@ -233,7 +236,7 @@ public sealed class PilotMind
 			_remembered.Remove(farthestId);
 		}
 
-		void Consider(int id, NVector2 at, float radius, float worth, float share)
+		void Consider(int id, NVector2 at, float radius, float worth, float share, bool remembered)
 		{
 			float reach = radius + view.BeamRange * mind.HoldWithinBeam;
 			float gap = Math.Max(0f, NVector2.Distance(view.Position, at) - reach);
@@ -250,6 +253,7 @@ public sealed class PilotMind
 				_targetId = id;
 				_targetAt = at;
 				_targetReach = reach;
+				_targetRemembered = remembered;
 			}
 		}
 	}
@@ -452,7 +456,7 @@ public sealed class PilotMind
 
 	/// <summary>Its latest decision in a line: the target and the best few paths with the terms that scored them.</summary>
 	public string Explain() =>
-		$"target {(_hasTarget ? _targetId.ToString() : "none")} | seen: enemies {_view.Enemies.Count}, material {_view.Materials.Count}, " +
+		$"target {(_hasTarget ? _targetId + (_targetRemembered ? " (remembered)" : "") : "none")} | seen: enemies {_view.Enemies.Count}, material {_view.Materials.Count}, " +
 		$"hazards {_view.Threats.Hazards.Length} | drones {_view.Drones}/{_view.DroneCap} | health {_view.Health:0} | " +
 		$"paths: {_move.Explain(3, _planner.Describe)}";
 }

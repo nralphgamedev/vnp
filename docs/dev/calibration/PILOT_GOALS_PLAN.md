@@ -25,6 +25,8 @@ This replaces stage 5's open candidates; the keep rule, tests, maps first and st
 - **Touches:** the low-health rebuild test (30% health) allows two touches, as at full health; what can't be allowed is taking "one more hit" when it is nearly dead, which a new test at about 10% health checks with no touches.
 - **The search waits.**
 
+- **Fresh seeds for screens** (found 2026-11-30): a kept change was chosen on its screen's seeds, so the kept pilot's fights there are a lucky draw, and later candidates screened on the same seeds look worse than they are (memory: −0.82 to −1.07 on seeds 1-100, level on 501-700). After each keep, screens and keeps move to a seed block not used to choose it; the block in use is named in the journal.
+
 Then the milestone as before (500 fights a plan against stage 2's pilot; stop for the designer to watch).
 
 ## Revised 2026-11-29, after stage 3 stopped
