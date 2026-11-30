@@ -1,8 +1,0 @@
-# Stage 3 attempt 5: kite goals, no sticking, chaser danger off.
-pilots/mind/designer_like.tres:Goals = true
-pilots/mind/designer_like.tres:GoalInterval = 0
-pilots/mind/designer_like.tres:GoalStick = 0
-pilots/mind/designer_like.tres:GoalHold = 0
-pilots/mind/designer_like.tres:GoalFields = 0
-pilots/mind/designer_like.tres:KiteDirections = 16
-pilots/mind/designer_like.tres:GoalDanger = 0
