@@ -528,3 +528,12 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - Screen there: about 88 to each side, 50 up and down, 93-103 to the corners; sight is the screen capped at 80.
 - Plan revised again (`PILOT_GOALS_PLAN.md`, "Revised again 2026-11-29"): withdraw only while the nearest chaser is close; sight equal to the screen; memory of material with no time limit; then health scaling if needed. Rejected chunks: 0.
 - **Next:** remove `WithdrawReachAlone`; then step 1, a test first (a pack keeping pace at about 30, a debris field behind it).
+
+### 2026-11-29: step 1, withdrawing only while the nearest chaser is close (rejected); strips and recordings as wide as the screen
+
+- `WithdrawReachAlone` removed. New test `harvests_behind_a_pack` (0 drones, 60% health, twenty basic goos hunting, debris 25-45 off to one side): today it runs at full speed with the pack at about 26 (3/50). First layouts: eight goos didn't outnumber it (passed); debris beyond the pack is absorbed by the goos before it gets there; the mark was 3 drones within 30 s, changed to reaching 3 pieces, since the pack follows into the field and absorbs most of it.
+- New `WithdrawWithin` (with `WithdrawFade` 5): withdrawing only while the nearest chaser's edge is within it. 10: test 49/50 (kites at about 9, reaches a median 8 pieces, untouched), all others pass; 15: 19/50.
+- 10, 100 a plan (`*_pg-ww10-screen`, `*_pg-sparse-ww10`): Dense **−0.95 [−1.58 −0.34]**, beyond 99%, alive at 3:00 tripped, mostly running 3 to 10; Pincer −0.28; sparse Pincer −0.43 [−0.69 −0.14], alive at 3:00 tripped, 39 to 50. Rejected: kiting near the pack still counts as moving away, and it dies more. Code left off (`WithdrawWithin` 0) for this step's next try; variant `pg_ww10`.
+- At the designer's request: `DrawMaps` takes `view=UNITS` (strips that wide; default 64); `RecordReach` 80 to 110, so recordings cover the whole screen (corners at about 103) and a `view=180` strip shows all the player sees. Older recordings stay at 80. Maps stay on request (designer's fights draw none; batches draw a few for their report).
+- Maps: seed 148 at 3:02-3:10 drawn at 180 across from the recording: only a short trail of debris within 80. Rejected chunks: 1.
+- **Next:** step 1 again, from strips of `pg_ww10` in the fights it lost on Dense (`view=180`).

@@ -123,10 +123,14 @@ public partial class MindDefinition : Resource
 	/// <summary>How near, edge to edge, chasers count toward being outnumbered, as a share of the drones' engage range.</summary>
 	[Export(PropertyHint.Range, "0,4,0.01")] public float WithdrawReach = 2.4f;
 
-	/// <summary>WithdrawReach in place of the usual with one drone or none; 0 keeps the usual. On sparse Pincer, with 0
-	/// drones, every enemy within WithdrawReach kept it withdrawing for the second half of 39 of 100 fights; at 0.5
-	/// everywhere that fell to 27, but on Dense, with a few drones, it stayed in Lancer and Quiller fire.</summary>
-	[Export(PropertyHint.Range, "0,4,0.01")] public float WithdrawReachAlone;
+	/// <summary>Withdrawing only while the nearest chaser's edge is within this, in units, fading to nothing over
+	/// WithdrawFade beyond it; 0 withdraws whatever their distance. A pack that keeps pace at about 30 kept it running for
+	/// the second half of sparse Pincer fights, away from the debris it needed (seed 148 at 3:10); the designer harvests
+	/// with chasers at 10-20. Behaviour test: harvests behind a pack.</summary>
+	[Export] public float WithdrawWithin;
+
+	/// <summary>How far beyond WithdrawWithin withdrawing fades out, in units.</summary>
+	[Export] public float WithdrawFade = 5f;
 
 	/// <summary>How far ahead each way to withdraw is judged for material, in units (WithdrawPastMaterial).</summary>
 	[Export] public float WithdrawLine = 25f;

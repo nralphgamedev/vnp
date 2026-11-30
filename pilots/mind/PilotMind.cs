@@ -134,9 +134,7 @@ public sealed class PilotMind
 		_move.SetWeight(_tInReach, mind.InReachWeight);
 		_exploreHeading = ExploreHeading(view);
 		_move.SetWeight(_tExplore, mind.ExploreWeight);
-		// With no drones to keep, only near chasers count (WithdrawReachAlone): running from a crowd it can't escape gained
-		// nothing late in sparse fights.
-		Outnumbered(view, mind, planning.DroneReach * (view.Drones <= 1 && mind.WithdrawReachAlone > 0f ? mind.WithdrawReachAlone : mind.WithdrawReach));
+		Outnumbered(view, mind, planning.DroneReach * mind.WithdrawReach);
 		_move.SetWeight(_tWithdraw, mind.WithdrawWeight);
 		int best = _move.Choose(_planner.Count);
 		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
@@ -238,13 +236,18 @@ public sealed class PilotMind
 		if (reach <= 0f || mind.WithdrawRamp <= 0f)
 			return;
 		int chasing = 0;
+		float nearest = float.MaxValue;
 		NVector2 sum = NVector2.Zero;
 		foreach (PilotView.Enemy e in view.Enemies)
-			if (e.Chasing && NVector2.Distance(view.Position, e.Position) - e.Radius <= reach)
+		{
+			float edge = NVector2.Distance(view.Position, e.Position) - e.Radius;
+			if (e.Chasing && edge <= reach)
 			{
 				chasing++;
 				sum += e.Position;
+				nearest = Math.Min(nearest, edge);
 			}
+		}
 		float excess = chasing - mind.ChasersAlone - view.Drones * mind.ChasersPerDrone;
 		if (chasing == 0 || excess <= 0f)
 			return;
@@ -258,6 +261,9 @@ public sealed class PilotMind
 		// Only as hurt as it is: at full health it stands and lets its drones and weapons fight a wave.
 		if (mind.WithdrawWhenHurt && view.MaxHealth > 0f)
 			_outnumbered *= Math.Clamp(1f - view.Health / view.MaxHealth, 0f, 1f);
+		// Only while the nearest chaser is close (WithdrawWithin), fading out over WithdrawFade beyond it.
+		if (mind.WithdrawWithin > 0f)
+			_outnumbered *= Math.Clamp(1f - (nearest - mind.WithdrawWithin) / Math.Max(0.01f, mind.WithdrawFade), 0f, 1f);
 	}
 
 	/// <summary>The way to withdraw, among WithdrawHeadings ways none toward its chasers' middle: how directly each gets

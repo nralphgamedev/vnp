@@ -18,7 +18,7 @@ These launchers stay at the top so the commands don't change. Everything else is
 
 ## `maps/`
 
-- `maps.ps1`: what `maps.cmd` runs. It finds the fight's log and starts the map drawer (`scripts/cheats/playtesting/draw_maps.tscn`).
+- `maps.ps1`: what `maps.cmd` runs. It finds the fight's log and starts the map drawer (`scripts/cheats/playtesting/draw_maps.tscn`). `view=180` draws strips about as wide as the player's screen (default 64 across, for readable pictures).
 
 ## `batches/`
 

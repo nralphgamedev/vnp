@@ -461,6 +461,10 @@ public static class MapDrawer
 
 	// ───────────── Strips ─────────────
 
+	/// <summary>Units across each strip picture in place of the fight's StripView, if above 0 (DrawMaps view=), so a
+	/// strip can show as much as the player's screen; a recording holds material and enemies only out to RecordReach.</summary>
+	public static float ViewOverride;
+
 	private static Image DrawStrip(JsonElement log, JsonElement maps, JsonElement strip)
 	{
 		const int Panel = 320, Columns = 4, Header = 78, Gap = 6;
@@ -487,7 +491,8 @@ public static class MapDrawer
 
 		// From the log rather than the settings file, so drawing never loads a resource and can run off the main
 		// thread.
-		float view = maps.TryGetProperty("stripView", out JsonElement viewValue) ? (float)viewValue.GetDouble() : 64f;
+		float view = ViewOverride > 0f ? ViewOverride
+			: maps.TryGetProperty("stripView", out JsonElement viewValue) ? (float)viewValue.GetDouble() : 64f;
 		float spacing = strip.TryGetProperty("spacing", out JsonElement ownSpacing) ? (float)ownSpacing.GetDouble()
 			: maps.TryGetProperty("stripSpacing", out JsonElement spacingValue) ? (float)spacingValue.GetDouble() : 1f;
 		bool hasMoment = !strip.TryGetProperty("moment", out JsonElement momentValue) || momentValue.GetBoolean();

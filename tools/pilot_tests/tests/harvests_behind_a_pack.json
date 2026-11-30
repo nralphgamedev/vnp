@@ -1,0 +1,143 @@
+{
+  "name": "harvests behind a pack",
+  "about": "No drones, worn to 60% health, twenty basic goos (about as many as chased it at 3:10) hunting it from one side, a field of debris off to one side and a little behind, 25-45 away, and nothing ahead: it must turn to the debris with the pack close having at least three pieces within beam reach, and alive, rather than run from a pack that keeps pace. Pincer seed 148 at 3:10: a debris field 20-60 behind it, on the chasers' side, and it ran for the rest of the fight; the designer harvests among debris with chasers at 10-20 and takes hits doing it, so touches aren't limited. (A field beyond the pack is absorbed by the goos before it can get there.) The mark was first 3 drones within 30 s; the pack follows it into the field and absorbs most of the debris, so drones rebuilt measure the goos as much as the pilot.",
+  "seconds": 35,
+  "vnpHealth": 0.6,
+  "jitter": 2,
+  "drones": 0,
+  "material": [
+    {
+      "at": [
+        -6,
+        26
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d1"
+    },
+    {
+      "at": [
+        -10,
+        30
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d2"
+    },
+    {
+      "at": [
+        -4,
+        32
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d3"
+    },
+    {
+      "at": [
+        -12,
+        24
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d4"
+    },
+    {
+      "at": [
+        -8,
+        36
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d5"
+    },
+    {
+      "at": [
+        -2,
+        28
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d6"
+    },
+    {
+      "at": [
+        -14,
+        32
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d7"
+    },
+    {
+      "at": [
+        -6,
+        40
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d8"
+    },
+    {
+      "at": [
+        0,
+        36
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d9"
+    },
+    {
+      "at": [
+        -10,
+        42
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d10"
+    },
+    {
+      "at": [
+        -16,
+        38
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d11"
+    },
+    {
+      "at": [
+        -4,
+        44
+      ],
+      "mass": 5,
+      "asteroid": false,
+      "tag": "d12"
+    }
+  ],
+  "enemies": [
+    {
+      "type": "basic_goo",
+      "at": [
+        -16,
+        0
+      ],
+      "hunting": true,
+      "count": 20,
+      "spread": 6,
+      "tag": "pack"
+    }
+  ],
+  "pass": [
+    [
+      "reached.2",
+      "!=",
+      null
+    ],
+    [
+      "died",
+      "==",
+      false
+    ]
+  ]
+}
