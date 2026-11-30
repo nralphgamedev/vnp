@@ -18,7 +18,7 @@
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT="$(cd "$SKILL_DIR/../../../.." && pwd)"
-GODOT="${GODOT:-/f/GameDev/godot/bin/godot.windows.editor.x86_64.mono.console.exe}"
+GODOT="${GODOT:-$(cd "$PROJECT/.." && pwd)/godot/bin/godot.windows.editor.x86_64.mono.console.exe}"
 cd "$PROJECT" || exit 2
 
 run_temp_script() {

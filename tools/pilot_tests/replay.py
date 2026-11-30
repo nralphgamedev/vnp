@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from run_tests import interval  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-GODOT = os.environ.get('GODOT', r'F:\GameDev\godot\bin\godot.windows.editor.x86_64.mono.console.exe')
+GODOT = os.environ.get('GODOT', os.path.join(os.path.dirname(ROOT), 'godot', 'bin', 'godot.windows.editor.x86_64.mono.console.exe'))
 
 
 def replay(recording, pilot, values, variant=''):

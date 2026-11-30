@@ -44,7 +44,7 @@ import sys
 import time
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-GODOT = os.environ.get('GODOT', r'F:\GameDev\godot\bin\godot.windows.editor.x86_64.mono.console.exe')
+GODOT = os.environ.get('GODOT', os.path.join(os.path.dirname(PROJECT), 'godot', 'bin', 'godot.windows.editor.x86_64.mono.console.exe'))
 SETTINGS = os.path.join(PROJECT, 'scripts', 'cheats', 'playtesting', 'batch_settings.tres')
 CHEATS = os.path.join(PROJECT, 'scripts', 'cheats', 'in_game_cheats.tres')
 

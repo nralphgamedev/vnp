@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TESTS = os.path.join(ROOT, 'tools', 'pilot_tests', 'tests')
 RESULTS = os.path.join(ROOT, 'playtests', 'pilot', 'pr2-tests')
-GODOT = os.environ.get('GODOT', r'F:\GameDev\godot\bin\godot.windows.editor.x86_64.mono.console.exe')
+GODOT = os.environ.get('GODOT', os.path.join(os.path.dirname(ROOT), 'godot', 'bin', 'godot.windows.editor.x86_64.mono.console.exe'))
 KEEP_SHARE = 0.8
 
 
