@@ -123,10 +123,6 @@ public partial class MindDefinition : Resource
 	/// <summary>How far away a kite point is, in units.</summary>
 	[Export] public float KiteDistance = 25f;
 
-	/// <summary>A kite point's worth for getting away, by how directly it leads away from the chasers' middle and how
-	/// outnumbered it is.</summary>
-	[Export] public float KiteEscape = 0.3f;
-
 	/// <summary>How much a goal costs for each chaser expected within KiteMargin of it when it gets there, at its own
 	/// speed, by how outnumbered it is or, if more, the share of its health lost.</summary>
 	[Export] public float GoalDanger = 0.05f;

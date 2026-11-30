@@ -1,0 +1,7 @@
+# Stage 3 attempt 3: kite points scored as stage 2's heading, sticking 0.05.
+pilots/mind/designer_like.tres:Goals = true
+pilots/mind/designer_like.tres:GoalInterval = 0
+pilots/mind/designer_like.tres:GoalStick = 0.05
+pilots/mind/designer_like.tres:GoalHold = 1
+pilots/mind/designer_like.tres:GoalFields = 1
+pilots/mind/designer_like.tres:KiteDirections = 16

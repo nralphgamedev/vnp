@@ -496,28 +496,26 @@ public sealed class PilotMind
 		float direct = NVector2.Dot(heading, _away);
 		if (direct < 0f)
 			return null;
-		const int Samples = 10;
-		float worth = 0f, first = -1f;
-		foreach (PilotView.Material m in view.Materials)
+		// As withdrawing past material weighs a way (stage 2): how directly it gets away, plus WithdrawPastMaterial times
+		// the share of the line within beam reach of material; less the chasers expected there. Scored by material's
+		// pull instead (the second attempt), kite points chose by material, not by getting away.
+		const int Samples = 12;
+		int inReach = 0;
+		for (int s = 1; s <= Samples; s++)
 		{
-			float value = WorthOf(m, view);
-			if (value <= 0f || (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach)))
-				continue;
-			float reach = m.Radius + view.BeamRange;
-			for (int s = 0; s <= Samples; s++)
+			NVector2 point = view.Position + heading * (length * s / Samples);
+			foreach (PilotView.Material m in view.Materials)
 			{
-				float along = length * s / Samples;
-				if (NVector2.DistanceSquared(view.Position + heading * along, m.Position) <= reach * reach)
+				float reach = m.Radius + view.BeamRange;
+				if (WorthOf(m, view) > 0f && NVector2.DistanceSquared(point, m.Position) <= reach * reach
+					&& !(mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach)))
 				{
-					worth += value;
-					if (first < 0f || along < first)
-						first = along;
+					inReach++;
 					break;
 				}
 			}
 		}
-		float pull = worth > 0f ? MathF.Sqrt(worth) / (first + Math.Max(0.01f, mind.HarvestNearness)) : 0f;
-		return pull * _rebuildPull + mind.KiteEscape * _threat * direct - mind.GoalDanger * _dangerScale * Danger(view, mind, at);
+		return direct + mind.WithdrawPastMaterial * inReach / Samples - mind.GoalDanger * _dangerScale * Danger(view, mind, at);
 	}
 
 	/// <summary>The chasers expected within KiteMargin of a point when it gets there at full speed, each coming
