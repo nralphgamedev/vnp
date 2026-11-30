@@ -6,6 +6,19 @@ The blind rerun has ended, so this run may read both passes: their journal secti
 
 **The aim,** set by the designer on 2026-11-29: the best pilot we can make that doesn't run for most of the fight. The designer's own play isn't perfect, so it is a reference, not a target. It shows where better play is possible, such as rebuilding drones while chased, and the pilot may do better than it. This changes the pilot spec's designer-like target for this run (`PILOT_SPEC.md`, Two training targets): batches flown by this pilot read difficulty as a strong player who doesn't run would, not as the designer plays.
 
+## Revised again 2026-11-29: withdrawing, sight and memory
+
+Agreed with the designer after the second stop (journal, "stopped ... stage 5"). They watched Pincer seed 148 at clock 1:50 (fight time 3:10): a large field of debris behind it, and it kept running. Its decisions there: at 0 drones, about 20 chasers within 48 count as fully outnumbered, and withdrawing (about +2.5) beats harvesting (−1.6 to −2.0 on every path, its target behind it, among and beyond the pack); the chasers keep pace at about 30, so running gains nothing; at full speed the field leaves its 80-unit sight in about 3 s, and it remembers nothing. The designer harvests among debris with chasers at 10-20.
+
+This replaces stage 5's open candidates; the keep rule, tests, maps first and stopping rules stand. Rejected chunks start again from 0. `WithdrawReachAlone` and `pg_wra05` go: the first step supersedes them. Each step is its own keep:
+
+1. **Withdraw only while the nearest chaser is close:** withdrawing counts as now, but only while the nearest chaser's edge is within a set distance (about 10-15, the designer's 10-20); beyond it, harvesting decides. Shooters need care: ignoring Lancers and Quillers at range cost Dense before.
+2. **Sight equal to the screen:** the 80-unit awareness cap goes; it sees what is on screen, as the player does. The pilot runs only in testing, so this costs batch time, not game speed; the batch time is measured.
+3. **Memory of material with no time limit:** it remembers every piece it has seen, forgets a piece only when it can see it is gone, and remembered fields compete with what is in view by their pull (the rebuild's version used memory only with nothing in view, so one stray piece in sight hid a field). Its code is in git at 7d092b5. A cap on how long it remembers is the fallback if it looks superhuman: the aim is the best pilot that doesn't run, not an imitation.
+4. **Scaling withdrawing by health lost,** only if late running remains: at 35% health it made withdrawing about +5 against harvesting's −1.5.
+
+Then the milestone as before (500 fights a plan against stage 2's pilot; stop for the designer to watch).
+
 ## Revised 2026-11-29, after stage 3 stopped
 
 Agreed with the designer after the first loop stopped on six rejected chunks in stage 3 (journal, "Pilot goals"). Stages 1 and 2 are kept. The goal layer failed: holding a destination cost in every form tried. The designer's concern now is **engagement**: the pilot gets stuck running for the second half of a fight, the opposite of what gameplay testing needs, and they harvest with chasers close more than it does. On Pincer, 34 of 200 fights spend most of their second half moving away; the objective counted only 13 of them as mostly running, since it judged the whole fight.
