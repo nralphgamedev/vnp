@@ -5,7 +5,8 @@ own results, larger is better, and two pilots compared fight for fight on the sa
     python tools/calibration/objective.py A [B] [--json OUT]
 
 A and B are groups of fights: a batch folder, optionally narrowed as FOLDER@pilot or FOLDER@pilot@variant ("base" for no
-variant); several folders pooled with "+" (FOLDER1+FOLDER2@pilot). With B, each plan's fights are paired by seed.
+variant); several folders pooled with "+" (FOLDER1+FOLDER2@pilot), or each
+narrowed on its own (FOLDER1@pilot@a+FOLDER2@pilot@b). With B, each plan's fights are paired by seed.
 
 Each fight's parts: a win (kill target reached), alive at 3:00, experience by 5:00 (the dead keeping theirs), and drones at
 2:00, 3:00 and 4:00 (0 once dead). A fight spent mostly running (more than half its time moving away, as the run review
@@ -31,10 +32,13 @@ RESAMPLES = 2000
 
 def load_group(spec):
     """{plan: {seed: log}} for a group spec."""
-    folders, _, narrow = spec.partition('@')
-    pilot, _, variant = narrow.partition('@')
+    # Each "+"-joined part may narrow itself (FOLDER@pilot@variant); parts without one take the last part's.
+    parts = spec.split('+')
+    default = parts[-1].partition('@')[2]
     out = {}
-    for folder in folders.split('+'):
+    for part in parts:
+        folder, _, narrow = part.partition('@')
+        pilot, _, variant = (narrow or default).partition('@')
         for p in glob.glob(os.path.join(folder, 'logs', '*.json')):
             log = json.load(open(p, encoding='utf-8'))
             st = log['settings']
