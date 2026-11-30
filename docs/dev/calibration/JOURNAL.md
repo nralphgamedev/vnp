@@ -537,3 +537,11 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - At the designer's request: `DrawMaps` takes `view=UNITS` (strips that wide; default 64); `RecordReach` 80 to 110, so recordings cover the whole screen (corners at about 103) and a `view=180` strip shows all the player sees. Older recordings stay at 80. Maps stay on request (designer's fights draw none; batches draw a few for their report).
 - Maps: seed 148 at 3:02-3:10 drawn at 180 across from the recording: only a short trail of debris within 80. Rejected chunks: 1.
 - **Next:** step 1 again, from strips of `pg_ww10` in the fights it lost on Dense (`view=180`).
+
+### 2026-11-29: step 1 diagnosis: running works when it sheds the pack
+
+- `WithdrawWithin` 10's Dense losses (100 seeds): dead by 3:00 0 to 2; in the worst six the kept pilot rebuilds from 0-2 drones around 1:30-2:30 (s42 2 to 8, s20 0 to 9, s91 2 to 25) and the candidate stays at 0-2.
+- Seed 91 recorded both ways (`playtests/pilot/2026-11-29_23-08-2x_seed91`), every 10 s from 0:20: the kept pilot has 29 chasers at 0:50, then 23, 7 at 1:10, 2 at 1:20, as they lose interest (`LoseAggroRange` 40-45), and goes 1 to 23 drones by 2:00. The candidate keeps 25-31 chasers within 7-9 for two minutes at 0-1 drones (less damage: 72% against 53% health).
+- **Diagnosis:** withdrawing pays when it gets beyond 40-45 and the pack gives up; kiting close never sheds it. Seed 148 never shed its pack (about 29 behind for minutes) because its harvest target lay on the chasers' side: the pull back to it (−1.6 to −2.0 on every chosen path) bent its paths sideways, and the VNP is barely faster than a goo (20 against 18).
+- Maps: numbers from two recordings instead of strips this time (chasers, distances and material every 10 s). Rejected chunks: 1 (this was a diagnosis).
+- **Next:** withdraw cleanly: while outnumbered, a harvest target on the chasers' side counts for nothing, so it opens the gap and sheds the pack; then memory (step 3) brings it back to the field. Test: a pack keeping pace with debris behind it; pass when the pack gives up (few chasers left) and it then reaches the debris.
