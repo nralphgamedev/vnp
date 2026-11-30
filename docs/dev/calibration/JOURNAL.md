@@ -546,3 +546,12 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - Maps: numbers from two recordings instead of strips this time (chasers, distances and material every 10 s). Rejected chunks: 1 (this was a diagnosis).
 - **Next:** withdraw cleanly: while outnumbered, a harvest target on the chasers' side counts for nothing, so it opens the gap and sheds the pack; then memory (step 3) brings it back to the field. Test: a pack keeping pace with debris behind it; pass when the pack gives up (few chasers left) and it then reaches the debris.
 - `harvests_behind_a_pack` moved to `tests/pending/`: it fails on the kept pilot (3/50), so in the suite it would block every keep. Stopped here to ask the designer (they are present): shed the pack first and come back (what works for this pilot in the data), or harvest beside it (their play, and that test)? Marker left on.
+
+### 2026-11-29: step 1: material on the chasers' side worth less (kept)
+
+- The designer chose harvesting beside the pack over shedding it (plan, "Decided 2026-11-29"). Maps: close kiting (`WithdrawWithin` 10) on Dense s91 at 1:20-1:27, 120 across (`playtests/pilot/2026-11-29_23-08-27_seed91/stretch_80-87s.png`): a tight pack at 4-9, debris scattered 20-50 round it, 0-1 drones, level 4. Explain: its target lay behind the pack (harvest −1.8), so it withdrew (+2.2) and turned back in turn.
+- New `ChaserSideWorth`: while outnumbered by what chases it, material on the chasers' side counts for this share when choosing what to harvest. 0.2: all tests pass, none dropped; `pending/harvests_behind_a_pack` 17/50 (with `WithdrawWithin` 10, 48/50).
+- Screen, 100 a plan (`*_pg-cs-screen`, `*_pg-sparse-cs`): Pincer +0.71 [+0.34 +1.11], mostly running 17 to 8; sparse Pincer +0.60 [+0.19 +1.04], 39 to 29; Dense −0.66 [−1.27 −0.08], within 99%. With `WithdrawWithin` 10: Pincer +0.43, sparse +0.34, Dense −0.77.
+- **Keep, 200 paired seeds** (with `*_pg-cs-keep`): Pincer **+0.33 [+0.06 +0.58]**, mostly running −8; Dense −0.45 [−0.88 −0.06], 99% [−1.13 +0.18]; no result's guard tripped, running not up. Stage check passes. **Kept:** `ChaserSideWorth` 0.2. Rejected chunks: 0.
+- `WithdrawWithin` stays in code, off: close kiting alone cost Dense and sparse Pincer, but it may pair with later steps.
+- **Next:** step 2, sight equal to the screen.

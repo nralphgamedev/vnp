@@ -153,6 +153,24 @@ public sealed class PilotMind
 	{
 		_hasTarget = false;
 		float bestPull = 0f;
+		// Outnumbered by what chases it, the side they are on (ChaserSideWorth): material that way is behind the pack.
+		bool chased = false;
+		NVector2 chaserSide = NVector2.Zero;
+		if (mind.ChaserSideWorth < 1f)
+		{
+			float reach = mind.WithdrawReach * _droneReach;
+			int chasing = 0;
+			NVector2 sum = NVector2.Zero;
+			foreach (PilotView.Enemy e in view.Enemies)
+				if (e.Chasing && NVector2.Distance(view.Position, e.Position) - e.Radius <= reach)
+				{
+					chasing++;
+					sum += e.Position;
+				}
+			chased = chasing > 0 && chasing - mind.ChasersAlone - view.Drones * mind.ChasersPerDrone > 0f;
+			if (chased)
+				chaserSide = sum / chasing - view.Position;
+		}
 		float clusterReach = mind.ClusterReach * _droneReach;
 		foreach (PilotView.Material m in view.Materials)
 		{
@@ -170,6 +188,8 @@ public sealed class PilotMind
 			// Material beside idle enemies is worth less: going there would wake them (NearIdleWorth).
 			if (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach))
 				pull *= Math.Max(0f, mind.NearIdleWorth);
+			if (chased && NVector2.Dot(m.Position - view.Position, chaserSide) > 0f)
+				pull *= Math.Max(0f, mind.ChaserSideWorth);
 			if (pull > bestPull)
 			{
 				bestPull = pull;

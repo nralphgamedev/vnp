@@ -68,6 +68,12 @@ public partial class MindDefinition : Resource
 	/// share: harvesting it would wake them. 1 counts it fully.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float NearIdleWorth = 1f;
 
+	/// <summary>While outnumbered by what chases it, how much material on the chasers' side is worth when choosing what
+	/// to harvest, as a share; 1 counts it fully. With the pack between it and its target, it withdrew from the pack
+	/// and turned back to the target in turn, never reaching it (Dense seed 91 at 1:20, kiting close); the designer
+	/// harvests on the side the pack isn't, with it trailing behind.</summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float ChaserSideWorth = 1f;
+
 	/// <summary>Withdrawing when outnumbered: how strongly it moves away from the middle of what chases it, scaled by
 	/// how far its chasers (within WithdrawReach) outnumber its drones (ChasersPerDrone each), over WithdrawRamp. On
 	/// Dense, its early deaths start with 14 chasers near it in the first 15 s and its drones gone by 0:30, then a
