@@ -506,3 +506,11 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - **Diagnosis:** the wide reach matters for enemies that hit from range (Lancer lines, Quiller quills, out to 20-48); the late Pincer crowds it runs from at 0 drones are touch enemies it could harvest beside. Provisional: one seed for the shooters, 8 fights' decisions for the late running.
 - Maps: as above. Rejected chunks: 3 (this was the diagnosis chunk).
 - **Next:** enemies that only hurt by touch count against it within a tighter reach (`ContactWithdrawReach`), shooters out to `WithdrawReach`. The pilot can't tell them apart today, so enemy definitions get a read-only attack reach (game code, no behaviour change).
+
+### 2026-11-29: stage 5: touch-only chasers counted nearer (rejected)
+
+- Built: `EnemyBehavior.AttackReach` (Lancer `LaunchRange`, Quiller `VolleyRange`; game code, read-only), carried to `PilotView.Enemy`; `ContactWithdrawReach`: enemies with no attack reach count toward being outnumbered only within it. Off, traces unchanged. 0.5 and 1.0: all tests pass, none dropped.
+- 100 a plan (`*_pg-cwr-screen`): 0.5 Dense −0.44 [−1.06 +0.12], Pincer +0.21 [−0.15 +0.58], mostly running 3 to 7 and 17 to 14; 1.0 Dense −0.57 [−1.13 −0.02], Pincer +0.21 [−0.12 +0.54], 3 to 5 and 17 to 13. Level, no guard tripped; rejected by the keep rule. Code reverted (it is in this commit's parent's history only as this entry; rebuild from the description).
+- The late running is 26 of 65 sparse Pincer fights, about 13% of Pincer: a fix aimed there moves the whole objective little, and 100-seed screens can't see it.
+- Maps: none new. Rejected chunks: 4.
+- **Next:** screen on sparse Pincer alone (100 seeds, `--asteroids sparse`), where the effect should show, with `WithdrawReach` 0.5 and `ContactWithdrawReach` 1.0; a winner still goes through the keep rule on both plans.
