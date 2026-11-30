@@ -97,41 +97,6 @@ public partial class MindDefinition : Resource
 	/// the pilot's 20-25% (pilot goals stage 1). Behaviour test: kites past material.</summary>
 	[Export] public float WithdrawPastMaterial;
 
-	/// <summary>Goals (docs/dev/calibration/PILOT_GOALS_PLAN.md): about once a GoalInterval it chooses where to be for the
-	/// next few seconds, among its best GoalFields fields and, when outnumbered, KiteDirections kite points KiteDistance
-	/// away, and sticks with it; its harvest target or its way to withdraw then follow the goal. Off flies as before.
-	/// Behaviour tests: kites past material.</summary>
-	[ExportGroup("Goals")]
-	[Export] public bool Goals;
-
-	/// <summary>How often it weighs its goal again, in seconds.</summary>
-	[Export] public float GoalInterval = 1f;
-
-	/// <summary>The shortest time on a goal before an ordinary better one replaces it, in seconds; within it, only one
-	/// better by three times GoalStick does.</summary>
-	[Export] public float GoalHold = 2f;
-
-	/// <summary>How much better, in score, another goal must be to replace the current one, so it doesn't dither.</summary>
-	[Export] public float GoalStick = 0.05f;
-
-	/// <summary>How many of the fields with the most pull it weighs as goals; 0 for none, its harvest target chosen
-	/// afresh each decision as without goals.</summary>
-	[Export] public int GoalFields = 3;
-
-	/// <summary>How many ways it weighs kite points in, when outnumbered; 0 for none, withdrawing as without goals.</summary>
-	[Export] public int KiteDirections = 12;
-
-	/// <summary>How far away a kite point is, in units.</summary>
-	[Export] public float KiteDistance = 25f;
-
-	/// <summary>How much a goal costs for each chaser expected within KiteMargin of it when it gets there, at its own
-	/// speed, by how outnumbered it is or, if more, the share of its health lost.</summary>
-	[Export] public float GoalDanger = 0.05f;
-
-	/// <summary>How near, edge in, a chaser at a goal counts as danger, in units: the designer harvests at full speed
-	/// with chasers at 10-20.</summary>
-	[Export] public float KiteMargin = 10f;
-
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;

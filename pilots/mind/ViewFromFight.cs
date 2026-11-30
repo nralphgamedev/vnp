@@ -19,7 +19,6 @@ public static class ViewFromFight
 		view.MaxHealth = vnp.MaxHealth;
 		view.MoveSpeed = vnp.MoveSpeed;
 		view.Level = fight.Level;
-		view.Time = (float)fight.Elapsed;
 		view.Drones = drones.Count;
 		view.DroneCap = drones.Cap;
 		view.HarvestRate = drones.HarvestRate;

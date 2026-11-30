@@ -6,6 +6,17 @@ The blind rerun has ended, so this run may read both passes: their journal secti
 
 **The aim,** set by the designer on 2026-11-29: the best pilot we can make that doesn't run for most of the fight. The designer's own play isn't perfect, so it is a reference, not a target. It shows where better play is possible, such as rebuilding drones while chased, and the pilot may do better than it. This changes the pilot spec's designer-like target for this run (`PILOT_SPEC.md`, Two training targets): batches flown by this pilot read difficulty as a strong player who doesn't run would, not as the designer plays.
 
+## Revised 2026-11-29, after stage 3 stopped
+
+Agreed with the designer after the first loop stopped on six rejected chunks in stage 3 (journal, "Pilot goals"). Stages 1 and 2 are kept. The goal layer failed: holding a destination cost in every form tried. The designer's concern now is **engagement**: the pilot gets stuck running for the second half of a fight, the opposite of what gameplay testing needs, and they harvest with chasers close more than it does. On Pincer, 34 of 200 fights spend most of their second half moving away; the objective counted only 13 of them as mostly running, since it judged the whole fight.
+
+This replaces stages 3-6 below; the rest of the plan (keep rule, batches, maps first, stopping rules, tokens) stands. Rejected chunks start again from 0.
+
+3. **Remove the goal layer** from code (`Goals` and its settings, `PilotView.Time`, the trace option stays). It is in git at 5ceec85. Why: settings the pilot doesn't fly with say more than the pilot does (the rebuild's cleanup). The kept pilot's fights trace unchanged.
+4. **The objective counts late running:** a fight also counts as mostly running, scoring no win and not alive at 3:00, when the pilot spends more than half of its **second half** (by fight time) moving away, by the run review's judgement. `objective.py` reports both counts. Rescore the kept pilot's baseline with it.
+5. **Late running, maps first:** strips of Pincer fights whose second half is mostly running, and the designer's fights at the same stage, to see which holds it off material: withdrawing (it outruns a pack to about 29, where the designer harvests at 10-20), harvesting on the move switched off below 40% health, or something else. Then a test that fails on today's pilot, then the change, kept by the rule. Chunks follow what the maps show.
+6. **Milestone:** 500 fights a plan against stage 2's pilot; **stop for the designer to watch** a fight on each plan, and to decide on the search (old stage 5).
+
 ## Where it starts
 
 - **The rerun's pilot** (`pilots/mind/`): harm, hazards and danger to drones; harvesting the best material in view, its field counting; harvesting on the move; exploring; withdrawing from chasers that outnumber its drones; staying beside its fighting drones. Over 500 fights a plan against the old expert, Dense wins 398 [382-412] against 334 [316-351], and Pincer 468 [458-476] against 450 [438-460], within noise.

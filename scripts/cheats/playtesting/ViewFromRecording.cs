@@ -34,7 +34,6 @@ public static class ViewFromRecording
 		view.Health = frame.GetProperty("health").GetSingle();
 		view.Drones = frame.GetProperty("drones").GetInt32();
 		view.Level = frame.GetProperty("level").GetInt32();
-		view.Time = (float)frame.GetProperty("time").GetDouble();
 		view.BeamRange = beamRange;
 		if (frame.TryGetProperty("stick", out JsonElement stick))
 			view.Control = new NVector2(F(stick, 0), F(stick, 1));

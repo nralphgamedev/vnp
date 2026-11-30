@@ -9,7 +9,7 @@ variant); several folders pooled with "+" (FOLDER1+FOLDER2@pilot). With B, each 
 
 Each fight's parts: a win (kill target reached), alive at 3:00, experience by 5:00 (the dead keeping theirs), and drones at
 2:00, 3:00 and 4:00 (0 once dead). A fight spent mostly running (more than half its time moving away, as the run review
-judges it) scores no win and not alive at 3:00. Each part is divided by its spread over A's fights on that plan, equal
+judges it, over the whole fight or over its second half) scores no win and not alive at 3:00. Each part is divided by its spread over A's fights on that plan, equal
 weights, and the objective is the mean over fights of their sum. Intervals come from resampling seeds (paired with B).
 
 Prints, a plan: each group's objective and its parts, fights mostly running; with B, B minus A with 90% and 99%
@@ -46,13 +46,20 @@ def load_group(spec):
     return out
 
 
-def running_share(log):
+def running_share(log, since=0.0):
+    """The share of the fight's time moving away, from fight time `since` on."""
     maps = log.get('maps') or {}
-    track = maps.get('track') or []
+    track = [x for x in maps.get('track') or [] if x[0] >= since]
     if not track:
         return 0.0
     away = maps['activities'].index('MovingAway') if 'MovingAway' in maps['activities'] else -1
     return sum(1 for x in track if int(x[3]) == away) / len(track)
+
+
+def mostly_running(log):
+    """More than half of the whole fight, or of its second half, moving away (the plan's revision, 2026-11-29:
+    the pilot got stuck running for the second half of fights, which the whole-fight share let pass)."""
+    return running_share(log) > 0.5 or running_share(log, log['outcome']['time'] / 2) > 0.5
 
 
 def row_at(log, t):
@@ -62,7 +69,7 @@ def row_at(log, t):
 
 def parts(log):
     """The fight's parts, and whether it was spent mostly running."""
-    running = running_share(log) > 0.5
+    running = mostly_running(log)
     end = log['outcome']['time']
 
     def drones(t):
