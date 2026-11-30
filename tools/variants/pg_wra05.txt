@@ -1,0 +1,2 @@
+# Stage 5 candidate: WithdrawReachAlone 0.5 (one drone or none).
+pilots/mind/designer_like.tres:WithdrawReachAlone = 0.5

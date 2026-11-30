@@ -134,7 +134,9 @@ public sealed class PilotMind
 		_move.SetWeight(_tInReach, mind.InReachWeight);
 		_exploreHeading = ExploreHeading(view);
 		_move.SetWeight(_tExplore, mind.ExploreWeight);
-		Outnumbered(view, mind, planning.DroneReach * mind.WithdrawReach);
+		// With no drones to keep, only near chasers count (WithdrawReachAlone): running from a crowd it can't escape gained
+		// nothing late in sparse fights.
+		Outnumbered(view, mind, planning.DroneReach * (view.Drones <= 1 && mind.WithdrawReachAlone > 0f ? mind.WithdrawReachAlone : mind.WithdrawReach));
 		_move.SetWeight(_tWithdraw, mind.WithdrawWeight);
 		int best = _move.Choose(_planner.Count);
 		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
