@@ -498,3 +498,11 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - Maps: none (rejected on tests). Rejected chunks: 3, so the next chunk is a diagnosis from maps.
 - **Questions for the designer:** the rebuild tests allow 2 touches at full health and none at 30%, by your earlier remark; you now say you harvest with chasers close, and your late sparse fights take hits while rebuilding (58 to 41 in 5 s on Dense). Should the low-health marks allow a touch or two?
 - **Next:** diagnosis: where `WithdrawReach` 0.5 loses on Dense (it ended Pincer's late running best, 17 to 10), by seed and time, with maps.
+
+### 2026-11-29: stage 5 diagnosis: why counting only near chasers costs Dense
+
+- `WithdrawReach` 0.5 against the kept pilot on Dense, seeds 1-100: drones even at 0:30 (+0.02), then −0.19 at 1:00, −1.18 at 3:00, −2.34 at 4:00; sparse −3.77, normal −2.34, rich −1.03. Not the early deaths: mid-fight drone losses.
+- Maps: Dense s77 (rich) at 0:51 with 0.5 (`playtests/pilot/2026-11-29_20-59-57_seed77/strip5_requested_51s.png`): 3-4 drones, holding by a rock arc inside a crowd of Lancers and Quillers firing from range; health 87 to 72, drones to 0 by 1:05 (kept pilot: withdraws, 4 drones at 0:50 to 30 by 1:25).
+- **Diagnosis:** the wide reach matters for enemies that hit from range (Lancer lines, Quiller quills, out to 20-48); the late Pincer crowds it runs from at 0 drones are touch enemies it could harvest beside. Provisional: one seed for the shooters, 8 fights' decisions for the late running.
+- Maps: as above. Rejected chunks: 3 (this was the diagnosis chunk).
+- **Next:** enemies that only hurt by touch count against it within a tighter reach (`ContactWithdrawReach`), shooters out to `WithdrawReach`. The pilot can't tell them apart today, so enemy definitions get a read-only attack reach (game code, no behaviour change).
