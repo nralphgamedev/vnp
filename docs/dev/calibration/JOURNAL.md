@@ -491,3 +491,10 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - **Candidates** (all tests pass, none dropped; 100 a plan, `*_pg-wr-screen`): `WithdrawReach` 1.0: Dense −0.91 [−1.58 −0.29], Pincer −0.04, mostly running 17 to 18. 0.5: Pincer +0.28 [−0.08 +0.65], mostly running 17 to 10 ([−16 +2]); Dense worse beyond 99%, drones at 4:00 tripped. `WithdrawWeight` 4: Dense −1.02, experience and drones at 4:00 tripped; Pincer −0.16. Rejected: withdrawing is what ended Dense's early deaths, so less of it everywhere costs Dense.
 - Maps: none new (the diagnosis read 8 fights' decisions). Rejected chunks: 2.
 - **Next:** make harvesting compete at 0 drones instead (`RebuildPull` 2 and 3: today ×2 at 0 drones), leaving withdrawing as it is.
+
+### 2026-11-29: stage 5: harvesting pulls harder with few drones (rejected on tests)
+
+- `RebuildPull` 2: rebuild tests 44 to 15, 43 to 21 (both dropped). 3: rebuild 1 and 6, keeps off contact 47 to 28, escapes a horde 50 to 41, low-health kite 50 to 42 (all dropped). Pulling into rocks with chasers close costs touches, as the rerun found; not screened.
+- Maps: none (rejected on tests). Rejected chunks: 3, so the next chunk is a diagnosis from maps.
+- **Questions for the designer:** the rebuild tests allow 2 touches at full health and none at 30%, by your earlier remark; you now say you harvest with chasers close, and your late sparse fights take hits while rebuilding (58 to 41 in 5 s on Dense). Should the low-health marks allow a touch or two?
+- **Next:** diagnosis: where `WithdrawReach` 0.5 loses on Dense (it ended Pincer's late running best, 17 to 10), by seed and time, with maps.
