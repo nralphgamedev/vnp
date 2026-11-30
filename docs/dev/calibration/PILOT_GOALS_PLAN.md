@@ -17,6 +17,8 @@ This replaces stage 5's open candidates; the keep rule, tests, maps first and st
 3. **Memory of material with no time limit:** it remembers every piece it has seen, forgets a piece only when it can see it is gone, and remembered fields compete with what is in view by their pull (the rebuild's version used memory only with nothing in view, so one stray piece in sight hid a field). Its code is in git at 7d092b5. A cap on how long it remembers is the fallback if it looks superhuman: the aim is the best pilot that doesn't run, not an imitation.
 4. **Scaling withdrawing by health lost,** only if late running remains: at 35% health it made withdrawing about +5 against harvesting's −1.5.
 
+**Decided 2026-11-29 (designer):** with few drones and a big pack on it, the pilot harvests beside the pack, as the designer does, rather than shedding it and coming back. Why: in other scenarios outrunning enemies will be very hard, so shedding won't hold up. Running that sheds a pack does work today (Dense seed 91: 29 chasers to 2, then 1 to 23 drones), so changes toward harvesting beside it will cost results at first; step 1 works toward making close kiting rebuild, from maps of why it doesn't.
+
 Then the milestone as before (500 fights a plan against stage 2's pilot; stop for the designer to watch).
 
 ## Revised 2026-11-29, after stage 3 stopped
