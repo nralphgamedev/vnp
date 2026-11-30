@@ -468,3 +468,11 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - **Objective:** a fight also counts as mostly running when more than half its second half is moving away (`mostly_running` in `objective.py`). Kept pilot rescored, 200 seeds a plan (`*_pg-wpm-screen` + `*_pg-wpm1-keep`): mostly running Dense 5 (was 2 by the whole fight), Pincer 34 (was 11); Pincer wins counted 164 of 200. Moving away by minute, Pincer: 11% at 0, 22-25% from 1:00, 29% at 5:00; Dense 11-16% to 4:00, 18-22% after.
 - Maps: none this chunk (code removal and a measure). Rejected chunks: 0.
 - **Next:** stage 5: strips of Pincer fights whose second half is mostly running, and the designer's Pincer fights at the same time.
+
+### 2026-11-29: stage 5: what holds it running late (maps)
+
+- **By asteroid amount** (kept pilot, 200 a plan): second half mostly running on Pincer sparse 26 of 65, normal 8 of 69, rich 0 of 66; Dense sparse 5 of 65, none otherwise. Those fights: median 0 drones and 58% health through the second half (others 6 drones, 85%), some at level 6 by 5:00.
+- **The designer on sparse Pincer** (11-28 12:04 and 16:37): rebuilds from 1 drone (to 23, to 10), moving away 12-14% even in the second half, including 0 drones at 19-35% health.
+- Maps: pilot Pincer s148 at 3:20 (`playtests/pilot/2026-11-29_20-13-51_seed148/strip14_requested_200s.png`): level 5, 0 drones, a pack of about 15 just behind, almost no material. Designer 16:37 at 4:56-5:01 (`stretch_296-301.6s.png`): 28% health, 3 drones, weaving among debris from their own kills beside Devourers, 3 to 6 drones in 5 s, level 14.
+- **Diagnosis:** on sparse fields material comes from kills. Withdrawing from a pack it can't escape means no kills, no debris, no drones: it stays stuck. The designer fights near the pack and harvests what it drops. Withdrawing doesn't ask whether it gains anything.
+- **Next:** a test that fails today: 0 drones, hurt, a pack hunting it, no rocks; pass when it has rebuilt drones from kills' debris. Then candidates: no withdrawing with nothing to harvest in view, or withdrawing weaker with no drones.
