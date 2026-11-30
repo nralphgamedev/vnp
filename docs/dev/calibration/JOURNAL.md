@@ -401,3 +401,15 @@ The blind rerun of `PILOT_REBUILD_PLAN.md`, on `calibration/pilot-rebuild-2` in 
 - Deleted: the 13 `tools/variants/pr2_*.txt` candidates, each replaying a rejected or superseded attempt (the kept values are in `designer_like.tres`), and `pending/goes_back_to_a_field`, which only the memory passed. All of it is in git at 7d092b5, to bring back from there rather than from weight 0.
 - Checked: six traced 2-minute fights (Pincer and Dense, seeds 1-3) identical to before; tests on 50 seeds the same counts as the last kept run, all passing; stage check passes (Arbiter 38 checks, 41 before).
 - Still stopped for the designer to watch: see the entry above.
+
+## Pilot goals
+
+Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\GameDev\vnp-pilot-goals`.
+
+### 2026-11-29: stage 1: the objective and the diagnosis (diagnosis holds)
+
+- Marker set in the worktree's git dir; the pre-push hook refuses main (checked). New `tools/calibration/objective.py` (scales are A's spreads on each plan, so a keep's A is the kept pilot) and `tools/pilot_tests/low_material.py`.
+- **Baseline,** 200 seeds a plan (`2026-11-29_18-17-42_pg-base`, both pilots; the current pilot's fights identical to milestone 2's on all 400): objective, scaled by the expert, Dense 11.07 vs 8.10, +2.98 [+2.41 +3.55] (90%); Pincer 10.04 vs 8.39, +1.65 [+1.07 +2.28]. Mostly running: Dense 3 vs 26, Pincer 13 vs 28.
+- **Diagnosis,** after 1:00 with 3 drones or fewer (designer's 5 fights a plan since 2026-11-28_11-00; the pilot's 25 recorded a plan in `*_pr2-m2-<plan>`, the same fights as now): material within beam reach Dense 57% vs 25%, **+32 [+22 +41]**; Pincer 52% vs 20%, **+32 [+21 +41]**. In sight (48): 100% vs 92% on both. Chaser within 10: Dense 42% vs 58%, Pincer 63% vs 65%. Harvesting 73% vs 36%, 65% vs 28%. Above 15 points and its interval: the diagnosis holds; the pilot sees material but doesn't go to it.
+- Maps: none this chunk; the numbers settle the stage's check, and stage 2 starts from strips.
+- **Next:** stage 2: strips of the pilot withdrawing while low with material in sight (Dense), then the withdraw-toward-material test (must fail on today's pilot), then the change.
