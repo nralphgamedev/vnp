@@ -32,7 +32,7 @@ param(
 )
 
 $project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$godot = if ($env:GODOT) { $env:GODOT } else { 'F:\GameDev\godot\bin\godot.windows.editor.x86_64.mono.console.exe' }
+$godot = if ($env:GODOT) { $env:GODOT } else { Join-Path (Split-Path -Parent $project) 'godot\bin\godot.windows.editor.x86_64.mono.console.exe' }
 if (-not (Test-Path $godot)) {
 	Write-Error "Godot not found at $godot. Set the GODOT environment variable to the editor's console executable."
 	exit 1
