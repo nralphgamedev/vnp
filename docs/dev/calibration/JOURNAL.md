@@ -564,3 +564,10 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - Rejected: sight drops a test, and the only fix that keeps the test costs badly. Route code removed. Rejected chunks: 1.
 - **Questions for the designer:** with full sight the pilot wakes a small idle group to reach a field behind it, and real fights don't punish it (sight alone level to slightly better). Keep `leaves_idle_group_alone` as it is, or allow waking a small group (its premise came from Dense's early idle-field hordes)?
 - Maps: seed 1 of the test, positions from a recording. **Next:** step 3, memory of material (code at 7d092b5), on today's sight.
+
+### 2026-11-29: step 2: sight equal to the screen (kept, at the designer's word)
+
+- The designer: seeing more should be better, a step missed from the start. `rebuilt.tres` `AwarenessRadius` 80 to 200, so its sight is the screen (corners at about 103).
+- **200 paired seeds a plan** (`*_pg-sight-iso` + `*_pg-sight-keep`, base the kept pilot `*_pg-cs-screen` + `*_pg-cs-keep`): Pincer **+0.63 [+0.18 +1.09]**, wins +7 points, alive at 3:00 +6, mostly running **−12 [−22 −3]**; Dense +0.20 [−0.32 +0.72]; no guard tripped. It passes the keep rule on its numbers.
+- `leaves_idle_group_alone` moved to `tests/pending/`: its pass relied on the pilot not seeing the field beyond the group (entry above). All other tests pass. Stage check passes.
+- **Kept.** Rejected chunks: 0. **Next:** step 3, memory of material, on full sight.
