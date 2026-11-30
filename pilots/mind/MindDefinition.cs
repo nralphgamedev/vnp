@@ -90,6 +90,13 @@ public partial class MindDefinition : Resource
 	/// <summary>How many chasers beyond what its drones can meet make it withdraw fully.</summary>
 	[Export] public float WithdrawRamp = 10f;
 
+	/// <summary>Withdrawing past material: the way it withdraws is chosen among WithdrawHeadings ways, none toward what
+	/// chases it, by how directly each gets away plus this times the share of a WithdrawLine-long line that way within
+	/// beam reach of material worth harvesting. 0 withdraws straight away, as before. The designer drags their drones
+	/// along material while chased: with 3 drones or fewer, material is within their beam's reach 52-57% of the time,
+	/// the pilot's 20-25% (pilot goals stage 1). Behaviour test: kites past material.</summary>
+	[Export] public float WithdrawPastMaterial;
+
 	/// <summary>How far from a hazard's edge it starts minding it.</summary>
 	[ExportGroup("Shapes")]
 	[Export] public float HazardClearance = 5f;
@@ -115,4 +122,10 @@ public partial class MindDefinition : Resource
 
 	/// <summary>How near, edge to edge, chasers count toward being outnumbered, as a share of the drones' engage range.</summary>
 	[Export(PropertyHint.Range, "0,4,0.01")] public float WithdrawReach = 2.4f;
+
+	/// <summary>How far ahead each way to withdraw is judged for material, in units (WithdrawPastMaterial).</summary>
+	[Export] public float WithdrawLine = 25f;
+
+	/// <summary>How many ways to withdraw it weighs (WithdrawPastMaterial).</summary>
+	[Export] public int WithdrawHeadings = 16;
 }

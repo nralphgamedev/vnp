@@ -51,6 +51,8 @@ public sealed class PilotMind
 	private NVector2 _exploreHeading;
 	// Material a path could pass within beam reach of at this decision: where each is and how near counts, edge in.
 	private readonly List<(NVector2 At, float Reach)> _nearMaterial = new();
+	// Material along the ways it could withdraw, at this decision (WithdrawPastMaterial).
+	private readonly List<(NVector2 At, float Reach)> _lineMaterial = new();
 	private NVector2 _droneMiddle;
 	// Whether the middle is its fighting drones' (WithFightingDrones).
 	private bool _fightingMiddle;
@@ -248,10 +250,65 @@ public sealed class PilotMind
 		if (away.LengthSquared() < 1e-6f)
 			return;
 		_withdrawHeading = NVector2.Normalize(away);
+		if (mind.WithdrawPastMaterial > 0f)
+			_withdrawHeading = PastMaterial(view, mind, _withdrawHeading);
 		_outnumbered = Math.Clamp(excess / mind.WithdrawRamp, 0f, 1f);
 		// Only as hurt as it is: at full health it stands and lets its drones and weapons fight a wave.
 		if (mind.WithdrawWhenHurt && view.MaxHealth > 0f)
 			_outnumbered *= Math.Clamp(1f - view.Health / view.MaxHealth, 0f, 1f);
+	}
+
+	/// <summary>The way to withdraw, among WithdrawHeadings ways none toward its chasers' middle: how directly each gets
+	/// away, plus WithdrawPastMaterial times the share of a WithdrawLine-long line that way within beam reach of material
+	/// worth harvesting and not beside idle enemies (WithdrawPastMaterial).</summary>
+	private NVector2 PastMaterial(PilotView view, MindDefinition mind, NVector2 away)
+	{
+		_lineMaterial.Clear();
+		float line = Math.Max(1f, mind.WithdrawLine);
+		foreach (PilotView.Material m in view.Materials)
+		{
+			if (WorthOf(m, view) <= 0f)
+				continue;
+			float reach = m.Radius + view.BeamRange;
+			if (NVector2.Distance(view.Position, m.Position) > line + reach)
+				continue;
+			if (mind.NearIdleWorth < 1f && NearIdle(view, m.Position, mind.IdleClearance * _droneReach))
+				continue;
+			_lineMaterial.Add((m.Position, reach));
+		}
+		if (_lineMaterial.Count == 0)
+			return away;
+		int ways = Math.Max(4, mind.WithdrawHeadings);
+		const int Samples = 12;
+		NVector2 best = away;
+		float bestScore = 1f;
+		float start = MathF.Atan2(away.Y, away.X);
+		for (int w = 0; w < ways; w++)
+		{
+			float angle = start + MathF.Tau * w / ways;
+			var heading = new NVector2(MathF.Cos(angle), MathF.Sin(angle));
+			float direct = NVector2.Dot(heading, away);
+			if (direct < 0f)
+				continue;
+			int inReach = 0;
+			for (int s = 1; s <= Samples; s++)
+			{
+				NVector2 at = view.Position + heading * (line * s / Samples);
+				foreach ((NVector2 m, float reach) in _lineMaterial)
+					if (NVector2.DistanceSquared(at, m) <= reach * reach)
+					{
+						inReach++;
+						break;
+					}
+			}
+			float score = direct + mind.WithdrawPastMaterial * inReach / Samples;
+			if (score > bestScore + 1e-6f)
+			{
+				bestScore = score;
+				best = heading;
+			}
+		}
+		return best;
 	}
 
 	/// <summary>Whether an idle enemy is within <paramref name="clearance"/> of <paramref name="point"/>, edge in.</summary>

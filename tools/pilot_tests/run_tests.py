@@ -8,8 +8,9 @@ intervals (Clopper-Pearson). A test is set up and measured by the scenario harne
     python tools/pilot_tests/run_tests.py --pilot none            # no pilot: the VNP stands still, as a control
     python tools/pilot_tests/run_tests.py --compare <earlier results .json>
 
-Results are saved in playtests/pilot/pr2-tests/ (name them with --label). With --compare, a test whose pass count
-falls below the earlier one's interval is marked DROPPED: a seed or two is noise, not a drop.
+Results are saved in playtests/pilot/pr2-tests/ (name them with --label). With --compare, each test is compared seed by seed with
+the earlier results: seeds that passed then and fail now (-) against those that failed then and pass now (+), marked
+DROPPED when the first outnumber the second beyond chance (one-sided exact binomial, 99%): a seed or two is noise.
 A rung's tests are kept at 40 of 50 seeds or more (KEEP_SHARE). GODOT can name another editor binary.
 Editor-only testing tool: nothing here is part of the game.
 """
@@ -148,9 +149,17 @@ def main():
         note = ''
         if name in earlier:
             e = earlier[name]
-            e_low, _ = interval(e['passed'], e['runs'])
-            dropped = k < math.floor(e_low * n + 1e-9) if n else True
-            note = f"{e['passed']}/{e['runs']}" + (' DROPPED' if dropped else '')
+            # Paired by seed (the pilot goals plan, Keeping a change): seeds that passed before and fail now against
+            # those that failed before and pass now; a drop when the first are more than chance allows, at 99%.
+            before_failed = set(e.get('failedSeeds', [])) | set(e.get('noResult', []))
+            now_failed = {s for s, _ in judged if s not in passed}
+            both = {s for s, _ in judged}
+            lost = len([s for s in both if s not in before_failed and s in now_failed])
+            gained = len([s for s in both if s in before_failed and s not in now_failed])
+            d = lost + gained
+            tail = sum(math.comb(d, i) for i in range(lost, d + 1)) / 2 ** d if d else 1.0
+            dropped = tail < 0.01 if n else True
+            note = f"{e['passed']}/{e['runs']}, -{lost} +{gained}" + (' DROPPED' if dropped else '')
         if failed_to_run:
             note += f'  no result on seeds {failed_to_run[:5]}'
         print(f'{name:32} {k:>3}/{n:<3}  {round(low * n):>4} to {round(high * n):<4}   {mark:5}  {note}')
