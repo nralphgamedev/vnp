@@ -27,6 +27,11 @@ This replaces stage 5's open candidates; the keep rule, tests, maps first and st
 
 - **Fresh seeds for screens** (found 2026-11-30): a kept change was chosen on its screen's seeds, so the kept pilot's fights there are a lucky draw, and later candidates screened on the same seeds look worse than they are (memory: −0.82 to −1.07 on seeds 1-100, level on 501-700). After each keep, screens and keeps move to a seed block not used to choose it; the block in use is named in the journal.
 
+**Decided 2026-11-30 (designer), after the pilot was judged satisfactory:**
+- **"Designer-like" is dropped entirely** as a target, for the pilot and its builds: the aim is the best pilot that doesn't run, judged by the objective (results and engagement). The designer's play stays a source of ideas only. (Names such as `designer_like.tres` and the Designer build are just names until renamed.)
+- **The weight search** (CMA-ES, `calibrate_pilot.py --method cmaes`) over about a dozen movement and harvesting weights, each range including its "off" value (`HarvestWeight`, `RebuildPull`, `HarvestNearness`, `InReachWeight`, `WithdrawWeight`, `WithdrawEnough`, `ChaserSideWorth`, `HazardClearance`, `HazardWeight`, `TargetStick`, `RememberedWorth`, `WithDronesWeight`, possibly `LeaveAbsorberFights` as a strength): 100 fights a plan per candidate, resumable over two or three nights, the round before's best two replayed on fresh seeds each round, and a 500-seed confirmation through the keep rule at the end.
+- **The build is tuned separately, later,** against the objective rather than fitted to the designer's picks.
+
 Then the milestone as before (500 fights a plan against stage 2's pilot; stop for the designer to watch).
 
 ## Revised 2026-11-29, after stage 3 stopped
