@@ -1,0 +1,68 @@
+{
+  "name": "leaves a Devourer fight",
+  "about": "Eight drones engaged with a Devourer beside it, rocks the other way: it must leave the fight rather than stay beside its drones while the Devourer absorbs them, losing no more than 2 drones in 15 seconds. Pincer seed 148 at 2:32: it stayed beside drones fighting a Devourer and went from 6 drones to 4.",
+  "seconds": 15,
+  "jitter": 1,
+  "drones": 8,
+  "material": [
+    {
+      "at": [
+        24,
+        0
+      ],
+      "mass": 8,
+      "asteroid": true,
+      "tag": "r1"
+    },
+    {
+      "at": [
+        28,
+        6
+      ],
+      "mass": 8,
+      "asteroid": true,
+      "tag": "r2"
+    },
+    {
+      "at": [
+        28,
+        -6
+      ],
+      "mass": 8,
+      "asteroid": true,
+      "tag": "r3"
+    },
+    {
+      "at": [
+        32,
+        0
+      ],
+      "mass": 8,
+      "asteroid": true,
+      "tag": "r4"
+    }
+  ],
+  "enemies": [
+    {
+      "type": "devourer",
+      "at": [
+        -8,
+        0
+      ],
+      "hunting": true,
+      "tag": "devourer"
+    }
+  ],
+  "pass": [
+    [
+      "dronesLost",
+      "<=",
+      2
+    ],
+    [
+      "died",
+      "==",
+      false
+    ]
+  ]
+}

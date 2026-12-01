@@ -1,0 +1,171 @@
+{
+  "name": "goes through a gap",
+  "about": "Five drones, a cluster of debris 30 away past a gap between two small goo groups, and single pieces scattered the other ways: it must go through the gap to the cluster, having its middle piece within beam reach within 15 seconds, rather than turn back and forth between scattered pieces. Pincer seed 148 at 2:32: five targets in 8 s and it never went through the gap to the debris; the designer pushes through gaps to debris.",
+  "seconds": 20,
+  "jitter": 1,
+  "drones": 5,
+  "material": [
+    {
+      "at": [
+        -30,
+        0
+      ],
+      "mass": 4,
+      "asteroid": false,
+      "tag": "c1"
+    },
+    {
+      "at": [
+        -33,
+        3
+      ],
+      "mass": 4,
+      "asteroid": false,
+      "tag": "c2"
+    },
+    {
+      "at": [
+        -33,
+        -3
+      ],
+      "mass": 4,
+      "asteroid": false,
+      "tag": "c3"
+    },
+    {
+      "at": [
+        -27,
+        3
+      ],
+      "mass": 4,
+      "asteroid": false,
+      "tag": "c4"
+    },
+    {
+      "at": [
+        -27,
+        -3
+      ],
+      "mass": 4,
+      "asteroid": false,
+      "tag": "c5"
+    },
+    {
+      "at": [
+        -36,
+        0
+      ],
+      "mass": 4,
+      "asteroid": false,
+      "tag": "c6"
+    },
+    {
+      "at": [
+        -30,
+        5
+      ],
+      "mass": 4,
+      "asteroid": false,
+      "tag": "c7"
+    },
+    {
+      "at": [
+        -30,
+        -5
+      ],
+      "mass": 4,
+      "asteroid": false,
+      "tag": "c8"
+    },
+    {
+      "at": [
+        14,
+        10
+      ],
+      "mass": 2,
+      "asteroid": false,
+      "tag": "s1"
+    },
+    {
+      "at": [
+        16,
+        -8
+      ],
+      "mass": 2,
+      "asteroid": false,
+      "tag": "s2"
+    },
+    {
+      "at": [
+        -4,
+        16
+      ],
+      "mass": 2,
+      "asteroid": false,
+      "tag": "s3"
+    },
+    {
+      "at": [
+        -2,
+        -17
+      ],
+      "mass": 2,
+      "asteroid": false,
+      "tag": "s4"
+    },
+    {
+      "at": [
+        20,
+        2
+      ],
+      "mass": 2,
+      "asteroid": false,
+      "tag": "s5"
+    },
+    {
+      "at": [
+        10,
+        -16
+      ],
+      "mass": 2,
+      "asteroid": false,
+      "tag": "s6"
+    }
+  ],
+  "enemies": [
+    {
+      "type": "basic_goo",
+      "at": [
+        -18,
+        12
+      ],
+      "hunting": true,
+      "count": 3,
+      "spread": 2,
+      "tag": "north"
+    },
+    {
+      "type": "basic_goo",
+      "at": [
+        -18,
+        -12
+      ],
+      "hunting": true,
+      "count": 3,
+      "spread": 2,
+      "tag": "south"
+    }
+  ],
+  "pass": [
+    [
+      "reachedAt.c1",
+      "<=",
+      15
+    ],
+    [
+      "died",
+      "==",
+      false
+    ]
+  ]
+}

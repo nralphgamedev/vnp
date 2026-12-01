@@ -643,3 +643,11 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 
 - The designer watched s148 at clock 2:28 (2:32): it could push through a gap to debris but turned round. Explain 2:28-2:36: five targets in 8 s, heading 315 to 113 to 225 degrees; no withdrawing. Strip 120 across (`playtests/pilot/2026-11-30_21-06-37_seed148/stretch_149-156s.png`): a debris cluster 25-40 off past a gap; it wiggles within 10 beside a Devourer its drones fight (drones 6 to 4).
 - **Next:** (1) `TargetStick`: the current target's pull counts higher, so it switches only for a clearly better one; (2) staying with fighting drones doesn't count when they fight an enemy that absorbs drones. Each with its test first. Fresh seeds 1301 on. Rejected chunks: 0.
+
+### 2026-11-30: target stickiness and leaving Devourer fights (both level, rejected); stopped for the designer
+
+- New `TargetStick` (the last target's pull counts this much more) and `LeaveAbsorberFights` (staying with fighting drones stops counting while a drone absorber is within engage reach of them); both off, traces unchanged.
+- Their tests didn't reproduce the fight: `goes_through_a_gap` passes 50/50 today (standing still 0/50), `leaves_a_devourer_fight` passes even standing still (one slow Devourer absorbs nothing in 15 s); both moved to `tests/pending/`. Departure from the plan: screened in real fights before a test that fails today, to see first whether either is worth one.
+- Fresh seeds 1301-1400, both pilots (`*_pg-ts-laf-screen`): `TargetStick` 1.25 Dense −0.16 [−1.03 +0.66], Pincer −0.29; `LeaveAbsorberFights` Dense +0.12, Pincer −0.63 [−1.48 +0.19]; no guard tripped. Rejected; in code, off. Rejected chunks: 1.
+- 100-seed screens resolve about ±0.85 on this objective now; gains like these, if real, would need 300-500 seeds to see.
+- **For the designer:** the steps approved are done. Kept this session: `HazardClearance` 3 (Pincer +1.16, Dense +0.62). Open: `WithdrawEnough` (Pincer engagement against Dense survival), engagement in the objective, how moving away is judged. Marker removed.

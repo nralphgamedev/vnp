@@ -75,6 +75,8 @@ public sealed class PilotMind
 	private int _targetId;
 	// Whether the target is remembered rather than in view (RememberMaterial), for Explain.
 	private bool _targetRemembered;
+	// Its target at the last decision (TargetStick), the one thing besides memory it keeps between decisions.
+	private int _lastTargetId;
 	private NVector2 _targetAt;
 	private float _targetReach;
 
@@ -115,6 +117,7 @@ public sealed class PilotMind
 		_view = view;
 		_droneReach = planning.DroneReach;
 		ChooseHarvestTarget(view, mind);
+		_lastTargetId = _hasTarget ? _targetId : 0;
 
 		_planner.Horizon = Math.Max(0.2f, planning.LookAheadSeconds);
 		_planner.Steps = Math.Max(4, (int)MathF.Round(_planner.Horizon / 0.1f));
@@ -136,6 +139,14 @@ public sealed class PilotMind
 		_withDronesAt = planning.DroneReach * mind.WithDronesReach;
 		_fightingMiddle = mind.WithFightingDrones;
 		DroneMiddle(view, mind.WithFightingDrones);
+		// Not beside drones fighting what absorbs them (LeaveAbsorberFights): staying there only feeds it drones.
+		if (_hasDrones && mind.LeaveAbsorberFights)
+			foreach (PilotView.Enemy e in view.Enemies)
+				if (e.AbsorbsDrones && NVector2.Distance(e.Position, _droneMiddle) - e.Radius <= planning.DroneReach)
+				{
+					_hasDrones = false;
+					break;
+				}
 		_move.SetWeight(_tWithDrones, mind.WithDronesWeight);
 		_healthShare = view.MaxHealth > 0f ? Math.Clamp(view.Health / view.MaxHealth, 0f, 1f) : 1f;
 		_inReachHealth = mind.InReachBelowHealth < 1f
@@ -249,6 +260,9 @@ public sealed class PilotMind
 				pull *= Math.Max(0f, mind.NearIdleWorth);
 			if (chased && NVector2.Dot(at - view.Position, chaserSide) > 0f)
 				pull *= Math.Max(0f, mind.ChaserSideWorth);
+			// Its target from the last decision counts higher (TargetStick), so it switches only for a clearly better one.
+			if (id == _lastTargetId)
+				pull *= Math.Max(1f, mind.TargetStick);
 			if (pull > bestPull)
 			{
 				bestPull = pull;
