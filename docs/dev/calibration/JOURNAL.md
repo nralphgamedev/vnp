@@ -608,3 +608,8 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 
 - The designer: keep memory; as built it can't sensibly cause harm, and its lack of improvement likely comes from the other settings. `RememberMaterial` on in `designer_like.tres` (one minute, reach 150, `RememberedWorth` 1). `goes_back_to_a_field` back in the suite (50/50); all tests pass, none dropped. On 200 fresh seeds it was level (entry above).
 - Traces re-saved for the new pilot. Next screens on fresh seeds 701-900.
+
+### 2026-11-30: resumed unattended by the designer: withdrawing enough
+
+- The designer watched Pincer s148 at clock 3:02 (1:58): it remembers material but doesn't loop back. Explain 1:54-2:03: a target nearly always (3 of 71 remembered), withdraw +1.0 to +2.3 against harvest −1.5 to −1.8 on every chosen path; a sideways path scores nothing for withdrawing, so it flees straight rather than arcing back.
+- **Next:** `WithdrawEnough`: a path moving away at that share of full speed or more counts as fully withdrawing, so the target's pull chooses among paths that keep the pack off and it curves back. Test first (a pack keeping pace, a remembered field behind it). Screens on fresh seeds 701-900. Rejected chunks: 0.
