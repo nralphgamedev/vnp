@@ -632,3 +632,9 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - `HazardClearance` 5 to 3: all tests pass, none dropped. **Fresh seeds 801-1000,** both pilots (`*_pg-hc3-screen`, `*_pg-hc3-keep`), 200 paired a plan: **Pincer +1.16 [+0.69 +1.61]** (beyond 99%), **Dense +0.62 [+0.09 +1.11]**; experience by 5:00 +1396 and +1265 (beyond 99%); drones at 2:00 +2.5 (Pincer); mostly running −9 and −2; harvesting (100 seeds) +3.3 [+2.0 +4.7] and +2.9 [+1.5 +4.5] points. No guard tripped.
 - **Kept.** The near-death and contact tests still pass: harm still counts the hits it foresees. Rejected chunks: 0. Next screens on fresh seeds 1001-1300.
 - **Next:** `WithdrawEnough` again, on top of this, on 300 fresh seeds.
+
+### 2026-11-30: `WithdrawEnough` on top of the new margin, 300 fresh seeds (rejected on Dense); stopped for the designer
+
+- Seeds 1001-1300, both pilots (`*_pg-we03-300`, `*_pg-we05-300`). 0.3: **Pincer +0.19** [−0.06 +0.44], harvesting +2.9 [+2.3 +3.6], second half **+5.4 [+4.3 +6.6]**; **Dense −0.64 [−1.05 −0.24]** (beyond 99%), alive at 3:00 −3.7 points (tripped), mostly running +9, harvesting +1.3, second half +2.3. 0.5: Pincer +0.11, second half +4.1 [+2.9 +5.3]; Dense −0.65 (beyond 99%), alive at 3:00 −4 points and mostly running +10 (both tripped).
+- On Dense, looping back costs survival whatever the strength; on Pincer it adds harvesting with level results. Rejected by the rule; code off. Rejected chunks: 2.
+- **For the designer:** (1) Take `WithdrawEnough` on Pincer's terms (more engagement there), at some cost in Dense survival, or leave it? A per-plan setting isn't possible today (the pilot doesn't know the plan, and a player wouldn't). (2) The earlier questions on how moving away is judged and whether engagement should be in the objective still stand. Marker removed.
