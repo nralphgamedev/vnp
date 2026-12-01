@@ -625,3 +625,10 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 
 - The designer watched s148 with `pg_we03` at clock 3:52 (1:08): it doesn't go for harvesting though it could manoeuvre round enemies. Explain and a 120-across strip (`playtests/pilot/2026-11-30_19-49-23_seed148/stretch_64-71s.png`): 99% health, withdraw about 0, a debris field 25-40 off from its Shockwave's kills; it hangs among a few Quillers and Spikers; chosen paths take hazard −1.0 to −1.8 and harvest −0.8 to −1.8: paths to the debris cost more in hazard closeness (quills crossing) than harvesting pulls (at most about 1.9 with few drones).
 - **Next:** `HazardWeight` 2 to 1, `HazardClearance` 5 to 3 (harm still counts hits it foresees); then `WithdrawEnough` on 300 fresh seeds. Screens on fresh seeds 801-900. Rejected chunks: 0.
+
+### 2026-11-30: the hazard margin: `HazardClearance` 3 (kept)
+
+- `HazardWeight` 1: rebuild test 48 to 7, near death 46 to 9, keeps off contact 46 to 35 (all dropped): careless; rejected.
+- `HazardClearance` 5 to 3: all tests pass, none dropped. **Fresh seeds 801-1000,** both pilots (`*_pg-hc3-screen`, `*_pg-hc3-keep`), 200 paired a plan: **Pincer +1.16 [+0.69 +1.61]** (beyond 99%), **Dense +0.62 [+0.09 +1.11]**; experience by 5:00 +1396 and +1265 (beyond 99%); drones at 2:00 +2.5 (Pincer); mostly running −9 and −2; harvesting (100 seeds) +3.3 [+2.0 +4.7] and +2.9 [+1.5 +4.5] points. No guard tripped.
+- **Kept.** The near-death and contact tests still pass: harm still counts the hits it foresees. Rejected chunks: 0. Next screens on fresh seeds 1001-1300.
+- **Next:** `WithdrawEnough` again, on top of this, on 300 fresh seeds.

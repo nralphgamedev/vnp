@@ -24,6 +24,6 @@ InReachWeight = 1.0
 InReachBelowHealth = 0.4
 WithDronesWeight = 2.0
 WithFightingDrones = true
-HazardClearance = 5.0
+HazardClearance = 3.0
 HarvestNearness = 10.0
 HoldWithinBeam = 0.6
