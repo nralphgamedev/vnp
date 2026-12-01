@@ -661,3 +661,9 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - **Next:** a fresh baseline for this pilot under the new rules, seeds 1401-1600.
 - **Baseline under the new rules,** seeds 1401-1600, 200 a plan (`*_pg-base-1130`): Pincer wins 95%, alive at 3:00 98.5%, mostly running 3 of 200, harvesting 50.8%, moving away 10.3%, kiting toward material 6.4%; Dense wins 85.5%, alive 95%, mostly running 1 of 200, harvesting 50.7%, moving away 6.1%, kiting 5.2%. (At this run's start, Pincer: 34 of 200 mostly running, moving away 22-24%.)
 - The designer watched Pincer s148: "it isn't perfect but it is satisfactory".
+
+### 2026-11-30: the weight search built
+
+- `tools/calibration/search_cmaes.py`, run as `calibrate_pilot.py --method cmaes --name NAME`: CMA-ES (pycma 4.6) over 12 weights (`HarvestWeight`, `RebuildPull`, `HarvestNearness`, `InReachWeight`, `WithdrawWeight`, `WithdrawEnough`, `ChaserSideWorth`, `HazardClearance`, `HazardWeight`, `TargetStick`, `RememberedWorth`, `WithDronesWeight`), each on 0-1 mapped to a range holding its "off" value, starting from the pilot now. Each round: 11 weight sets, the base and the two best so far (replays) play a fresh 100-seed block a plan, from seed 2001; score = mean over both plans of the paired objective difference against the base. Best chosen by average over its rounds. State saved each round (`playtests/calibration/cmaes_<name>/`, with `log.md`); `--status`; `--confirm` plays the best on 500 fresh seeds a plan. Nothing written to the pilot.
+- `LeaveAbsorberFights` left out (a switch, not a weight). Smoke test (2 rounds, 3 sets, 3 seeds): batches, scores, replays, save and resume all work; state deleted.
+- A full round is 14 variants × 200 fights, about 33 minutes: about 15 rounds a night.

@@ -26,6 +26,8 @@ How it works:
 - **The log:** every candidate and decision goes to playtests/calibration/<start time>.md as it happens, so a
   run cut off partway still says what it found. It doesn't commit: whoever runs it does, after reading the log.
 
+--method cmaes runs the pilot goals plan's weight search instead (tools/calibration/search_cmaes.py; its options).
+
 Editor-only testing tool: nothing here is part of the game.
 """
 import argparse
@@ -242,6 +244,12 @@ def shortfall(logs, cap):
 
 
 def main():
+    # The pilot goals plan's weight search lives in its own module (search_cmaes.py): --method cmaes hands it the rest.
+    if '--method' in sys.argv:
+        i = sys.argv.index('--method')
+        if i + 1 < len(sys.argv) and sys.argv[i + 1] == 'cmaes':
+            import search_cmaes
+            return search_cmaes.main(sys.argv[1:i] + sys.argv[i + 2:])
     parser = argparse.ArgumentParser(description='Search a pilot\'s settings to play more like the designer, or as well as possible.')
     parser.add_argument('--pilot', default='expert')
     parser.add_argument('--build', default='designer')
