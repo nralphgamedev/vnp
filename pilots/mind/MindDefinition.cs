@@ -110,6 +110,13 @@ public partial class MindDefinition : Resource
 	/// <summary>How many chasers each of its drones can meet before it counts as outnumbered.</summary>
 	[Export] public float ChasersPerDrone = 1f;
 
+	/// <summary>Withdrawing enough: a path that gets away at this share of full speed or more counts as fully withdrawing,
+	/// so among the paths that keep the pack off, harvesting chooses, and it can curve back round to material instead of
+	/// fleeing straight; 0 counts straight away best, as before. Pincer seed 148 at 1:58: it remembered material behind
+	/// the pack, but a sideways path scored nothing for withdrawing, so it never looped back. Behaviour test: loops back
+	/// to a field.</summary>
+	[Export(PropertyHint.Range, "0,1,0.01")] public float WithdrawEnough;
+
 	/// <summary>How many chasers beyond what its drones can meet make it withdraw fully.</summary>
 	[Export] public float WithdrawRamp = 10f;
 

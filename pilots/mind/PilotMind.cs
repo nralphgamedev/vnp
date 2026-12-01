@@ -47,6 +47,8 @@ public sealed class PilotMind
 	private float _outnumbered;
 	public float Outnumbering => _outnumbered;
 	private NVector2 _withdrawHeading;
+	// The share of full speed away that counts as fully withdrawing (WithdrawEnough), at this decision.
+	private float _withdrawEnough;
 	// The way it explores at this decision, with no material in view: on the way it is going, or out from the gateway.
 	private NVector2 _exploreHeading;
 	// Material a path could pass within beam reach of at this decision: where each is and how near counts, edge in.
@@ -95,7 +97,7 @@ public sealed class PilotMind
 		// Withdrawing when outnumbered: away from what chases it, by how far its chasers outnumber its drones, so a
 		// bad start doesn't become a horde (they lose interest once far enough off).
 		_tWithdraw = _move.AddTerm("withdraw", p => _outnumbered <= 0f ? 0f
-			: _outnumbered * NVector2.Dot(_planner.End(p) - _planner.Start.Position, _withdrawHeading) / _planner.MaxTravel);
+			: _outnumbered * WithdrawTerm(p));
 		// Exploring: with no material in view, going on to find some rather than sitting idle, as the designer does.
 		_tExplore = _move.AddTerm("explore", p => _hasTarget ? 0f
 			: NVector2.Dot(_planner.End(p) - _planner.Start.Position, _exploreHeading) / _planner.MaxTravel);
@@ -143,6 +145,7 @@ public sealed class PilotMind
 		_exploreHeading = ExploreHeading(view);
 		_move.SetWeight(_tExplore, mind.ExploreWeight);
 		Outnumbered(view, mind, planning.DroneReach * mind.WithdrawReach);
+		_withdrawEnough = mind.WithdrawEnough;
 		_move.SetWeight(_tWithdraw, mind.WithdrawWeight);
 		int best = _move.Choose(_planner.Count);
 		// With nothing to gain by moving, it stays put, rather than taking whichever path happens to come first.
@@ -394,6 +397,15 @@ public sealed class PilotMind
 			}
 		}
 		return best;
+	}
+
+	/// <summary>How far a path takes it away along the way to withdraw, as a share of the farthest it could go; with
+	/// WithdrawEnough, as a share of that much, at most 1, so every path that gets away fast enough counts the same and
+	/// harvesting chooses among them.</summary>
+	private float WithdrawTerm(int p)
+	{
+		float away = NVector2.Dot(_planner.End(p) - _planner.Start.Position, _withdrawHeading) / _planner.MaxTravel;
+		return _withdrawEnough > 0f ? Math.Clamp(away / _withdrawEnough, -1f, 1f) : away;
 	}
 
 	/// <summary>Whether an idle enemy is within <paramref name="clearance"/> of <paramref name="point"/>, edge in.</summary>
