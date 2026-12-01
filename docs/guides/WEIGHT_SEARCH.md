@@ -1,6 +1,6 @@
 # The weight search: how to run it and read it
 
-The weight search tunes the rebuilt pilot's weights by playing many fights overnight, with no Claude session. It never changes the pilot by itself: you run it, confirm what it found, and the result is kept only after the usual checks.
+The weight search tunes the pilot's weights (skill level `ceiling`) by playing many fights overnight, with no Claude session. It never changes the pilot by itself: you run it, confirm what it found, and the result is kept only after the usual checks.
 
 Run every command from the worktree, `H:\GameDev\vnp-pilot-goals`, in PowerShell.
 
@@ -74,7 +74,7 @@ There is one block a plan. **A** is the pilot as it is; **B** is the search's be
 
 ## How it works, briefly
 
-- **What it tunes:** twelve weights of the rebuilt pilot (`pilots/mind/designer_like.tres`), each within a range that includes the value turning that behaviour off, so the search can drop a behaviour as well as tune it. The list is `DIMENSIONS` in `tools/calibration/search_cmaes.py`.
+- **What it tunes:** twelve weights of the pilot (`pilots/mind/ceiling.tres`), each within a range that includes the value turning that behaviour off, so the search can drop a behaviour as well as tune it. The list is `DIMENSIONS` in `tools/calibration/search_cmaes.py`.
 - **How it searches (CMA-ES):** each round it proposes 11 weight sets spread around its current best guess. All of them, the pilot as it is and the two best sets so far play the same 100 seeds a plan, on seeds no earlier round used. It then moves and reshapes its spread toward the sets that scored better, and saves everything.
 - **The score:** `tools/calibration/objective.py`, comparing each set with the pilot as it is fight by fight on the same seeds.
 - **Why confirm on fresh seeds:** choosing the best of many sets on their own seeds favours lucky ones, so their scores run high. 500 fresh seeds a plan show the true gain. Night 1's best scored +1.37 in the search and confirmed at +1.19 (Dense) and +1.57 (Pincer).

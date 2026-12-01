@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_script")
-Id = "designer_like"
+Id = "ceiling"
 HarmWeight = 10.0
 HazardWeight = 3.84
 DroneDangerWeight = 1.0

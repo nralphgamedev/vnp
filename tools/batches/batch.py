@@ -129,8 +129,8 @@ def main():
     parser.add_argument('--seeds', type=int, help='seeds per combination, in place of the size')
     parser.add_argument('--first-seed', type=int, default=1,
                         help='the first seed (default 1); calibration confirms a result on a second, separate set')
-    parser.add_argument('--pilots', default='expert', help='skill levels, comma-separated (default: expert, the one kept '
-                        'calibrated; average and novice have older settings)')
+    parser.add_argument('--pilots', default='ceiling', help='skill levels, comma-separated (default: ceiling, the only one: '
+                        'the pilot tuned by the weight search)')
     parser.add_argument('--builds', default='greedy,random', help='builds, comma-separated (default: greedy,random)')
     parser.add_argument('--weapons', default='random',
                         help='starting VNP Weapons, comma-separated, "all", "default" for the game\'s own, or '

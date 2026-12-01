@@ -57,9 +57,9 @@ Run by the check-stage skill with `--full`, just before every push (before every
 
 | Test | What it is | What it guards | Fails the check |
 |---|---|---|---|
-| Stress | A Rich field, a full swarm of Beam drones, Orbital Shards with extra shards and Mine Layer for effects, eight groups of every enemy type plus six more of Goos, and an invulnerable expert pilot, for a minute; once with `perf=plain` and once with `perf=detail` | a heavy early crowd with every effect on | yes |
-| Late fight | An invulnerable expert on a Rich field, played to 6:00 fast forwarded, then 6:00 to 7:00 measured with recording on, `perf=detail` and `profile=yes` | costs that grow over a long fight: escalation's crowds, and anything that piles up as the VNP explores | yes |
-| Tenfold crowd | 360 groups of each enemy type, about 2,500 enemies, around an invulnerable expert for 30 seconds, `perf=detail` and `profile=yes`; only with `--full --crowd` | progress toward much larger crowds | no, reported only |
+| Stress | A Rich field, a full swarm of Beam drones, Orbital Shards with extra shards and Mine Layer for effects, eight groups of every enemy type plus six more of Goos, and the invulnerable ceiling pilot, for a minute; once with `perf=plain` and once with `perf=detail` | a heavy early crowd with every effect on | yes |
+| Late fight | The invulnerable ceiling pilot on a Rich field, played to 6:00 fast forwarded, then 6:00 to 7:00 measured with recording on, `perf=detail` and `profile=yes` | costs that grow over a long fight: escalation's crowds, and anything that piles up as the VNP explores | yes |
+| Tenfold crowd | 360 groups of each enemy type, about 2,500 enemies, around the invulnerable ceiling pilot for 30 seconds, `perf=detail` and `profile=yes`; only with `--full --crowd` | progress toward much larger crowds | no, reported only |
 
 **Explaining a failure:** each test's whole output is saved with the rest of the check's, in `playtests/checks/`. While a test runs, the stage check samples which other programs are using the CPU (`sample_processes.ps1`, every half second, at idle priority). Afterwards `perf_context.py` matches each slow frame against those samples and its garbage collection, and gives a verdict: the game's own allocations, another program, or still unknown. Each failure adds a line to `playtests/checks/perf_failures.txt`. Added at the designer's request, after several `--full` runs failed on a few slow frames that one more run didn't repeat.
 

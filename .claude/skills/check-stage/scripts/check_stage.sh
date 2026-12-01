@@ -151,7 +151,7 @@ run_scenario headless spawn=all:2 invulnerable frames=1800 report=600 seed=1 log
 # difference means something outside the seed changes how a fight plays. Past causes: the camera shake and the
 # window size moving where enemies spawn. One copy writes a fight log, which also runs the run review's
 # detectors, so anything the log or a detector does that changes the fight is caught too.
-repeat_args=(seed=7 pilot=average build=greedy frames=5400 report=100000 trace=30)
+repeat_args=(seed=7 pilot=ceiling build=greedy frames=5400 report=100000 trace=30)
 run_scenario headless "${repeat_args[@]}" log=none | grep "^TRACE" > "$work/repeat_a.txt" &
 run_scenario headless "${repeat_args[@]}" log=res://playtests/check_repeat | grep "^TRACE" > "$work/repeat_b.txt" &
 
@@ -159,7 +159,7 @@ run_scenario headless "${repeat_args[@]}" log=res://playtests/check_repeat | gre
 # fight that ends leaves the most garbage for .NET to clean up, and quitting once crashed with it (see
 # ShutdownCleanup.cs). Exit code 0 is a clean quit; 139 was that crash.
 ( timeout 600 "$GODOT" --headless --path . --fixed-fps 60 res://scripts/cheats/scenario.tscn -- \
-	seed=3 pilot=average build=greedy frames=14400 report=100000 log=none > "$work/exit.txt" 2>&1
+	seed=3 pilot=ceiling build=greedy frames=14400 report=100000 log=none > "$work/exit.txt" 2>&1
   echo $? > "$work/exit_code.txt" ) &
 
 # The quick batch: a few short pilot fights through the batch command. It skips its own build, since the
@@ -298,10 +298,10 @@ if [ $full -eq 1 ]; then
 	echo "== Performance requirement (just before each push; opens a window)"
 	# The stress case for CLAUDE.md's performance requirement: a Rich field, a full swarm of Beam drones, Orbital
 	# Shards with extra shards and Mine Layer for effects, eight groups of every enemy type plus six more of Goos,
-	# and an expert pilot flying, kept alive, for a minute of fight, in a window with vsync off (perf=). plain judges
+	# and the ceiling pilot flying, kept alive, for a minute of fight, in a window with vsync off (perf=). plain judges
 	# the frame budget and hitches on clock time with nothing extra measuring; detail adds the logic budget and
 	# shows where the time goes. Frames run uncapped, so each takes a few seconds.
-	stress=(pilot=expert build=greedy seed=4 asteroids=rich weapon=orbital_shards drone_weapon=beam
+	stress=(pilot=ceiling build=greedy seed=4 asteroids=rich weapon=orbital_shards drone_weapon=beam
 		take=orbital_shards_count,orbital_shards_count,orbital_shards_area,mine_layer,drone_cap,drone_cap
 		spawn=all:8 spawn=basic_goo:6 drones=40 invulnerable maxtime=60 mute=yes log=none close=yes)
 	for mode in plain detail; do
@@ -315,11 +315,11 @@ if [ $full -eq 1 ]; then
 		fi
 	done
 
-	# The late fight: an invulnerable expert plays a Rich field to 6:00, fast forwarded (perfstart=), then a
+	# The late fight: an invulnerable ceiling pilot plays a Rich field to 6:00, fast forwarded (perfstart=), then a
 	# minute of escalated fight is measured, with recording on as in the designer's fights. It catches costs
 	# that grow over a long fight, such as asteroids piling up as the VNP explores, which the stress minute
 	# doesn't reach. About 100 seconds.
-	late=(pilot=expert build=designer seed=8 asteroids=rich weapon=orbital_shards drone_weapon=beam invulnerable
+	late=(pilot=ceiling build=designer seed=8 asteroids=rich weapon=orbital_shards drone_weapon=beam invulnerable
 		maxtime=420 perfstart=360 record=yes perf=detail profile=yes mute=yes log=none close=yes)
 	perf_test late "${late[@]}"
 	echo "$perf_out" | grep -E "^PERF|^PROFILE"
@@ -338,7 +338,7 @@ if [ $crowd -eq 1 ]; then
 	# designer's "full Vampire Survivors"). It doesn't meet the logic budget yet and doesn't fail the check; it shows
 	# progress until it becomes a requirement. Only with --crowd, at the designer's choice: it took 40% of --full's
 	# time and can never fail it, so it runs when performance work is under way.
-	crowd_args=(pilot=expert build=greedy seed=4 asteroids=rich weapon=orbital_shards drone_weapon=beam spawn=all:360
+	crowd_args=(pilot=ceiling build=greedy seed=4 asteroids=rich weapon=orbital_shards drone_weapon=beam spawn=all:360
 		drones=40 invulnerable maxtime=30 perf=detail profile=yes mute=yes log=none close=yes)
 	perf_out="$(run_scenario window "${crowd_args[@]}")"
 	alive="$(echo "$perf_out" | grep -E "^t [0-9.]+s" | tail -1 | grep -oE "enemies [0-9]+" | awk '{print $2}')"

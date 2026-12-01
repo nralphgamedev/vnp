@@ -7,7 +7,7 @@ Builds the game, then runs one scenario fight and prints what happens. It runs h
 given, so add -Window to watch it. Every argument after the switches goes to the harness; ScenarioRunner.cs
 lists them all. The most useful:
 
-  pilot=average          a pilot flies the VNP: novice, average or expert (pilots/skill_levels/)
+  pilot=ceiling          a pilot flies the VNP: ceiling, the only skill level (pilots/skill_levels/)
   build=greedy           its build (pilots/builds/): greedy, random, designer, drone_swarm, weapon_focus,
                          area or tank
   variant=NAME           apply a tuning variant from tools/variants/, such as gentle_levels
@@ -29,15 +29,15 @@ lists them all. The most useful:
 Editor-only testing tool: nothing here is part of the game.
 
 .EXAMPLE
-.\tools\scenario.cmd -Window pilot=average build=greedy frames=20000
+.\tools\scenario.cmd -Window pilot=ceiling build=greedy frames=20000
 
 .EXAMPLE
-.\tools\scenario.cmd pilot=average build=random seed=3 frames=20000 report=1800
+.\tools\scenario.cmd pilot=ceiling build=random seed=3 frames=20000 report=1800
 #>
 param(
 	# Show the fight in a window, at normal speed, instead of running it headless.
 	[switch]$Window,
-	# Arguments for the harness, such as pilot=average seed=3.
+	# Arguments for the harness, such as pilot=ceiling seed=3.
 	[Parameter(ValueFromRemainingArguments = $true)]
 	[string[]]$ScenarioArgs
 )

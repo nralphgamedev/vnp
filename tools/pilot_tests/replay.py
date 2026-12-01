@@ -53,7 +53,7 @@ def share(k, n):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('groups', nargs='+', help='recordings: files, folders, globs, or designer[:plan]')
-    parser.add_argument('--pilot', default='rebuilt')
+    parser.add_argument('--pilot', default='ceiling')
     parser.add_argument('--values', default='yes', choices=['yes', 'no'])
     parser.add_argument('--variant', default='', help='a tuning variant from tools/variants/, such as a candidate weight')
     parser.add_argument('--since', help='with designer: only fights from this YYYY-MM-DD_HH-MM on')

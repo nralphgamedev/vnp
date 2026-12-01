@@ -59,7 +59,7 @@ public partial class Replay : Node
 			GD.PrintErr($"REPLAY ERROR: tuning variant {variant} couldn't be applied");
 			return 2;
 		}
-		string pilotId = args.GetValueOrDefault("pilot", "rebuilt");
+		string pilotId = args.GetValueOrDefault("pilot", "ceiling");
 		var skill = GD.Load<PilotDefinition>($"res://pilots/skill_levels/{pilotId}.tres");
 		if (skill?.Mind == null)
 		{

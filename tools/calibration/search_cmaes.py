@@ -42,7 +42,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import objective  # noqa: E402
 
-MIND = 'pilots/mind/designer_like.tres'
+MIND = 'pilots/mind/ceiling.tres'
 # Name, low, high, default when the mind file doesn't set it. Each range holds the value that turns it off.
 DIMENSIONS = [
     ('HarvestWeight', 0.25, 3.0, 1.0),
@@ -90,7 +90,7 @@ def write_variant(name, values):
 
 def play(variants, first_seed, seeds, label):
     """Plays the variants (and base) on both plans; returns the batch folder."""
-    cmd = [sys.executable, os.path.join(ROOT, 'tools', 'batches', 'batch.py'), '--pilots', 'rebuilt', '--builds',
+    cmd = [sys.executable, os.path.join(ROOT, 'tools', 'batches', 'batch.py'), '--pilots', 'ceiling', '--builds',
            'designer', '--plans', ','.join(PLANS), '--cap', '480', '--seeds', str(seeds), '--first-seed',
            str(first_seed), '--variants', ','.join(['base'] + variants), '--name', label, '--no-report']
     out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace').stdout
@@ -241,7 +241,7 @@ class Search:
         state['next_seed'] = first + 500
         self.save(state)
         out = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'calibration', 'objective.py'),
-                              f'{folder}@rebuilt@base', f'{folder}@rebuilt@{name}'], capture_output=True, text=True,
+                              f'{folder}@ceiling@base', f'{folder}@ceiling@{name}'], capture_output=True, text=True,
                              encoding='utf-8', errors='replace').stdout
         self.log('```\n' + out.strip() + '\n```')
 

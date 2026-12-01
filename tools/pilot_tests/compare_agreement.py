@@ -37,7 +37,7 @@ def main():
     parser.add_argument('a')
     parser.add_argument('b')
     parser.add_argument('groups', nargs='+')
-    parser.add_argument('--pilot', default='rebuilt')
+    parser.add_argument('--pilot', default='ceiling')
     parser.add_argument('--since')
     args = parser.parse_args()
     rng = random.Random(1)

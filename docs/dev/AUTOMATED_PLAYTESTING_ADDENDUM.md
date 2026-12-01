@@ -37,7 +37,7 @@ An entry belongs here only if, without it, the AI would do something differently
 
 ## Batches and reports
 
-- **Running:** `tools\batch.cmd` (`tools/batches/batch.py`), every combination of `--pilots`, `--builds`, `--weapons`, `--drone-weapons`, `--asteroids`, `--plans` and `--variants` on seeds from `--first-seed`. Weapons default to random by seed; pilots default to the expert, the one level kept calibrated. `--no-build` is for callers that just built the game.
+- **Running:** `tools\batch.cmd` (`tools/batches/batch.py`), every combination of `--pilots`, `--builds`, `--weapons`, `--drone-weapons`, `--asteroids`, `--plans` and `--variants` on seeds from `--first-seed`. Weapons default to random by seed; pilots default to `ceiling`, the only skill level. `--no-build` is for callers that just built the game.
 - **Layout:** each batch gets a folder in `playtests/batches/` with `batch.json`, `logs/`, `output/`, `report.md` and `report.html` (the same content with charts, built from `report.md`). `tools/` is grouped by job; `tools/README.md` lists it.
 - **Tuning variants:** a text file in `tools/variants/`, one change per line, by tuning file and value or by any `.tres` path; applied in memory, folded into the tuning fingerprint, and able to change any `.tres`, pilots included. The fingerprint leaves the pilots' own files out, so calibrating pilots doesn't make the designer's fights look like other tuning.
 - **Report sections beyond the spec:** By plan, By asteroid amount, Pilots compared, Build paths (`tools/batches/build_paths.py`: each fight's build shape from the order of its level-up picks, Drone Weapon time, damage by minute; its cutoffs are constants there), Fights worth watching (best and worst per combination, with replay commands), and the run review's Review section.
@@ -63,7 +63,7 @@ The planning pilot keeps the first pilot's judgements, each tuned while watching
 
 ## Pilots: skill levels, builds and weapon profiles
 
-- **Skill levels:** novice, average and expert, and the ceiling pilot. Only the expert is calibrated; average and novice keep older settings until skill levels matter, such as for rival VNPs.
+- **Skill levels:** one, `ceiling`, the pilot tuned by the weight search (the designer, 2026-12-01; PILOT_ADDENDUM.md). The novice, average and expert levels went with the older planning pilot they flew; lower levels, such as for rival VNPs, would be made from `ceiling` when skill levels matter.
 - **Builds:** Random, Greedy (favours what it has and new weapons, so it takes no harvesting upgrades, by design), Drone swarm, Weapon focus, Area, Tank, and Designer, fitted to the designer's picks by `calibrate_build.py`.
 - **Weapon profiles:** `WeaponPilotProfile` in each weapon's folder: a distance as a fraction of the weapon's reach as upgrades change it (`RangeFraction`; Mine Layer keeps a fixed `PreferredDistance`), keeping moving and leading chasers, blended by how invested the pilot is in each weapon. Why distances follow reach: the designer keeps more distance the more range a weapon has.
 

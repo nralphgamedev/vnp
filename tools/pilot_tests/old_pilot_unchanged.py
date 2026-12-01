@@ -1,13 +1,13 @@
 """
-Checks that the old pilot's fights haven't changed while the rebuilt one is built beside it
-(docs/dev/calibration/PILOT_REBUILD_PLAN.md): the expert on five seeds of Pincer for two minutes, traced every
-second, against traces saved before the rebuild started.
+Checks that the pilot flies exactly as it did when its traces were saved: five seeds of Pincer for two minutes, traced
+every second. Use it when a change shouldn't alter the pilot's fights (a refactor, a new setting left off): save before,
+compare after. (Its name is from the pilot rebuild, when it guarded the old pilot.)
 
-    python tools/pilot_tests/old_pilot_unchanged.py          # compare with the saved traces
     python tools/pilot_tests/old_pilot_unchanged.py --save   # save the traces to compare with
-    python tools/pilot_tests/old_pilot_unchanged.py --pilot rebuilt [--save]   # another skill level, its own traces
+    python tools/pilot_tests/old_pilot_unchanged.py          # compare with the saved traces
+    python tools/pilot_tests/old_pilot_unchanged.py --pilot NAME [--save]   # another skill level (default: ceiling)
 
-The traces are kept in playtests/pilot/pr2-old-pilot-traces/. GODOT can name another editor binary.
+The traces are kept in playtests/pilot/pg-<skill level>-traces/. GODOT can name another editor binary.
 Editor-only testing tool: nothing here is part of the game.
 """
 import os
@@ -17,12 +17,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GODOT = os.environ.get('GODOT', os.path.join(os.path.dirname(ROOT), 'godot', 'bin', 'godot.windows.editor.x86_64.mono.console.exe'))
-SAVED = os.path.join(ROOT, 'playtests', 'pilot', 'pr2-old-pilot-traces')
 SEEDS = [1, 2, 3, 4, 5]
-# --pilot NAME traces another skill level, such as rebuilt while goals are built beside it (PILOT_GOALS_PLAN.md).
-PILOT = sys.argv[sys.argv.index('--pilot') + 1] if '--pilot' in sys.argv else 'expert'
-if PILOT != 'expert':
-    SAVED = os.path.join(ROOT, 'playtests', 'pilot', f'pg-{PILOT}-traces')
+PILOT = sys.argv[sys.argv.index('--pilot') + 1] if '--pilot' in sys.argv else 'ceiling'
+SAVED = os.path.join(ROOT, 'playtests', 'pilot', f'pg-{PILOT}-traces')
 
 
 def trace(seed):
@@ -61,7 +58,7 @@ def main():
             first = next((i for i, (a, b) in enumerate(zip(lines, saved)) if a != b), min(len(lines), len(saved)))
             print(f'seed {seed}: CHANGED from line {first + 1}')
             changed += 1
-    print('OLD PILOT: unchanged' if changed == 0 else f'OLD PILOT: {changed} of {len(SEEDS)} seeds changed')
+    print('PILOT: unchanged' if changed == 0 else f'PILOT: {changed} of {len(SEEDS)} seeds changed')
     return 1 if changed else 0
 
 

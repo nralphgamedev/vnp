@@ -111,7 +111,7 @@ def run_one(test_path, seconds, seed, pilot, variant=None, harness=()):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('tests', nargs='*', help='test names (files in tools/pilot_tests/tests/), default all')
-    parser.add_argument('--pilot', default='rebuilt', help='skill level, or none for a VNP that stands still')
+    parser.add_argument('--pilot', default='ceiling', help='skill level, or none for a VNP that stands still')
     parser.add_argument('--seeds', type=int, default=50)
     parser.add_argument('--parallel', type=int, default=max(1, (os.cpu_count() or 2) - 1))
     parser.add_argument('--label', default='')
