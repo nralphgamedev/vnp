@@ -651,3 +651,13 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - Fresh seeds 1301-1400, both pilots (`*_pg-ts-laf-screen`): `TargetStick` 1.25 Dense −0.16 [−1.03 +0.66], Pincer −0.29; `LeaveAbsorberFights` Dense +0.12, Pincer −0.63 [−1.48 +0.19]; no guard tripped. Rejected; in code, off. Rejected chunks: 1.
 - 100-seed screens resolve about ±0.85 on this objective now; gains like these, if real, would need 300-500 seeds to see.
 - **For the designer:** the steps approved are done. Kept this session: `HazardClearance` 3 (Pincer +1.16, Dense +0.62). Open: `WithdrawEnough` (Pincer engagement against Dense survival), engagement in the objective, how moving away is judged. Marker removed.
+
+### 2026-11-30: the designer's answers: `WithdrawEnough` kept, engagement in the objective, kiting toward material isn't running
+
+- **`WithdrawEnough` 0.3 on** (the designer: keep, for Pincer's engagement at some cost in Dense survival). `loops_back_to_a_field` back in the suite (50/50).
+- **The run review:** new activity `KitingToMaterial` (last, so older logs read the same): moving away at `MovingAwaySpeed` or more that also closes on material within `KitingMaterialReach` (40) at `KitingTowardSpeed` (0.3) of its move speed or more. It isn't moving away, so `objective.py`'s running counts and `compare_variants.py` no longer count it. Maps draw it teal. The designer's earlier logs have no such activity, so their moving-away shares aren't comparable with new pilot logs.
+- **The objective:** a seventh part, `harvest`, the share of the fight spent harvesting (the run review's judgement), scaled by its spread like the rest.
+- All tests pass; full stage check passes (one run before reported one problem, not repeated, none named in its summary). Traces re-saved.
+- **Next:** a fresh baseline for this pilot under the new rules, seeds 1401-1600.
+- **Baseline under the new rules,** seeds 1401-1600, 200 a plan (`*_pg-base-1130`): Pincer wins 95%, alive at 3:00 98.5%, mostly running 3 of 200, harvesting 50.8%, moving away 10.3%, kiting toward material 6.4%; Dense wins 85.5%, alive 95%, mostly running 1 of 200, harvesting 50.7%, moving away 6.1%, kiting 5.2%. (At this run's start, Pincer: 34 of 200 mostly running, moving away 22-24%.)
+- The designer watched Pincer s148: "it isn't perfect but it is satisfactory".

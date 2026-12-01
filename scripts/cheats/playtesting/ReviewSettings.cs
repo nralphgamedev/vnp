@@ -99,6 +99,11 @@ public partial class ReviewSettings : Resource
 	/// away from that enemy at MovingAwaySpeed or more.</summary>
 	[Export] public float FightReach = 15f;
 	[Export] public float MovingAwaySpeed = 0.5f;
+	/// <summary>Moving away that also closes on material within KitingMaterialReach, at KitingTowardSpeed of its move speed
+	/// or more, counts as kiting toward material, not moving away: the designer, 2026-11-30, "kiting back toward material
+	/// should not count as running". 0 turns it off. Fights logged before it have no such activity.</summary>
+	[Export] public float KitingMaterialReach = 40f;
+	[Export] public float KitingTowardSpeed = 0.3f;
 	/// <summary>A strip map's pictures: StripSpacing seconds apart, StripBefore of them before the moment and
 	/// StripAfter after, each showing StripView units across around the VNP.</summary>
 	[Export] public float StripSpacing = 1f;

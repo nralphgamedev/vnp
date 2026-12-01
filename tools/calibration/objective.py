@@ -8,8 +8,8 @@ A and B are groups of fights: a batch folder, optionally narrowed as FOLDER@pilo
 variant); several folders pooled with "+" (FOLDER1+FOLDER2@pilot), or each
 narrowed on its own (FOLDER1@pilot@a+FOLDER2@pilot@b). With B, each plan's fights are paired by seed.
 
-Each fight's parts: a win (kill target reached), alive at 3:00, experience by 5:00 (the dead keeping theirs), and drones at
-2:00, 3:00 and 4:00 (0 once dead). A fight spent mostly running (more than half its time moving away, as the run review
+Each fight's parts: a win (kill target reached), alive at 3:00, experience by 5:00 (the dead keeping theirs), drones at
+2:00, 3:00 and 4:00 (0 once dead), and the share of the fight spent harvesting (engagement; the designer, 2026-11-30). A fight spent mostly running (more than half its time moving away, as the run review
 judges it, over the whole fight or over its second half) scores no win and not alive at 3:00. Each part is divided by its spread over A's fights on that plan, equal
 weights, and the objective is the mean over fights of their sum. Intervals come from resampling seeds (paired with B).
 
@@ -26,7 +26,7 @@ import random
 import statistics
 import sys
 
-PARTS = ['win', 'alive_3', 'xp_5', 'drones_2', 'drones_3', 'drones_4']
+PARTS = ['win', 'alive_3', 'xp_5', 'drones_2', 'drones_3', 'drones_4', 'harvest']
 RESAMPLES = 2000
 
 
@@ -60,6 +60,15 @@ def running_share(log, since=0.0):
     return sum(1 for x in track if int(x[3]) == away) / len(track)
 
 
+def activity_share(log, name):
+    maps = log.get('maps') or {}
+    track = maps.get('track') or []
+    if not track or name not in maps.get('activities', []):
+        return 0.0
+    i = maps['activities'].index(name)
+    return sum(1 for x in track if int(x[3]) == i) / len(track)
+
+
 def mostly_running(log):
     """More than half of the whole fight, or of its second half, moving away (the plan's revision, 2026-11-29:
     the pilot got stuck running for the second half of fights, which the whole-fight share let pass)."""
@@ -86,6 +95,8 @@ def parts(log):
         'alive_3': 0 if running else int(end >= 180),
         'xp_5': xp['experience'] if xp else 0.0,
         'drones_2': drones(120), 'drones_3': drones(180), 'drones_4': drones(240),
+        # Engagement (the designer, 2026-11-30): the share of the fight spent harvesting, as the run review judges it.
+        'harvest': activity_share(log, 'Harvesting'),
     }, int(running)
 
 

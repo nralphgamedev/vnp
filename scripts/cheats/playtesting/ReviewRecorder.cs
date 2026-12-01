@@ -15,7 +15,7 @@ using System.Linq;
 public class ReviewRecorder
 {
 	/// <summary>What the VNP was doing, judged from what can be seen, so it works for the designer too.</summary>
-	public enum Activity { Travelling, Harvesting, Fighting, MovingAway }
+	public enum Activity { Travelling, Harvesting, Fighting, MovingAway, KitingToMaterial }
 
 	private class Strip
 	{
@@ -320,8 +320,21 @@ public class ReviewRecorder
 		if (nearest < 0 || nearestEdge > _settings.FightReach)
 			return Activity.Travelling;
 		Vector2 away = (me - enemies.PositionOf(nearest)).Normalized();
-		return vnp.Velocity.Dot(away) / Mathf.Max(0.01f, vnp.MoveSpeed) >= _settings.MovingAwaySpeed
-			? Activity.MovingAway : Activity.Fighting;
+		if (vnp.Velocity.Dot(away) / Mathf.Max(0.01f, vnp.MoveSpeed) < _settings.MovingAwaySpeed)
+			return Activity.Fighting;
+		// Moving away while closing on material in reach is kiting toward it, not running (the designer, 2026-11-30).
+		if (_settings.KitingMaterialReach > 0f)
+		{
+			Harvestables harvestables = _fight.Harvestables;
+			int found = harvestables.CollectNear(me, _settings.KitingMaterialReach, _material);
+			for (int c = 0; c < found; c++)
+			{
+				Vector2 toward = (harvestables.PositionOf(_material[c]) - me).Normalized();
+				if (vnp.Velocity.Dot(toward) / Mathf.Max(0.01f, vnp.MoveSpeed) >= _settings.KitingTowardSpeed)
+					return Activity.KitingToMaterial;
+			}
+		}
+		return Activity.MovingAway;
 	}
 
 	/// <summary>The fight around the VNP now: within the area a strip map shows, or, for a whole-fight recording

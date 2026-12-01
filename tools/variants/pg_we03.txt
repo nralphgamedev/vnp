@@ -1,2 +1,0 @@
-# Candidate: withdrawing enough at 0.3 of full speed away.
-pilots/mind/designer_like.tres:WithdrawEnough = 0.3
