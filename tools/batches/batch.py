@@ -154,6 +154,9 @@ def main():
     parser.add_argument('--record', type=int, default=0,
                         help="record the whole fight, as the designer's are, for the first N seeds of each "
                              'combination (default: none, since recordings are large)')
+    parser.add_argument('--no-report', action='store_true',
+                        help='skip the report and its maps, for a caller that reads the logs itself, such as the weight '
+                             'search (about 5 minutes on a 2800-fight batch)')
     parser.add_argument('--no-build', action='store_true',
                         help='skip building the game first, for a caller that has just built it, such as the stage '
                              'check, which runs other fights at the same time')
@@ -284,6 +287,15 @@ def main():
     }
     with open(os.path.join(folder, 'batch.json'), 'w', encoding='utf-8') as f:
         json.dump(batch, f, indent=1)
+
+    failed = [r for r in results if r['status'] != 'ok']
+    print(f'Folder: {folder}')
+    if args.no_report:
+        print(f'\nDone in {batch["seconds"] / 60:.1f} minutes: {len(results) - len(failed)} of {len(results)} fights ok '
+              f'(no report: --no-report).')
+        for r in failed:
+            print(f'  {r["name"]}: {r["status"]} {r["problems"][:1]}')
+        sys.exit(1 if failed else 0)
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import batch_report

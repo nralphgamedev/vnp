@@ -17,7 +17,7 @@ It builds on the earlier specs (each design spec with its addendum) and the dev 
 
 A design spec is the designer's intent, as given, and is never edited; a dev spec is the plan as agreed with the designer, and isn't edited to record what the build did. Each one's addendum records what changed in building and testing, and wins where they disagree; a newer phase's spec and addendum win over an older one's (see "Specs and addenda" below).
 
-Docs are split by who needs them (`docs/README.md`): `docs/design/` holds the game's specs, which the designer reads and decides; `docs/dev/` holds development-only docs, such as the testing tools' specs and the calibration journal, which design doesn't need. A new doc goes in the folder that fits, and a dev change that alters how the game plays is also recorded in the current design spec's addendum.
+Docs are split by who needs them (`docs/README.md`): `docs/design/` holds the game's specs, which the designer reads and decides; `docs/dev/` holds development-only docs, such as the testing tools' specs and the calibration journal, which design doesn't need; `docs/guides/` holds instructions written for the designer to follow themselves, such as running the weight search and reading its results. A new doc goes in the folder that fits, and a dev change that alters how the game plays is also recorded in the current design spec's addendum.
 
 ## Technical rules
 

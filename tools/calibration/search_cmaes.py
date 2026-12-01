@@ -92,25 +92,43 @@ def play(variants, first_seed, seeds, label):
     """Plays the variants (and base) on both plans; returns the batch folder."""
     cmd = [sys.executable, os.path.join(ROOT, 'tools', 'batches', 'batch.py'), '--pilots', 'rebuilt', '--builds',
            'designer', '--plans', ','.join(PLANS), '--cap', '480', '--seeds', str(seeds), '--first-seed',
-           str(first_seed), '--variants', ','.join(['base'] + variants), '--name', label]
+           str(first_seed), '--variants', ','.join(['base'] + variants), '--name', label, '--no-report']
     out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding='utf-8', errors='replace').stdout
-    m = re.search(r'Report: (.+)[\\/]report\.md', out)
+    m = re.search(r'^Folder: (.+)$', out, re.M)
     if not m:
         raise RuntimeError('batch failed:\n' + out[-2000:])
     return m.group(1).strip()
 
 
-def score(folder, variant):
-    """The mean over both plans of the paired objective difference, variant minus base, base's spreads; and per plan."""
-    base, cand = objective.load_group(f'{folder}@rebuilt@base'), objective.load_group(f'{folder}@rebuilt@{variant}')
-    per = {}
-    for plan in PLANS:
-        seeds = sorted(set(base.get(plan, {})) & set(cand.get(plan, {})))
-        pa = {s: objective.parts(base[plan][s])[0] for s in seeds}
-        pb = {s: objective.parts(cand[plan][s])[0] for s in seeds}
-        sc = objective.scales(list(pa.values()))
-        per[plan] = statistics.fmean(objective.score(pb[s], sc) - objective.score(pa[s], sc) for s in seeds)
-    return statistics.fmean(per.values()), per
+def fight_parts(path):
+    """(variant, plan, seed, the objective's parts) of one fight log."""
+    with open(path, encoding='utf-8') as f:
+        log = json.load(f)
+    st = log['settings']
+    return st.get('tuningVariant') or 'base', st.get('fightPlan'), st['seed'], objective.parts(log)[0]
+
+
+def score_all(folder, variants):
+    """For each variant: the mean over both plans of the paired objective difference, variant minus base, with the
+    base's spreads scaling the parts; and per plan. Every log is read once, in parallel across the cores (reading the
+    base's logs again for each variant took about 16 minutes a round)."""
+    import glob
+    from concurrent.futures import ProcessPoolExecutor
+    paths = glob.glob(os.path.join(folder, 'logs', '*.json'))
+    by = {}
+    with ProcessPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as pool:
+        for variant, plan, seed, parts in pool.map(fight_parts, paths, chunksize=16):
+            by.setdefault(variant, {}).setdefault(plan, {})[seed] = parts
+    results = []
+    for variant in variants:
+        per = {}
+        for plan in PLANS:
+            base, cand = by['base'].get(plan, {}), by.get(variant, {}).get(plan, {})
+            seeds = sorted(set(base) & set(cand))
+            sc = objective.scales([base[s] for s in seeds])
+            per[plan] = statistics.fmean(objective.score(cand[s], sc) - objective.score(base[s], sc) for s in seeds)
+        results.append((statistics.fmean(per.values()), per))
+    return results
 
 
 class Search:
@@ -167,9 +185,12 @@ class Search:
                 names.append(f'cmaes_{self.args.name}_r{state["round"]}_replay{j}')
                 paths.append(write_variant(names[-1], json.loads(key)))
             first = state['next_seed']
+            print(f'{datetime.datetime.now():%H:%M} playing round {state["round"]}: {len(names)} weight sets and the base, '
+                  f'seeds {first}-{first + self.args.seeds - 1} a plan', flush=True)
             try:
                 folder = play(names, first, self.args.seeds, f'cmaes-{self.args.name}-r{state["round"]}')
-                results = [score(folder, n) for n in names]
+                print(f'{datetime.datetime.now():%H:%M} scoring round {state["round"]}', flush=True)
+                results = score_all(folder, names)
             finally:
                 for p in paths:
                     if os.path.exists(p):
