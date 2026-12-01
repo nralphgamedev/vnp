@@ -1,3 +1,4 @@
 # Milestone reference: stage 2's pilot (before ChaserSideWorth and full sight).
 pilots/mind/designer_like.tres:ChaserSideWorth = 1.0
 pilots/skill_levels/rebuilt.tres:AwarenessRadius = 80
+pilots/mind/designer_like.tres:RememberMaterial = false

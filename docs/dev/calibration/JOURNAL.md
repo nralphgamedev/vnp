@@ -603,3 +603,8 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - **Finding:** seeds 1-100 (and 101-200) are where sight and the chaser side were chosen, so the kept pilot's fights there are a lucky draw and later candidates screened there look worse. Plan rule added: after each keep, screens move to fresh seeds. Earlier rejections screened on 1-100 after the chaser-side keep (sight with route 0, the health cap, memory) may have been judged too harshly; sight was kept anyway.
 - Memory is level: not kept by the rule, which needs an improvement; in code, off. The designer asked for memory, so it is their call. Fresh block for the next screens: 701-900.
 - Rejected chunks: 4 (this was a diagnosis). Stopped for the designer: memory, and the milestone fights still to watch. Marker removed.
+
+### 2026-11-30: memory kept, at the designer's word
+
+- The designer: keep memory; as built it can't sensibly cause harm, and its lack of improvement likely comes from the other settings. `RememberMaterial` on in `designer_like.tres` (one minute, reach 150, `RememberedWorth` 1). `goes_back_to_a_field` back in the suite (50/50); all tests pass, none dropped. On 200 fresh seeds it was level (entry above).
+- Traces re-saved for the new pilot. Next screens on fresh seeds 701-900.

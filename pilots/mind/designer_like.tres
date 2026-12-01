@@ -14,6 +14,7 @@ ExploreWeight = 1.0
 ClusterWeight = 1.0
 NearIdleWorth = 0.3
 ChaserSideWorth = 0.2
+RememberMaterial = true
 IdleClearance = 1.2
 WithdrawWeight = 8.0
 ChasersAlone = 5.0
