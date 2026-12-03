@@ -27,6 +27,7 @@ public static class MapDrawer
 		new(0.36f, 0.82f, 0.54f),  // harvesting
 		new(0.95f, 0.63f, 0.25f),  // fighting
 		new(0.76f, 0.50f, 0.95f),  // moving away
+		new(0.30f, 0.80f, 0.85f),  // kiting toward material
 	};
 	// Each enemy type's colour on maps, by its place in the log's list, whatever its colour in the game: types can
 	// share a colour in the game (every Grey Goo type is the same grey), and a dark one is hard to see on a map. Bright
@@ -360,7 +361,7 @@ public static class MapDrawer
 		Text(image, 8, 6, $"{who}  SEED {settings.GetProperty("seed").GetInt64()}  {weapons}  {ended}  " +
 			$"{outcome.GetProperty("result").GetString()} AT {Ui.Clock(end)}  LEVEL {outcome.GetProperty("level").GetInt32()}", Ink, 2);
 		int keyX = 8;
-		string[] keys = { "TRAVEL", "HARVEST", "FIGHT", "MOVING AWAY" };
+		string[] keys = { "TRAVEL", "HARVEST", "FIGHT", "MOVING AWAY", "KITING TO MATERIAL" };
 		for (int k = 0; k < keys.Length; k++)
 		{
 			FillRect(image, keyX, 29, 14, 4, ActivityColors[k]);
@@ -461,6 +462,10 @@ public static class MapDrawer
 
 	// ───────────── Strips ─────────────
 
+	/// <summary>Units across each strip picture in place of the fight's StripView, if above 0 (DrawMaps view=), so a
+	/// strip can show as much as the player's screen; a recording holds material and enemies only out to RecordReach.</summary>
+	public static float ViewOverride;
+
 	private static Image DrawStrip(JsonElement log, JsonElement maps, JsonElement strip)
 	{
 		const int Panel = 320, Columns = 4, Header = 78, Gap = 6;
@@ -487,7 +492,8 @@ public static class MapDrawer
 
 		// From the log rather than the settings file, so drawing never loads a resource and can run off the main
 		// thread.
-		float view = maps.TryGetProperty("stripView", out JsonElement viewValue) ? (float)viewValue.GetDouble() : 64f;
+		float view = ViewOverride > 0f ? ViewOverride
+			: maps.TryGetProperty("stripView", out JsonElement viewValue) ? (float)viewValue.GetDouble() : 64f;
 		float spacing = strip.TryGetProperty("spacing", out JsonElement ownSpacing) ? (float)ownSpacing.GetDouble()
 			: maps.TryGetProperty("stripSpacing", out JsonElement spacingValue) ? (float)spacingValue.GetDouble() : 1f;
 		bool hasMoment = !strip.TryGetProperty("moment", out JsonElement momentValue) || momentValue.GetBoolean();

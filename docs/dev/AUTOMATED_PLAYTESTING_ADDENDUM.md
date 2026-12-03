@@ -37,35 +37,27 @@ An entry belongs here only if, without it, the AI would do something differently
 
 ## Batches and reports
 
-- **Running:** `tools\batch.cmd` (`tools/batches/batch.py`), every combination of `--pilots`, `--builds`, `--weapons`, `--drone-weapons`, `--asteroids`, `--plans` and `--variants` on seeds from `--first-seed`. Weapons default to random by seed; pilots default to the expert, the one level kept calibrated. `--no-build` is for callers that just built the game.
+- **Running:** `tools\batch.cmd` (`tools/batches/batch.py`), every combination of `--pilots`, `--builds`, `--weapons`, `--drone-weapons`, `--asteroids`, `--plans` and `--variants` on seeds from `--first-seed`. Weapons default to random by seed; pilots default to `ceiling`, the only skill level. `--no-build` is for callers that just built the game.
 - **Layout:** each batch gets a folder in `playtests/batches/` with `batch.json`, `logs/`, `output/`, `report.md` and `report.html` (the same content with charts, built from `report.md`). `tools/` is grouped by job; `tools/README.md` lists it.
 - **Tuning variants:** a text file in `tools/variants/`, one change per line, by tuning file and value or by any `.tres` path; applied in memory, folded into the tuning fingerprint, and able to change any `.tres`, pilots included. The fingerprint leaves the pilots' own files out, so calibrating pilots doesn't make the designer's fights look like other tuning.
 - **Report sections beyond the spec:** By plan, By asteroid amount, Pilots compared, Build paths (`tools/batches/build_paths.py`: each fight's build shape from the order of its level-up picks, Drone Weapon time, damage by minute; its cutoffs are constants there), Fights worth watching (best and worst per combination, with replay commands), and the run review's Review section.
 - **Compare at the same fight times,** not per minute over whole fights: designer fights that run long into endless make per-minute rates misleading.
 
-## Pilots: what the judgements learned
+## Pilots: what the older judgements learned
 
-The planning pilot keeps the first pilot's judgements, each tuned while watching the designer play. The reasons, so they aren't undone:
+The older planning pilot's judgements (affording a fight, pressure, regrouping, holding still, weapon profiles) were removed with it on 2026-12-01; the pilot now is the mind in `pilots/mind/` (PILOT_ADDENDUM.md). Lessons from them that still apply, so they aren't relearned:
 
-- **Sight covers the whole screen,** using the camera's steady view, and **threat has a range of its own** (`ThreatRange`), separate from sight. Why: capping sight at the screen's short side hid a ring of asteroids at its side; measuring threat against sight made every enemy feel twice as close once sight grew.
-- **It moves at full speed,** except easing in on material. Why: wants as speed made it creep between fights and slow down with material far off.
-- **Harvesting:** clusters count (`ClusterWeight`), debris less (`DebrisClusterWeight`, since counting it fully drew pilots into fights), harvesting continues at the drone cap (`HarvestAtCap`, high, as the designer does), a rich concentration can pull it from a fight it could take (`ConcentrationPull`), and it commits to a rock near enough (`HarvestCommitDistance`) rather than hovering short of it. It doesn't commit with an enemy close ahead, and harvesting pulls less with any enemy close, not only the one it fights.
-- **Danger and harvesting:** while backing off, material's pull drops with the danger around it (`HarvestDangerWhenBackingOff`). Why: a pilot fully backing off still flew into a cluster of Goos for rich debris.
-- **Remembering and exploring,** at the designer's request: it returns to remembered material in proportion to its worth, counting distance, or explores (`ExploreUrge`). Picking by mass alone sent it across the map.
-- **Regrouping** with few drones (`RegroupBelow`, `RegroupUntil`): it stops fighting and prefers rich clusters until its drones recover.
-- **Not going after distant enemies** (`ApproachEnemies`), and an enemy on the way to material counts as danger at it. Why: it once flew through a group to reach a cluster beyond.
-- **Pressure falls slowly** (`PressureFall`), so it doesn't start and stop backing off as enemies flick in and out of range.
-- **Holding still** below a pressure (`HoldStillPressure`), as the designer does while harvesting and in light fights.
-- **Care at low health** (`LowHealthBelow`, `LowHealthTouchScale`, and each weapon's low-health distance).
-- **Drones matter:** with no drones it prefers finding asteroids to fighting with its weapons alone (`FightWithoutDrones`), at the designer's request.
+- **Sight covers the whole screen,** not its short side: capping it hid a ring of asteroids at the edge.
+- **Debris near a fight is a lure:** counting it fully drew pilots into fights; the mind discounts material beside enemies and on a pack's side instead.
+- **An enemy on the way to material counts,** not only one beside it: a pilot once flew through a group to reach a cluster beyond.
 - **Never retreats;** the harness, not the pilot, continues into endless mode.
-- **Rejected:** keeping Goos out of the drones' engage range (cut drones lost but cost harvesting and levels); a variant taking the designer's notes literally (closing in little, dodging more, barely fighting without drones), which lost far more.
+- **Rejected then:** keeping Goos out of the drones' engage range (cut drones lost but cost harvesting and levels); taking the designer's notes literally.
 
-## Pilots: skill levels, builds and weapon profiles
+## Pilots: skill levels and builds
 
-- **Skill levels:** novice, average and expert, and the ceiling pilot. Only the expert is calibrated; average and novice keep older settings until skill levels matter, such as for rival VNPs.
+- **Skill levels:** one, `ceiling`, the pilot tuned by the weight search (the designer, 2026-12-01; PILOT_ADDENDUM.md). The novice, average and expert levels went with the older planning pilot they flew; lower levels, such as for rival VNPs, would be made from `ceiling` when skill levels matter.
 - **Builds:** Random, Greedy (favours what it has and new weapons, so it takes no harvesting upgrades, by design), Drone swarm, Weapon focus, Area, Tank, and Designer, fitted to the designer's picks by `calibrate_build.py`.
-- **Weapon profiles:** `WeaponPilotProfile` in each weapon's folder: a distance as a fraction of the weapon's reach as upgrades change it (`RangeFraction`; Mine Layer keeps a fixed `PreferredDistance`), keeping moving and leading chasers, blended by how invested the pilot is in each weapon. Why distances follow reach: the designer keeps more distance the more range a weapon has.
+- **Weapon profiles** (each weapon's `pilot_profile.tres`, how the older pilot played to a weapon) were removed with it on 2026-12-01; the mind sees what weapons declare (their zones) and needs no profile.
 
 ## Settled from the spec's open list
 

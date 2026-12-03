@@ -109,7 +109,7 @@ def choose_maps(batch, logs):
         for strip in (log.get('maps') or {}).get('strips', []):
             detector_ids.add(strip['reason'])
     # Fights in turn from each combination, so a detector's strips come from different combinations rather than
-    # all from the first. The first review's strips were all from novice fights.
+    # all from the first.
     queues = list(by_combo.values())
     interleaved = [q[i] for i in range(max((len(q) for q in queues), default=0)) for q in queues if i < len(q)]
     for d in sorted(detector_ids):

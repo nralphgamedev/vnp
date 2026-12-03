@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="MindDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://pilots/mind/MindDefinition.cs" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+Id = "ceiling"
+HarmWeight = 10.0
+HazardWeight = 3.84
+DroneDangerWeight = 1.0
+HarvestWeight = 1.57
+RebuildPull = 0.471
+ExploreWeight = 1.0
+ClusterWeight = 1.0
+NearIdleWorth = 0.3
+ChaserSideWorth = 0.392
+WithdrawEnough = 0.251
+RememberMaterial = true
+IdleClearance = 1.2
+WithdrawWeight = 5.024
+ChasersAlone = 5.0
+WithdrawPastMaterial = 1.0
+WithdrawWhenHurt = true
+InReachWeight = 0.781
+InReachBelowHealth = 0.4
+WithDronesWeight = 3.915
+WithFightingDrones = true
+HazardClearance = 1.003
+HarvestNearness = 29.392
+HoldWithinBeam = 0.6
+TargetStick = 1.053
+RememberedWorth = 0.699

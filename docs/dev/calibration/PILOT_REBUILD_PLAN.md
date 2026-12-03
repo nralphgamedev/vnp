@@ -1,5 +1,7 @@
 # Rebuilding the pilot, one tested behaviour at a time: plan for an unattended run
 
+**Replaced** for the work after the second pass by `PILOT_GOALS_PLAN.md` (2026-11-29). Kept as the record of what both passes of the rebuild followed.
+
 Agreed with the designer, 2026-11-28. Run by `/loop` on the branch `calibration/pilot-rebuild-2`, in a worktree of its own, under CLAUDE.md's "Unattended work on calibration branches" as widened below, with every chunk recorded in `JOURNAL.md` beside this file, in a section of its own ("The pilot rebuild, second pass"). A run reads this plan and that section's last entry, and carries on from there.
 
 **This is a blind rerun.** A first pass of this plan ran on `calibration/pilot-rebuild`, and is kept there for the designer to compare with afterwards. This run starts from the same point with stricter guards (CLAUDE.md's "Evidence before reporting a result", intervals in the tools, and the real-fight keep-rule below), to find out whether the guards lead to the right wants and weights on their own. So it doesn't read that branch, its worktree (`F:\GameDev\vnp-pilot-rebuild`) or anything written there, until the designer compares the two.

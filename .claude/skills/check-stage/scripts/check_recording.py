@@ -50,7 +50,7 @@ def choices(field):
 def run(godot, weapon, drone):
     folder = os.path.join(OUT, weapon)
     cmd = [godot, '--headless', '--path', PROJECT, '--fixed-fps', '60', 'res://scripts/cheats/scenario.tscn', '--',
-           'pilot=expert', 'build=greedy', f'weapon={weapon}', f'drone_weapon={drone}', 'seed=1', 'spawn=all:2',
+           'pilot=ceiling', 'build=greedy', f'weapon={weapon}', f'drone_weapon={drone}', 'seed=1', 'spawn=all:2',
            'invulnerable', 'frames=900', 'record=yes', 'mute=yes', f'log=res://playtests/check_record/{weapon}']
     result = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=300)
     return weapon, drone, folder, result.returncode

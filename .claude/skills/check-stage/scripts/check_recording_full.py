@@ -87,7 +87,7 @@ def plan():
 def run(godot, f):
     take = f['weapons'][1:] + ([f['mod']] if f['mod'] else [])
     cmd = [godot, '--headless', '--path', PROJECT, '--fixed-fps', '60', 'res://scripts/cheats/scenario.tscn', '--',
-           'pilot=expert', 'build=designer', f'seed={f["seed"]}', f'maxtime={FIGHT_SECONDS}', 'record=yes', 'mute=yes',
+           'pilot=ceiling', 'build=designer', f'seed={f["seed"]}', f'maxtime={FIGHT_SECONDS}', 'record=yes', 'mute=yes',
            f'weapon={f["weapons"][0]}', f'drone_weapon={f["drone"]}', f'asteroids={f["asteroids"]}', f'spawn=all:{SPAWN_GROUPS}',
            f'log=res://playtests/check_recording_full/{f["name"]}'] + ([f'take={",".join(take)}'] if take else [])         + (['invulnerable'] if f['name'] == ESCALATING else [])
     result = subprocess.run(cmd, cwd=PROJECT, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=900)

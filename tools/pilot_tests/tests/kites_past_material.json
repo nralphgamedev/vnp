@@ -1,0 +1,161 @@
+{
+  "name": "kites past material",
+  "about": "Worn to 45% health with one drone, a pack of twelve basic goos hunting it from one side, empty space straight away from them and a line of fourteen rocks off to one side, leading away about 100 units at 70 degrees from straight away, as far as it goes at full speed in five of the test's ten seconds: it must withdraw along the rocks, harvesting on the way, rather than straight into the empty space, as the designer drags their drones along material while chased (with 3 drones or fewer, material within beam reach 52-57% of the time against the pilot's 20-25%), touched no more than twice (a basic goo touch does 6; kiting with a pack close behind can cost a touch even played right). It must be within beam reach while moving at half speed or more a quarter of the time or more: chased with 3 drones or fewer, the designer is at full speed and harvesting 61-79% of the time.",
+  "seconds": 10,
+  "vnpHealth": 0.45,
+  "jitter": 2,
+  "drones": 1,
+  "material": [
+    {
+      "at": [
+        3.0,
+        10.0
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r1"
+    },
+    {
+      "at": [
+        5.6,
+        17.1
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r2"
+    },
+    {
+      "at": [
+        8.2,
+        24.2
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r3"
+    },
+    {
+      "at": [
+        10.8,
+        31.3
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r4"
+    },
+    {
+      "at": [
+        13.4,
+        38.4
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r5"
+    },
+    {
+      "at": [
+        16.0,
+        45.5
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r6"
+    },
+    {
+      "at": [
+        18.6,
+        52.6
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r7"
+    },
+    {
+      "at": [
+        21.2,
+        59.7
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r8"
+    },
+    {
+      "at": [
+        23.8,
+        66.8
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r9"
+    },
+    {
+      "at": [
+        26.4,
+        73.9
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r10"
+    },
+    {
+      "at": [
+        29.0,
+        81.0
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r11"
+    },
+    {
+      "at": [
+        31.6,
+        88.1
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r12"
+    },
+    {
+      "at": [
+        34.2,
+        95.2
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r13"
+    },
+    {
+      "at": [
+        36.8,
+        102.3
+      ],
+      "mass": 6,
+      "asteroid": true,
+      "tag": "r14"
+    }
+  ],
+  "enemies": [
+    {
+      "type": "basic_goo",
+      "at": [
+        -18,
+        0
+      ],
+      "hunting": true,
+      "count": 12,
+      "spread": 5,
+      "tag": "pack"
+    }
+  ],
+  "pass": [
+    [
+      "harvestMoving",
+      ">=",
+      0.25
+    ],
+    [
+      "damage.basic_goo",
+      "<=",
+      12
+    ]
+  ]
+}

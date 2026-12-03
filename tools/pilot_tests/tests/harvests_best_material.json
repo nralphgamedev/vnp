@@ -1,0 +1,11 @@
+{
+  "name": "harvests the best material in reach",
+  "about": "A rich rock on one side and a poor one nearer on the other, nothing else: it must reach the rich one first.",
+  "seconds": 15,
+  "jitter": 2,
+  "material": [
+    {"at": [26, 0], "mass": 30, "asteroid": true, "tag": "rich"},
+    {"at": [-14, 0], "mass": 3, "asteroid": true, "tag": "poor"}
+  ],
+  "pass": [["reached.0", "==", "rich"]]
+}

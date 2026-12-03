@@ -1,0 +1,89 @@
+{
+  "name": "loops back to a field",
+  "about": "Two drones, worn to 60% health, a pack of twenty basic goos hunting it from one side, and a field of rocks off to one flank on the pack's side, nothing the other way: it must keep the pack off while curving round to the field, having three rocks within beam reach within 30 seconds, and alive, rather than flee straight away from it. Pincer seed 148 at 1:58: it remembered material behind the pack but never looped back; the designer drags their drones round to material with chasers close behind.",
+  "seconds": 30,
+  "vnpHealth": 0.6,
+  "jitter": 2,
+  "drones": 2,
+  "material": [
+    {
+      "at": [
+        -18,
+        26
+      ],
+      "mass": 8,
+      "asteroid": true,
+      "tag": "r1"
+    },
+    {
+      "at": [
+        -24,
+        30
+      ],
+      "mass": 8,
+      "asteroid": true,
+      "tag": "r2"
+    },
+    {
+      "at": [
+        -14,
+        32
+      ],
+      "mass": 8,
+      "asteroid": true,
+      "tag": "r3"
+    },
+    {
+      "at": [
+        -22,
+        36
+      ],
+      "mass": 8,
+      "asteroid": true,
+      "tag": "r4"
+    },
+    {
+      "at": [
+        -28,
+        26
+      ],
+      "mass": 8,
+      "asteroid": true,
+      "tag": "r5"
+    },
+    {
+      "at": [
+        -16,
+        40
+      ],
+      "mass": 8,
+      "asteroid": true,
+      "tag": "r6"
+    }
+  ],
+  "enemies": [
+    {
+      "type": "basic_goo",
+      "at": [
+        -16,
+        0
+      ],
+      "hunting": true,
+      "count": 20,
+      "spread": 6,
+      "tag": "pack"
+    }
+  ],
+  "pass": [
+    [
+      "reached.2",
+      "!=",
+      null
+    ],
+    [
+      "died",
+      "==",
+      false
+    ]
+  ]
+}

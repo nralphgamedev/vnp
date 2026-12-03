@@ -1,6 +1,6 @@
 # Docs
 
-Two folders, split by who needs them.
+Three folders, split by who needs them.
 
 ## `design/`
 
@@ -24,7 +24,14 @@ Each spec is the plan as agreed, and its `_ADDENDUM.md` beside it records what t
 - `FIGHT_DIRECTOR_SPEC.md`: the Fight Director, which gives each fight its own plan and paces it, with factions as data and the galactic map in mind. It changes how the game plays, so what it changes is recorded in the current design addendum too.
 - `calibration/JOURNAL.md`: the record of unattended calibration runs.
 - `calibration/PILOT_REBUILD_PLAN.md`: the plan for rebuilding the pilot one tested behaviour at a time, run unattended.
+- `calibration/PILOT_GOALS_PLAN.md`: the plan that followed it: the objective, the pilot changes since and the weight search.
+
+## `guides/`
+
+Instructions for the designer: how to run the tools themselves and read what they print, kept short and practical. Not specs: what a tool is for and how it was decided stays in `dev/`.
+
+- `WEIGHT_SEARCH.md`: running the pilot's overnight weight search, checking on it, and reading `--confirm`'s verdict.
 
 ## Where a new doc goes
 
-Anything about how the game plays, looks or sounds goes in `design/`. Anything about tools, testing, pipelines or how the code is checked goes in `dev/`. A dev spec can change game code for testing's sake (such as hooks inside `#if RECORDING`), but if it changes how the game plays, that change belongs in the current design spec's addendum too.
+Anything about how the game plays, looks or sounds goes in `design/`. Anything about tools, testing, pipelines or how the code is checked goes in `dev/`. Step-by-step instructions written for the designer to follow themselves go in `guides/`. A dev spec can change game code for testing's sake (such as hooks inside `#if RECORDING`), but if it changes how the game plays, that change belongs in the current design spec's addendum too.

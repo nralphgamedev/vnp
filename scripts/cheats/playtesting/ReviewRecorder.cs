@@ -15,7 +15,7 @@ using System.Linq;
 public class ReviewRecorder
 {
 	/// <summary>What the VNP was doing, judged from what can be seen, so it works for the designer too.</summary>
-	public enum Activity { Travelling, Harvesting, Fighting, MovingAway }
+	public enum Activity { Travelling, Harvesting, Fighting, MovingAway, KitingToMaterial }
 
 	private class Strip
 	{
@@ -90,6 +90,10 @@ public class ReviewRecorder
 	public bool RecordWholeFight;
 	private readonly List<Dictionary<string, object>> _recording = new();
 	private double _nextRecord;
+	// The pilot's decisions, in a whole-fight recording of a pilot fight: the moment it decided from, with its
+	// pick, so the replay can be checked against it (docs/dev/PILOT_ADDENDUM.md).
+	private readonly List<Dictionary<string, object>> _decisions = new();
+	private Pilot _hooked;
 	private bool _endTaken;
 
 	/// <summary>Most pictures in one asked-for strip, so a long stretch at a fine spacing can't make a huge image.</summary>
@@ -154,6 +158,12 @@ public class ReviewRecorder
 				r.Next += r.Spacing;
 		}
 
+		if (RecordWholeFight && _fight.Pilot != null && _hooked != _fight.Pilot && _fight.Pilot.FliesMind)
+		{
+			_hooked = _fight.Pilot;
+			_hooked.MindDecided += RecordDecision;
+		}
+
 		if (RecordWholeFight && now >= _nextRecord)
 		{
 			_nextRecord = now + Math.Max(0.1, _settings.RecordSpacing);
@@ -178,6 +188,18 @@ public class ReviewRecorder
 				}
 			}
 		}
+	}
+
+	/// <summary>A decision of the pilot, taken as it decides: the picture it decided from, the path it chose
+	/// and that path's stick.</summary>
+	private void RecordDecision(Pilot pilot)
+	{
+		if (pilot.ChosenPath < 0 || _fight.Vnp.IsDestroyed)
+			return;
+		Dictionary<string, object> frame = Snapshot(_fight.Elapsed, wide: true);
+		frame["path"] = pilot.ChosenPath;
+		frame["pick"] = new[] { (float)Math.Round(pilot.PickedControl.X, 3), (float)Math.Round(pilot.PickedControl.Y, 3) };
+		_decisions.Add(frame);
 	}
 
 	/// <summary>The fight ended: if the VNP was destroyed, one last picture of that moment for every strip still being
@@ -298,14 +320,35 @@ public class ReviewRecorder
 		if (nearest < 0 || nearestEdge > _settings.FightReach)
 			return Activity.Travelling;
 		Vector2 away = (me - enemies.PositionOf(nearest)).Normalized();
-		return vnp.Velocity.Dot(away) / Mathf.Max(0.01f, vnp.MoveSpeed) >= _settings.MovingAwaySpeed
-			? Activity.MovingAway : Activity.Fighting;
+		if (vnp.Velocity.Dot(away) / Mathf.Max(0.01f, vnp.MoveSpeed) < _settings.MovingAwaySpeed)
+			return Activity.Fighting;
+		// Moving away while closing on material in reach is kiting toward it, not running (the designer, 2026-11-30).
+		if (_settings.KitingMaterialReach > 0f)
+		{
+			Harvestables harvestables = _fight.Harvestables;
+			int found = harvestables.CollectNear(me, _settings.KitingMaterialReach, _material);
+			for (int c = 0; c < found; c++)
+			{
+				Vector2 toward = (harvestables.PositionOf(_material[c]) - me).Normalized();
+				if (vnp.Velocity.Dot(toward) / Mathf.Max(0.01f, vnp.MoveSpeed) >= _settings.KitingTowardSpeed)
+					return Activity.KitingToMaterial;
+			}
+		}
+		return Activity.MovingAway;
 	}
 
 	/// <summary>The fight around the VNP now: within the area a strip map shows, or, for a whole-fight recording
 	/// (<paramref name="wide"/>), out to RecordReach, as far as a pilot can see, so a pilot's view can be rebuilt
-	/// from any recorded moment (docs/dev/calibration/PILOT_REBUILD_PLAN.md).</summary>
+	/// from any recorded moment (docs/dev/PILOT_ADDENDUM.md).</summary>
 	private Dictionary<string, object> Snapshot(double now, bool wide = false)
+	{
+		_decimals = wide ? 2 : 1;
+		Dictionary<string, object> snapshot = SnapshotRounded(now, wide);
+		_decimals = 1;
+		return snapshot;
+	}
+
+	private Dictionary<string, object> SnapshotRounded(double now, bool wide)
 	{
 		Vnp vnp = _fight.Vnp;
 		Vector2 me = vnp.PlanePosition;
@@ -459,7 +502,18 @@ public class ReviewRecorder
 			["self"] = new[] { Round(vnp.MaxHealth), Round(vnp.MoveSpeed), drones.Cap, Round(drones.HarvestRate),
 				(float)Math.Round(_fight.DebrisExperience, 3) },
 			["screen"] = ScreenCorners(),
+			// The stick it is steered by: its controller's, such as a pilot's, or the player's input, read as the VNP reads
+			// it, so the paths a rebuilt view tries start from it.
+			["stick"] = Stick(),
 		};
+	}
+
+	private float[] Stick()
+	{
+		Vector2 stick = _fight.Vnp.Controller?.Move ?? Input.GetVector(InputActions.MoveLeft, InputActions.MoveRight,
+			InputActions.MoveUp, InputActions.MoveDown, Tuning.Vnp.StickDeadzone);
+		stick = stick.LimitLength(1f);
+		return new[] { (float)Math.Round(stick.X, 3), (float)Math.Round(stick.Y, 3) };
 	}
 
 	/// <summary>The steady view's corners on the plane, as x, y pairs, or none without a camera.</summary>
@@ -502,7 +556,11 @@ public class ReviewRecorder
 		return i;
 	}
 
-	private static float Round(float value) => (float)Math.Round(value, 1);
+	// Decimals kept: one for strips and the track; two in whole-fight recordings, so a pilot's view rebuilt from one
+	// matches what it saw (at one, the pilot's replayed picks matched its own on 94% of decisions; at two, 99%).
+	private int _decimals = 1;
+
+	private float Round(float value) => (float)Math.Round(value, _decimals);
 
 	private readonly List<PlacedObject> _placed = new();
 	private readonly Arbiter.Situation _situation = new();
@@ -534,6 +592,7 @@ public class ReviewRecorder
 		{
 			["spacing"] = _settings.RecordSpacing,
 			["frames"] = new List<Dictionary<string, object>>(_recording),
+			["decisions"] = new List<Dictionary<string, object>>(_decisions),
 		}
 		: null;
 

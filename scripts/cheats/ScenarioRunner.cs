@@ -77,6 +77,8 @@ using System.Reflection;
 ///                      at normal speed or headless: for reaching a late moment to watch or screenshot quickly.
 ///   close=yes          in a window, quit when the fight finishes instead of staying open on the final screen.
 ///                      Headless runs, and runs taking a screenshot, always quit when finished.
+///   test=PATH          a pilot behaviour test (PilotTest; tools/pilot_tests/tests/NAME.json): empties the arena,
+///                      places the test's enemies and material, and prints its measures as a TEST line at the end
 ///   log=FOLDER         write a fight log there (res:// or a full path), or log=none for no log. By default,
 ///                      a pilot fight is logged to res://playtests/pilot, and a fight without a pilot isn't
 ///                      logged. Scenario fights never land among the designer's own logs.
@@ -128,6 +130,7 @@ public partial class ScenarioRunner : Node
 	private string _asteroidAmount;
 	private string _planId;
 	private string[] _take;
+	private PilotTest _test;
 	private int _exitCode;
 
 	// perf=: each counted frame's clock time, fight time, whether the fight was paused, and in detail its logic,
@@ -396,6 +399,7 @@ public partial class ScenarioRunner : Node
 		["asteroids"] = "an asteroid amount ID from tuning/asteroid_amounts/",
 		["plan"] = "a plan ID from director/plans/",
 		["take"] = "comma-separated upgrade IDs from levels.tres",
+		["test"] = "a pilot test file, such as tools/pilot_tests/tests/NAME.json",
 		["explain"] = "FROM-TO, fight times in seconds",
 		["pilot"] = "a skill level from res://pilots/skill_levels/",
 		["build"] = "a build from res://pilots/builds/",
@@ -463,6 +467,11 @@ public partial class ScenarioRunner : Node
 					case "asteroids": _asteroidAmount = value; break;
 					case "plan": _planId = value; break;
 					case "take": _take = value.Split(',', StringSplitOptions.RemoveEmptyEntries); break;
+					case "test":
+						_test = PilotTest.Load(value, out string testError);
+						if (testError != null)
+							_argumentErrors.Add(testError);
+						break;
 					case "explain":
 					{
 						string[] window = value.Split('-');
@@ -625,6 +634,8 @@ public partial class ScenarioRunner : Node
 
 		if (_frame == 2)
 			SetUp();
+		if (_test != null && _frame > 2)
+			_test.Track(_fight);
 		TakeUpgrade();
 		PrintLevelUps();
 		ExplainPilot();
@@ -664,6 +675,8 @@ public partial class ScenarioRunner : Node
 
 		if (finishing)
 		{
+			if (_test != null)
+				Say("TEST " + _test.Result(_fight));
 			if (_fight.Elapsed != _lastStatusTime)
 				PrintStatus();
 			PrintTiming();
@@ -784,6 +797,7 @@ public partial class ScenarioRunner : Node
 				spawnGroup.Invoke(swarm, new object[] { home, type, true, 1f, 4f, false, 0f, 0 });
 			}
 		}
+		_test?.SetUp(_fight);
 		Say($"SCENARIO: seed {_fight.Seed}, pilot {(_fight.Pilot == null ? "none" : $"{_fight.Pilot.Skill.Id}/{_fight.Pilot.Build.Id}")}, weapon {weapon?.Id}, drones {_fight.Drones.Count} ({_fight.Drones.Weapon.Id}), " +
 			$"spawned {string.Join(", ", spawns.Select(s => $"{s.Item2} {s.Item1} groups"))}");
 	}

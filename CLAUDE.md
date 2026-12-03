@@ -17,7 +17,7 @@ It builds on the earlier specs (each design spec with its addendum) and the dev 
 
 A design spec is the designer's intent, as given, and is never edited; a dev spec is the plan as agreed with the designer, and isn't edited to record what the build did. Each one's addendum records what changed in building and testing, and wins where they disagree; a newer phase's spec and addendum win over an older one's (see "Specs and addenda" below).
 
-Docs are split by who needs them (`docs/README.md`): `docs/design/` holds the game's specs, which the designer reads and decides; `docs/dev/` holds development-only docs, such as the testing tools' specs and the calibration journal, which design doesn't need. A new doc goes in the folder that fits, and a dev change that alters how the game plays is also recorded in the current design spec's addendum.
+Docs are split by who needs them (`docs/README.md`): `docs/design/` holds the game's specs, which the designer reads and decides; `docs/dev/` holds development-only docs, such as the testing tools' specs and the calibration journal, which design doesn't need; `docs/guides/` holds instructions written for the designer to follow themselves, such as running the weight search and reading its results. A new doc goes in the folder that fits, and a dev change that alters how the game plays is also recorded in the current design spec's addendum.
 
 ## Technical rules
 
@@ -84,7 +84,7 @@ The designer wants a concise history of what they intended kept apart from what 
 Long calibration runs on their own, without the designer, on a git branch made for them. These rules apply only there. Everywhere else, the rules above stand: ask before every commit and push.
 
 - **Where:** only on a branch whose name starts with `calibration/`, created by the designer's go-ahead before a run. Check the current branch (`git branch --show-current`) before any commit or push; if it isn't one of these, stop and ask.
-- **Allowed without asking, on that branch only:** changing pilot code and settings (`pilots/`, weapon `pilot_profile.tres` files), tuning variants (`tools/variants/`), calibration and review tools (`tools/`, `scripts/cheats/playtesting/`), the journal, and notes in the dev specs and the design addenda (never the design specs themselves); committing those changes; and pushing that branch to `origin`.
+- **Allowed without asking, on that branch only:** changing pilot code and settings (`pilots/`), tuning variants (`tools/variants/`), calibration and review tools (`tools/`, `scripts/cheats/playtesting/`), the journal, and notes in the dev specs and the design addenda (never the design specs themselves); committing those changes; and pushing that branch to `origin`.
 - **A run's plan can widen what it may change,** up to game code and tuning, by the designer's go-ahead, as `docs/dev/calibration/PILOT_REBUILD_PLAN.md` does. The other rules below still hold.
 - **Never, even there:** push to `main`, merge into or from `main`, force-push, rewrite history, or delete a branch. Never change game code or tuning outside the pilots, since that changes the game being balanced, unless the run's plan allows it: if calibration seems to need it, stop and ask. Never delete or rewrite the designer's fight logs in `playtests/human/`.
 - **The guard:** while a run is unattended, the file `.git/vnp-unattended` exists, and the `pre-push` hook in `.git/hooks/` then refuses any push to `main`. Create the file when an unattended run starts and remove it when it ends. Never remove the hook or bypass it (`--no-verify`).

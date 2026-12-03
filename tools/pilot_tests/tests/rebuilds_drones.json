@@ -1,0 +1,118 @@
+{
+  "name": "rebuilds its drones",
+  "about": "Down to 2 drones, with three basic goos kept alive hunting it and rocks spread around: it must harvest while keeping off them, back to 10 drones within 30 seconds (the designer rebuilds from 3 or fewer to 10 in a median of 23-27 seconds in real fights), touched no more than twice at full health (the designer took 10 damage at a first wave while keeping their drones; a basic goo touch does 6).",
+  "seconds": 40,
+  "jitter": 2,
+  "drones": 2,
+  "rebuildTo": 10,
+  "material": [
+    {
+      "at": [
+        14,
+        6
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        -12,
+        14
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        6,
+        -18
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        -20,
+        -8
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        28,
+        -14
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        -30,
+        18
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        22,
+        26
+      ],
+      "mass": 15,
+      "asteroid": true
+    },
+    {
+      "at": [
+        -6,
+        -32
+      ],
+      "mass": 15,
+      "asteroid": true
+    }
+  ],
+  "enemies": [
+    {
+      "type": "basic_goo",
+      "at": [
+        30,
+        6
+      ],
+      "hunting": true,
+      "health": 100000,
+      "tag": "chaser_a"
+    },
+    {
+      "type": "basic_goo",
+      "at": [
+        -28,
+        -14
+      ],
+      "hunting": true,
+      "health": 100000,
+      "tag": "chaser_b"
+    },
+    {
+      "type": "basic_goo",
+      "at": [
+        4,
+        32
+      ],
+      "hunting": true,
+      "health": 100000,
+      "tag": "chaser_c"
+    }
+  ],
+  "pass": [
+    [
+      "rebuiltAt",
+      "<=",
+      30
+    ],
+    [
+      "damage.basic_goo",
+      "<=",
+      12
+    ]
+  ]
+}

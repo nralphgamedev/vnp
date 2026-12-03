@@ -1,0 +1,14 @@
+{
+  "name": "dodges a Lancer's line",
+  "about": "Two Lancers kept alive launch at the VNP while it harvests a big rock beside it: it must never be hit.",
+  "seconds": 20,
+  "jitter": 2,
+  "material": [
+    {"at": [4, 0], "mass": 80, "asteroid": true, "tag": "rock"}
+  ],
+  "enemies": [
+    {"type": "lancer", "at": [22, 6], "health": 100000, "tag": "lancer_a"},
+    {"type": "lancer", "at": [-16, -15], "health": 100000, "tag": "lancer_b"}
+  ],
+  "pass": [["damage.lancer", "==", 0]]
+}

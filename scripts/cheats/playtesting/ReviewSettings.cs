@@ -99,6 +99,11 @@ public partial class ReviewSettings : Resource
 	/// away from that enemy at MovingAwaySpeed or more.</summary>
 	[Export] public float FightReach = 15f;
 	[Export] public float MovingAwaySpeed = 0.5f;
+	/// <summary>Moving away that also closes on material within KitingMaterialReach, at KitingTowardSpeed of its move speed
+	/// or more, counts as kiting toward material, not moving away: the designer, 2026-11-30, "kiting back toward material
+	/// should not count as running". 0 turns it off. Fights logged before it have no such activity.</summary>
+	[Export] public float KitingMaterialReach = 40f;
+	[Export] public float KitingTowardSpeed = 0.3f;
 	/// <summary>A strip map's pictures: StripSpacing seconds apart, StripBefore of them before the moment and
 	/// StripAfter after, each showing StripView units across around the VNP.</summary>
 	[Export] public float StripSpacing = 1f;
@@ -121,6 +126,8 @@ public partial class ReviewSettings : Resource
 
 	/// <summary>How far around the VNP a whole-fight recording reaches: as far as a pilot can see, so a pilot's view
 	/// can be rebuilt from any recorded moment. Strips still show StripView.</summary>
+	// 110 covers the player's whole screen (its corners reach about 103 from the VNP), so a strip drawn with view=180
+	// shows everything the player could see (raised from 80 at the designer's request, 2026-11-29).
 	[Export] public float RecordReach = 80f;
 
 	/// <summary>Draw the designer's maps (overview and flagged moments) when the log is written. Off, they are
