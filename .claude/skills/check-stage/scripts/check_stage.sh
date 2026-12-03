@@ -297,7 +297,7 @@ fi
 if [ $full -eq 1 ]; then
 	echo "== Performance requirement (just before each push; opens a window)"
 	# The stress case for CLAUDE.md's performance requirement: a Rich field, a full swarm of Beam drones, Orbital
-	# Shards with extra shards and Mine Layer for effects, eight groups of every enemy type plus six more of Goos,
+	# Shards with extra shards and Mine Layer for effects, eight groups of every enemy type plus six more of basic goos,
 	# and the ceiling pilot flying, kept alive, for a minute of fight, in a window with vsync off (perf=). plain judges
 	# the frame budget and hitches on clock time with nothing extra measuring; detail adds the logic budget and
 	# shows where the time goes. Frames run uncapped, so each takes a few seconds.

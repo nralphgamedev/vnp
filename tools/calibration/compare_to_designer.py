@@ -1,5 +1,6 @@
 """
-Compares a batch's pilot fights with the designer's own fights at the same fight times, as calibration needs:
+Compares a batch's pilot fights with the designer's own fights at the same fight times, for reference (the pilot is
+tuned for results by the weight search, not toward the designer):
 health, drones, kills and level at each minute, and how many are still alive. Comparing per minute over whole
 fights misleads, since fights that last longer reach the fastest part of endless mode (see the run review spec).
 
@@ -11,7 +12,7 @@ fights misleads, since fights that last longer reach the fastest part of endless
                                    fights whose fingerprint was taken before pilots' files were left out of it
 
 Prints a table, then one number, the gap: the average difference from the designer across those measures and
-times, each as a fraction of the designer's value. Smaller is closer. Calibration tries to bring it down.
+times, each as a fraction of the designer's value. Smaller is closer.
 
 Uses every designer fight log that has a timeline, lasted over a minute and used no free rerolls, in playtests/human/ (each fight in its own folder, or loose
 from before). Editor-only testing tool: nothing here is part of the game.

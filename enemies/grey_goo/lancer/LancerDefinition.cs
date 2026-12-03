@@ -25,7 +25,7 @@ public partial class LancerDefinition : GreyGooDefinition
 	[Export] public float LaunchBeyond;
 
 	/// <summary>Damage to the VNP, and to each drone in its path, once per launch, at the start of the fight. It
-	/// grows with the Grey Goo damage ramp in difficulty.tres.</summary>
+	/// grows with the Grey Goo damage ramp in the plan's curve and with escalation.</summary>
 	[Export] public float LaunchDamage;
 
 	/// <summary>Seconds it takes to turn back into a blob after a launch.</summary>

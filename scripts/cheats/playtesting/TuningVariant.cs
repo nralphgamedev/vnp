@@ -11,7 +11,7 @@ using System.IO;
 ///
 /// Variants live in tools/variants/, one file per variant, named NAME.txt. One change per line:
 ///   levels.ExperienceForFirstLevel = 120             a value in res://tuning/levels.tres
-///   enemies/goo/goo.tres:Health = 80                 a value in any .tres file, by its path from the project
+///   enemies/grey_goo/basic_goo/basic_goo.tres:Health = 80   a value in any .tres file, by its path from the project
 /// Blank lines and lines starting with # are ignored. A value is read as the same kind (number, whole number,
 /// true or false, or text) as the value it replaces.
 /// </summary>

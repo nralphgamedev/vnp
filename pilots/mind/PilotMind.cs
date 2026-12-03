@@ -4,11 +4,12 @@ using NVector2 = System.Numerics.Vector2;
 
 /// <summary>
 /// The pilot's judgement (docs/dev/PILOT_ADDENDUM.md): it reads one PilotView and nothing
-/// else, so it decides the same from the live fight or a recorded moment, and remembers nothing between decisions.
+/// else, so it decides the same from the live fight or a recorded moment. Between decisions it keeps only the
+/// material it has seen (RememberMaterial) and its last harvest target (TargetStick).
 /// Arbiter's planner tries short paths from where it is, and the decision core scores them by its wants, each always
 /// on: harm a path would take, coming close to hazards, danger to its drones, and closing on the material it would
-/// harvest. Behaviours are added one at a time, each kept only when its tests, agreement with the designer's moments
-/// and real fights say it works; the rejected ones are in the journal and git history, not left in the code at 0.
+/// harvest. Behaviours are added one at a time, each kept only when its tests and the objective in real fights
+/// say it works (the keep rule, PILOT_ADDENDUM.md); its weights come from the weight search; the rejected ones are in the journal and git history, not left in the code at 0.
 /// </summary>
 public sealed class PilotMind
 {
@@ -128,8 +129,8 @@ public sealed class PilotMind
 				ControlRate = planning.ControlRate });
 		_planner.Assess(view.Threats, planning.HitRadius, mind.HazardClearance, planning.AllyRadius);
 
-		// The weights are the mind's own at every moment; judgements scale the terms' values instead, so weights can be
-		// fitted to recorded moments as one set.
+		// The weights are the mind's own at every moment; judgements scale the terms' values instead, so the weight search
+		// tunes them as one set.
 		_reliance = view.DroneCap > 0 ? Math.Clamp((float)view.Drones / view.DroneCap, 0f, 1f) : 0f;
 		_move.SetWeight(_tHarm, mind.HarmWeight);
 		_move.SetWeight(_tHazard, mind.HazardWeight);
@@ -168,8 +169,8 @@ public sealed class PilotMind
 
 	/// <summary>
 	/// The material with the most pull from where it is: its worth's square root (mass, with debris valued as
-	/// Debris reward upgrades make it) over its distance plus HarvestNearness. Chosen afresh each decision, from the
-	/// view alone; heading for a rock raises its pull over the others, so it doesn't dither between them.
+	/// Debris reward upgrades make it) over its distance plus HarvestNearness. Chosen each decision from the view and
+	/// what it remembers; its last target's pull is raised (TargetStick), so it doesn't dither between them.
 	/// </summary>
 	private void ChooseHarvestTarget(PilotView view, MindDefinition mind)
 	{

@@ -6,9 +6,8 @@ An entry belongs here only if, without it, the AI would do something differently
 
 ## Status
 
-- Build order: all nine stages are built (the order gained a stage, see Pilots). Of the pilot spec's later stages, removing the old pilot, upgrade picks on the decision core with its guards, and the ceiling pilot are done; still to do: calibrating the designer-like pilot.
-- Done when: met, except the pilot items above. Each type's performance cost was measured at its stage; all were close to the basic goo's.
-- The designer is reworking how fights feel. Recorded-fight calibration of pilots waits until they are happy with it.
+- Build order: all nine stages are built (the order gained a stage, see Pilots). Of the pilot spec's later stages, removing the old pilot, upgrade picks on the decision core with its guards, and the ceiling pilot are done. Calibrating a designer-like pilot was dropped: the pilot is calibrated for results by the weight search (`calibrate_pilot.py`; `docs/dev/PILOT_ADDENDUM.md`, Two training targets).
+- Done when: met. Each type's performance cost was measured at its stage; all were close to the basic goo's.
 - **Fight pacing comes next,** at the designer's request, before the next phase's weapons (the spec's "Next phase, planned"). It goes through a Fight Director, described in `docs/dev/FIGHT_DIRECTOR_SPEC.md`. Why: fights feel repetitive, and late fights leave running as the only answer, which is likely why Mine Layer wins nearly every fight. Each change the director makes to fights is recorded here as it is built.
 
 ## Shared traits
@@ -127,12 +126,12 @@ An entry belongs here only if, without it, the AI would do something differently
 - **Rebuilt before the Lancer,** as `docs/dev/PILOT_SPEC.md` describes. This added a stage 2, "Pilots that plan", to the build order; the types moved to stages 3 to 9. This answers the spec's open item on how pilots handle enemy types.
 - **The pilot spec's later stages run between the types, where they fit:**
   - upgrade picks on the decision core, with the guards that keep it general (done);
-  - calibration against the designer's recorded Grey Goo fights;
+  - calibration against the designer's recorded Grey Goo fights (dropped: the pilot is tuned for results by the weight search instead, since the designer's play is a reference, not a target);
   - the ceiling pilot (done);
   - removing the old pilot (done).
 - **Done when** gains: "Pilots react to each type's attacks through its threat declaration, with no pilot code for the type."
 - **The planner replaced the first pilot on results alone,** at the designer's choice. It outlives the designer, so batches read the game as easier than it plays. Comparisons between options still hold.
-- **Fitting pilot weights to individual recorded moments is deferred,** at the designer's choice. Calibrating settings against recorded fights replaces it.
+- **Nothing is fitted to the designer's recorded fights,** neither individual moments nor results, at the designer's choice: their play is a reference, not a target. The pilot's weights come from the weight search, scored on its own results.
 
 ## Weapons and other systems changed in phase 4
 

@@ -60,7 +60,7 @@ public partial class SpikerDefinition : GreyGooDefinition
 	[Export] public float PullSpeed;
 
 	/// <summary>Damage a spike does to the VNP, once per spike, at the start of the fight. It grows with the Grey Goo
-	/// damage ramp in difficulty.tres.</summary>
+	/// damage ramp in the plan's curve and with escalation.</summary>
 	[Export] public float SpikeDamage;
 
 	/// <summary>How wide a spike is, for hitting and for its look.</summary>

@@ -8,7 +8,7 @@ using Godot;
 /// goo, never splits, and fires single shots at the nearest of the VNP or a drone. Everything else, touch damage,
 /// growth per drone, debris and the wobbling look, is shared by the Grey Goo types (GreyGooDefinition).
 /// AsteroidMimic.cs runs it awake; Harvestables.cs keeps it asleep and wakes it. It never spawns in groups or
-/// waves: its weights in enemy_spawning.tres stay 0, and it is placed in fields instead, so its GroupSize is unused.
+/// waves: its weights in grey_goo.tres stay 0, and it is placed in fields instead, so its GroupSize is unused.
 /// </summary>
 [GlobalClass]
 public partial class AsteroidMimicDefinition : GreyGooDefinition
@@ -33,7 +33,7 @@ public partial class AsteroidMimicDefinition : GreyGooDefinition
 	[Export] public float FireCooldown;
 
 	/// <summary>Its shot's damage at the start of the fight (it grows with the Grey Goo damage ramp in
-	/// difficulty.tres), speed, how long it flies, colour and size (0 for the fight's usual enemy shot size).</summary>
+	/// the plan's curve and with escalation), speed, how long it flies, colour and size (0 for the fight's usual enemy shot size).</summary>
 	[Export] public float ShotDamage;
 	[Export] public float ShotSpeed;
 	[Export] public float ShotLifetime;

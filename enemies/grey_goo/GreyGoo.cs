@@ -64,7 +64,6 @@ public abstract class GreyGoo : EnemyBehavior
 		enemy.Scale = GooType.Size * grown;
 	}
 
-	/// <summary>It heads straight for its target, so it can touch it.</summary>
 	/// <summary>Heads straight for its target, or keeps HoldDistance from it if its type has one.</summary>
 	public override Vector2 Chase(ref EnemySwarm.Enemy enemy, Vector2 track, float distance) =>
 		Hold(enemy, track, distance);

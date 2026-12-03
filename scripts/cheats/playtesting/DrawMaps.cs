@@ -18,7 +18,7 @@ using System.Linq;
 ///   flagged=all     every flagged moment's strip (or none, or indices such as 0,3), for logs without @STRIPS
 ///   overview=yes    the overview map (yes or no)
 ///   view=UNITS      units across each strip picture in place of the fight's StripView (64), such as 180 for about
-///                   the player's screen; a recording holds material and enemies only out to RecordReach (80)
+///                   the player's screen; a recording holds material and enemies only out to RecordReach (110; 80 before 2026-11-30)
 ///   out=FOLDER      where the PNGs go (default: beside each log in its own fight folder, else a maps folder)
 ///
 /// With only log=, it draws the overview and every flagged strip. Prints each file it writes as "MAP: path".

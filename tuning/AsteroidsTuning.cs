@@ -143,8 +143,8 @@ public partial class AsteroidsTuning : Resource
 	/// beams, drones and pilots, and drawn; the rest wait, unchanged, until it comes near (their fields keep
 	/// moving). Without it, every asteroid ever placed was updated and drawn every frame, so a long fight that
 	/// explored far slowed down (the performance requirement's late-fight test). It must stay well beyond the
-	/// farthest anything looks at material, the pilot's awareness (80 for the expert), plus how far the VNP moves
-	/// in ActivationFrames.</summary>
+	/// farthest anything looks at material, the pilot's sight (the screen, whose farthest corner is about 103 from
+	/// the VNP), plus how far the VNP moves in ActivationFrames.</summary>
 	[ExportGroup("Performance")]
 	[Export] public float ActiveRadius = 130f;
 

@@ -1,7 +1,7 @@
 """
 Replays whole-fight recordings through the pilot (docs/dev/PILOT_ADDENDUM.md): at every
 recorded moment its view is rebuilt and it is asked what it would do (scripts/cheats/playtesting/Replay.cs, which
-also writes each recording's moments file beside it, for fitting weights).
+also writes each recording's moments file beside it).
 
     python tools/pilot_tests/replay.py playtests/batches/<batch>          # a pilot batch recorded with --record N
     python tools/pilot_tests/replay.py designer:pincer designer:dense     # the designer's fights on a plan

@@ -63,4 +63,4 @@ The older planning pilot's judgements (affording a fight, pressure, regrouping, 
 
 - **Editor button:** not built; the command is enough so far.
 - **The designer's input recording rate:** ten samples a second.
-- **How close is close enough:** no threshold set; automatic calibration measures a gap at the same fight times (see the run review addendum).
+- **How close is close enough:** moot. Calibrating to the designer was dropped; the pilot is tuned for results by the weight search (`calibrate_pilot.py`), and the spec's two training targets became one (PILOT_ADDENDUM.md, Two training targets).

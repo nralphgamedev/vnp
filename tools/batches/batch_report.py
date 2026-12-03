@@ -283,9 +283,8 @@ def write_report(folder):
             out.append('')
 
     # ───────────── Pilots compared ─────────────
-    # The pilot spec's two training targets side by side: the gap between them is how much better the game can be
-    # played than the designer-like pilot plays it, and what wins far more often in the best hands shows where the
-    # balance breaks.
+    # Two or more skill levels side by side (there is one now, ceiling; lower ones may come for rival VNPs): what
+    # wins far more often in the better pilot's hands shows where the balance breaks.
     pilots = list(dict.fromkeys(f['pilot'] for f in fights))
     if len(pilots) > 1:
         first, last = pilots[0], pilots[-1]

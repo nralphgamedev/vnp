@@ -11,8 +11,8 @@ using System.Text.Json;
 /// <summary>
 /// Writes a fight log: one JSON file per fight, holding its settings, its fight statistics, a timeline
 /// sampled through the fight, the player's movement input, and frame times. The designer's fights in the
-/// editor are logged to playtests/human/, so their results can be analysed and pilots calibrated against
-/// them. Editor only, like the cheats: an exported game writes no logs.
+/// editor are logged to playtests/human/, so their results can be analysed and compared with pilots'.
+/// Editor only, like the cheats: an exported game writes no logs.
 ///
 /// The file is written when the fight ends, and again if an endless run then ends, so it always holds the
 /// whole fight. A fight left unfinished, by starting a new one or closing the game, is written as unfinished.
@@ -134,8 +134,7 @@ public partial class FightLog : Node
 		// Before everything else in the fight, and the log after everything, to time the fight's update.
 		fight.AddChild(new FrameStart { Name = "FightLogFrameStart", Log = log, ProcessPriority = int.MinValue });
 		log.ProcessPriority = int.MaxValue;
-		// Movement is recorded for everyone: a person's is the data for making pilots play more like one, and a
-		// pilot's is compared with it.
+		// Movement is recorded for everyone: a person's and a pilot's can be compared.
 		log._recordInput = true;
 		// The run review's detectors watch every fight, the designer's and pilots' alike.
 		ReviewSettings reviewSettings = LoadReviewSettings();
@@ -552,7 +551,7 @@ public partial class FightLog : Node
 		if (_tuningFingerprint != null)
 			return _tuningFingerprint;
 		string root = ProjectSettings.GlobalizePath("res://");
-		// The pilots' own files (pilots/) are left out: they describe the pilots, not the game being balanced, so calibrating pilots mustn't make the designer's fights look as if
+		// The pilots' own files (pilots/) are left out: they describe the pilots, not the game being balanced, so tuning pilots mustn't make the designer's fights look as if
 		// they were played on other tuning.
 		string[] skip = { "placeholder/", "scripts/cheats/", "playtests/", ".godot/", ".claude/", "addons/", "pilots/" };
 		var files = Directory.EnumerateFiles(root, "*.tres", SearchOption.AllDirectories)

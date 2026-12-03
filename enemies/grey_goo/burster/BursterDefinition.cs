@@ -23,7 +23,7 @@ public partial class BursterDefinition : GreyGooDefinition
 	[Export] public float BlobLife;
 
 	/// <summary>Damage a blob does to the VNP or a drone it hits, at the start of the fight. It grows with the Grey
-	/// Goo damage ramp in difficulty.tres.</summary>
+	/// Goo damage ramp in the plan's curve and with escalation.</summary>
 	[Export] public float BlobDamage;
 
 	/// <summary>How big a blob is, for hitting and being hit.</summary>

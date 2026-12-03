@@ -35,8 +35,8 @@ public partial class BasicEnemyDefinition : EnemyDefinition
 
 	// Accuracy. Each enemy rolls its own accuracy when it spawns, from 0 (the sloppiest) to 1 (a
 	// sharpshooter), and keeps it. Accuracy sets how far ahead it leads a moving target and how far
-	// each shot strays. The difficulty ramp and escalation steps raise the accuracy of enemies spawned
-	// later (see difficulty.tres), capped at 1.
+	// each shot strays. The plan's difficulty curve (res://director/curves/) and escalation steps
+	// (difficulty.tres) raise the accuracy of enemies spawned later, capped at 1.
 
 	/// <summary>How far ahead the sloppiest enemy leads a moving target. 1 aims exactly where the target
 	/// will be when the shot arrives, so only a change of direction dodges it; 0 aims at where it is

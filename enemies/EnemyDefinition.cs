@@ -44,8 +44,8 @@ public partial class EnemyDefinition : Resource
 	[Export] public float DebrisMassMax;
 
 	/// <summary>Speed while chasing. Just below the VNP's starting speed, so the player can get away, slowly.
-	/// Newly spawned enemies get faster through the fight and again past the time limit (RampEnemySpeedPerMinute
-	/// and EscalationEnemySpeedPerStep in difficulty.tres).</summary>
+	/// Newly spawned enemies get faster through the fight, by the plan's difficulty curve (RampEnemySpeedPerMinute,
+	/// res://director/curves/), and again past the time limit (EscalationEnemySpeedPerStep in difficulty.tres).</summary>
 	[ExportGroup("Movement")]
 	[Export] public float Speed;
 
@@ -66,7 +66,8 @@ public partial class EnemyDefinition : Resource
 	/// from flockmates do not show as twitching. 0 follows every change.</summary>
 	[Export] public float IdleTurnDeadband;
 
-	/// <summary>How far an idle enemy strays from its home point before turning back.</summary>
+	/// <summary>How far an idle enemy strays from its home point before turning back, while WanderHomePull in
+	/// enemy_spawning.tres is above 0; at 0, the designer's choice, idle groups roam freely.</summary>
 	[Export] public float WanderRadius;
 
 	/// <summary>An idle enemy notices the VNP or a drone that comes this close, then chases and attacks.</summary>

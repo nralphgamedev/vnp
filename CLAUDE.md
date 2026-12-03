@@ -12,7 +12,7 @@ It builds on the earlier specs (each design spec with its addendum) and the dev 
 - Automated playtesting, pilots and batches (stages 1 to 5 built; stage 6, an editor button, only if wanted): @docs/dev/AUTOMATED_PLAYTESTING_SPEC.md and @docs/dev/AUTOMATED_PLAYTESTING_ADDENDUM.md
 - Run review: detectors, maps, Claude's reviews and automatic calibration (all four stages built): @docs/dev/RUN_REVIEW_SPEC.md and @docs/dev/RUN_REVIEW_ADDENDUM.md
 - Performance: the requirement below, how it is measured, its tests and what is open: @docs/dev/PERFORMANCE_SPEC.md
-- Pilots that plan: threats enemies declare, path scoring, two training targets, and Arbiter, a generic decision library meant to serve other behavior and other games (all but calibrating to the designer built): @docs/dev/PILOT_SPEC.md and @docs/dev/PILOT_ADDENDUM.md
+- Pilots that plan: threats enemies declare, path scoring, two training targets, and Arbiter, a generic decision library meant to serve other behavior and other games (all built, except calibrating to the designer, which was dropped: the pilot is tuned for results by the weight search, `calibrate_pilot.py`): @docs/dev/PILOT_SPEC.md and @docs/dev/PILOT_ADDENDUM.md
 - Fight Director: fight plans picked from a brief, live pacing, factions as data, built for the galactic map to reuse (stages 1 to 3 built): @docs/dev/FIGHT_DIRECTOR_SPEC.md and @docs/dev/FIGHT_DIRECTOR_ADDENDUM.md
 
 A design spec is the designer's intent, as given, and is never edited; a dev spec is the plan as agreed with the designer, and isn't edited to record what the build did. Each one's addendum records what changed in building and testing, and wins where they disagree; a newer phase's spec and addendum win over an older one's (see "Specs and addenda" below).

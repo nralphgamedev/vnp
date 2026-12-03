@@ -6,7 +6,7 @@ An entry belongs here only if, without it, the AI would do something differently
 
 ## Status
 
-- All four stages are built. Calibration has stopped, and resumes against the designer's Grey Goo fights once fights feel right (the pilot spec's stage 5).
+- All four stages are built. Calibrating to the designer's fights (the pilot spec's stage 5) was dropped; automatic calibration now means the weight search, which tunes the pilot for results (see Calibration).
 
 ## Detectors
 
@@ -44,15 +44,15 @@ An entry belongs here only if, without it, the AI would do something differently
 
 ## Calibration
 
-- **Tools:** `tools/calibration/`: `compare_to_designer.py` gives one number, the gap, the average difference from the designer's fights at the same fight times; `calibrate_pilot.py` tries each setting raised and lowered on the same seeds and keeps a change only if it also wins on a second set of seeds (`--target results` scores wins and survival instead, for the ceiling pilot). It runs unattended on a `calibration/` branch under CLAUDE.md's rules, with every step in `docs/dev/calibration/JOURNAL.md`.
+- **Tools:** `tools/calibration/`: `calibrate_pilot.py` starts the weight search (`search_cmaes.py`, CMA-ES over the pilot's weights, scored by `objective.py`; how to run it: `docs/guides/WEIGHT_SEARCH.md`). `compare_to_designer.py` still gives the gap from the designer's fights at the same fight times, for reference only. It runs unattended on a `calibration/` branch under CLAUDE.md's rules, with every step in `docs/dev/calibration/JOURNAL.md`.
 - **Calibrating on one plan:** `--plan` runs the search's batches on that plan only and compares only with the designer's fights on it; `--asteroids`, `--weapons` and `--drone-weapons` set the batches up like those fights. Why: plans play very differently, so comparing a pilot's fights on every plan with the designer's on one measures the plans, not the pilot.
 - **Compare at the same fight times,** not per minute over whole fights: the designer's higher rates came from long endless runs, where kills come fastest.
 - **Calibration moved on:** iterating on the expert first was the plan; the expert and its search are gone (2026-12-01), and the pilot is now tuned by the objective (PILOT_ADDENDUM.md, Two training targets).
-- **Not built:** detector rates as calibration targets. When calibration resumes, choose which detectors to target, since some measure style rather than faults (indecision fires on the designer's deliberate weaving).
+- **Not built:** detector rates as calibration targets. If they are ever added to the objective, choose which detectors to count, since some measure style rather than faults (indecision fires on the designer's deliberate weaving).
 - **Tried and dropped:** being bolder about danger near debris with more harvesting power, and preferring material the drones can already reach. Neither changed drones built, debris collected or drone collapse.
 
 ## Settled from the spec's open list
 
 - **Which fights and moments a batch draws:** overviews of each combination's best, worst and typical fight; strips of a few moments per detector, taken from each combination in turn.
 - **Calibration targets' weights:** equal.
-- **Wave timing,** the designer's choice: pilots may estimate the next wave from waves seen this fight, knowing nothing until the second. Not built; deferred with calibration.
+- **Wave timing,** the designer's choice: pilots may estimate the next wave from waves seen this fight, knowing nothing until the second. Not built; deferred.

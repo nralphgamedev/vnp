@@ -13,7 +13,7 @@ described in the terms the pilot's upgrade decision scores on Arbiter's decision
 Arbiter's own training tool (arbiter/training/fit_choices.py) then fits the weights that best explain which one was
 taken, as a softmax choice. Upgrades the designer was rarely offered are pulled toward their category's weight, so
 a few picks don't swing them far. The weights are then scaled to the
-pilot's own randomness (the build's Randomness plus the average skill level's PickNoise), so the pilot picks with
+pilot's own randomness (the build's Randomness plus the ceiling skill level's PickNoise), so the pilot picks with
 about the same spread as the designer did.
 
 Logs from older game versions still count: the designer's preferences change less than the tuning does.
@@ -121,7 +121,7 @@ def main():
     # times its width; scale so the pilot's randomness plays the designer's indecision.
     text = open(BUILD, encoding='utf-8', newline='').read()
     randomness = float(re.search(r'^Randomness = ([\d.]+)', text, re.M).group(1))
-    noise = float(re.search(r'^PickNoise = ([\d.]+)', open(os.path.join(ROOT, 'pilots', 'skill_levels', 'average.tres'),
+    noise = float(re.search(r'^PickNoise = ([\d.]+)', open(os.path.join(ROOT, 'pilots', 'skill_levels', 'ceiling.tres'),
                                                             encoding='utf-8').read(), re.M).group(1))
     scale = (randomness + noise) / 3.5
     # Weights are kept positive by offsetting everything by the lowest; only differences matter to an argmax.

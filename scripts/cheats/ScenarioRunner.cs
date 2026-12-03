@@ -36,8 +36,8 @@ using System.Reflection;
 ///                      enemies and the drones are, and how many random numbers have been drawn. Two runs of
 ///                      the same fight should print the same lines; the first that differs shows where they parted.
 ///   explain=FROM-TO    print the pilot's reasoning at each of its decisions between these fight times in
-///                      seconds, such as explain=110-131: the threat it felt against what it could afford, and
-///                      what it chose to do. For finding out why it did something odd.
+///                      seconds, such as explain=110-131: its harvest target and the best few paths with the
+///                      terms that scored them, and its upgrade picks. For finding out why it did something odd.
 ///   maps=yes           draw the run review maps when the fight log is written: an overview of the fight and a
 ///                      strip map of each flagged moment, in a maps folder beside the log
 ///   perf=plain|detail  measure against the performance requirement (performance.tres), in a window: vsync off and

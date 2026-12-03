@@ -24,7 +24,7 @@ using NVector2 = System.Numerics.Vector2;
 /// Moments: every recorded frame (10 a second), and, in a pilot's recorded fight, every decision it made
 /// (the recording's decisions). For each: the fight time, the replayed pick, the recorded pick (decisions only), the
 /// path that comes closest to where the VNP actually went over the look-ahead ("went", from the frames), and each
-/// path's term values, for fitting weights. Fidelity is how often the replayed pick matches the recorded one;
+/// path's term values. Fidelity is how often the replayed pick matches the recorded one;
 /// agreement is how often it matches "went".
 /// Editor only, like every cheat; tools/pilot_tests/replay.py runs it on many recordings.
 /// </summary>

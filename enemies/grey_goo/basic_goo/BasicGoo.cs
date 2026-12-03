@@ -2,7 +2,7 @@ using Godot;
 
 /// <summary>
 /// The basic goo, the most common Grey Goo type. Everything shared by Grey Goo (GreyGoo.cs) applies: it heads
-/// for drones first, drains and absorbs any drone touching it, grows with each one, and hurts the VNP only by
+/// for the VNP, drains and absorbs any drone touching it, grows with each one, and hurts the VNP only by
 /// touching it. Its own part is splitting: once it has absorbed enough drones, it bulges and splits into two
 /// basic goos that share what it had. Its numbers are in basic_goo.tres.
 /// </summary>

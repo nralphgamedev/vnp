@@ -1,8 +1,8 @@
 using Godot;
 
 /// <summary>
-/// The basic goo, the most common Grey Goo type: a slow blob that goes after drones first, drains and absorbs
-/// them, grows with each one, and splits in two once it has absorbed enough. Everything but splitting is shared
+/// The basic goo, the most common Grey Goo type: a slow blob that goes after the VNP, drains and absorbs drones
+/// that touch it, grows with each one, and splits in two once it has absorbed enough. Everything but splitting is shared
 /// by the Grey Goo types (GreyGooDefinition). BasicGoo.cs runs it.
 ///
 /// A split shares the bulk, health and absorbed drones evenly between the two halves. Sometimes the second half is

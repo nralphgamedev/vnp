@@ -46,7 +46,7 @@ public partial class QuillerDefinition : GreyGooDefinition
 	[Export] public float ReturnTurnDegrees;
 
 	/// <summary>Damage each spike does to the VNP or a drone it hits, going out or coming back, at the start of the
-	/// fight. It grows with the Grey Goo damage ramp in difficulty.tres.</summary>
+	/// fight. It grows with the Grey Goo damage ramp in the plan's curve and with escalation.</summary>
 	[Export] public float SpikeDamage;
 
 	/// <summary>How wide a spike is, for hitting and being hit.</summary>
