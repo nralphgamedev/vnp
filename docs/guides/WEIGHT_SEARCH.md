@@ -2,7 +2,7 @@
 
 The weight search tunes the pilot's weights (skill level `ceiling`) by playing many fights overnight, with no Claude session. It never changes the pilot by itself: you run it, confirm what it found, and the result is kept only after the usual checks.
 
-Run every command from the worktree, `H:\GameDev\vnp-pilot-goals`, in PowerShell.
+Run every command from the project folder, `H:\GameDev\vnp`, in PowerShell.
 
 ## 1. Start a search (overnight)
 
