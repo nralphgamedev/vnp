@@ -223,7 +223,7 @@ public partial class CameraRig : Camera3D
 		return true;
 	}
 
-	/// <summary>One of the steady view's four corners on the plane. Read-only. The rebuilt pilot's view and
+	/// <summary>One of the steady view's four corners on the plane. Read-only. The pilot's view and
 	/// whole-fight recordings both take them, so a pilot's view can be rebuilt from a recording.</summary>
 	public Vector2 SteadyCorner(int index)
 	{

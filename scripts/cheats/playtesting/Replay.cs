@@ -9,19 +9,19 @@ using System.Text.Json;
 using NVector2 = System.Numerics.Vector2;
 
 /// <summary>
-/// The replay (docs/dev/calibration/PILOT_REBUILD_PLAN.md): asks the rebuilt pilot what it would do at each moment of a
+/// The replay (docs/dev/PILOT_ADDENDUM.md): asks the pilot what it would do at each moment of a
 /// whole-fight recording, the designer's or a pilot's, from the view rebuilt from that moment (ViewFromRecording).
 /// Writes a moments file and prints a REPLAY line. Run headless, from the project folder:
 ///
 ///   godot --headless --path . res://scripts/cheats/playtesting/replay.tscn -- replay=PATH [pilot=ID] [out=PATH] [values=no]
 ///
 ///   replay=PATH   a .recording.json.gz, with its fight log beside it (for the enemy types' traits)
-///   pilot=ID      a skill level with a mind (default rebuilt)
+///   pilot=ID      a skill level (default ceiling)
 ///   out=PATH      the moments file (default: beside the recording, NAME.moments.ID.json.gz)
 ///   values=no     leave each path's term values out of the moments file, when only the picks are wanted
 ///   variant=NAME  apply a tuning variant from tools/variants/ first, such as a candidate weight (default none)
 ///
-/// Moments: every recorded frame (10 a second), and, in a rebuilt pilot's recorded fight, every decision it made
+/// Moments: every recorded frame (10 a second), and, in a pilot's recorded fight, every decision it made
 /// (the recording's decisions). For each: the fight time, the replayed pick, the recorded pick (decisions only), the
 /// path that comes closest to where the VNP actually went over the look-ahead ("went", from the frames), and each
 /// path's term values, for fitting weights. Fidelity is how often the replayed pick matches the recorded one;

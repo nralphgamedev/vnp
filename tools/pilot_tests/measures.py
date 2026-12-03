@@ -2,7 +2,7 @@
 The spread of each measure in saved behaviour test results (run_tests.py), so a failing pass mark can be traced to
 the measure behind it: the 10th, 50th and 90th percentile over seeds.
 
-    python tools/pilot_tests/measures.py playtests/pilot/pr2-tests/<results>.json [test ...]
+    python tools/pilot_tests/measures.py playtests/pilot/tests/<results>.json [test ...]
 
 Editor-only testing tool: nothing here is part of the game.
 """

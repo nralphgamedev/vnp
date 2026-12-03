@@ -250,7 +250,7 @@ public partial class DroneSwarm : Node3D
 #endif
 
 	/// <summary>The ID of the enemy a drone is attacking (EnemySwarm.IdOf), or 0 for none. Read-only, for the run
-	/// review's maps and the rebuilt pilot's view, which sees which of its drones are fighting.</summary>
+	/// review's maps and the pilot's view, which sees which of its drones are fighting.</summary>
 	public int TargetIdOf(int index) => _drones[index].TargetId;
 	private int _lastId;
 	private Wreck[] _wrecks = new Wreck[16];

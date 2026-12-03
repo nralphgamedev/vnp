@@ -4,9 +4,9 @@ using System.Text.Json;
 using NVector2 = System.Numerics.Vector2;
 
 /// <summary>
-/// Fills the rebuilt pilot's view (PilotView) from one frame of a whole-fight recording (ReviewRecorder.Snapshot),
+/// Fills the pilot's view (PilotView) from one frame of a whole-fight recording (ReviewRecorder.Snapshot),
 /// the counterpart of ViewFromFight, so the replay can ask the pilot what it would do at a recorded moment
-/// (docs/dev/calibration/PILOT_REBUILD_PLAN.md). The view's own rule decides what is seen, as it does live.
+/// (docs/dev/PILOT_ADDENDUM.md). The view's own rule decides what is seen, as it does live.
 /// A recording without the stick (before 2026-11-28) starts the paths from the VNP's velocity instead.
 /// Editor only, like every cheat.
 /// </summary>

@@ -1,7 +1,7 @@
 using Godot;
 
 /// <summary>
-/// Fills the rebuilt pilot's view (PilotView) from the live fight: the same things, gathered the same way, as a
+/// Fills the pilot's view (PilotView) from the live fight: the same things, gathered the same way, as a
 /// whole-fight recording keeps (ReviewRecorder.Snapshot), so the view rebuilt from a recorded moment matches.
 /// Everything is gathered out to its awareness and the view keeps what it sees.
 /// </summary>

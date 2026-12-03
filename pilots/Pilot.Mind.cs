@@ -1,10 +1,9 @@
 using Godot;
 
 /// <summary>
-/// The rebuilt pilot (docs/dev/calibration/PILOT_REBUILD_PLAN.md), flown when the skill level names a mind
-/// (PilotDefinition.Mind); otherwise the planning pilot flies (Pilot.Planning.cs). Each decision fills its view from
-/// the fight and lets the mind choose a path; the mind reads nothing else, so the replay can ask it the same from a
-/// recorded moment. Upgrade picks are the same for both.
+/// How the pilot moves: each decision fills its view from the fight and lets its skill level's mind (PilotDefinition.Mind,
+/// pilots/mind/) choose a path; the mind reads nothing else, so the replay can ask it the same from a recorded moment.
+/// How it is built and tuned: docs/dev/PILOT_ADDENDUM.md.
 /// </summary>
 public partial class Pilot
 {
@@ -12,16 +11,16 @@ public partial class Pilot
 	private PilotView _view;
 	private readonly Arbiter.Situation _declared = new();
 
-	/// <summary>The view the rebuilt pilot decided from last, for tools that read it.</summary>
+	/// <summary>The view the pilot decided from last, for tools that read it.</summary>
 	public PilotView View => _view;
 
-	/// <summary>The path the rebuilt pilot chose at its latest decision, or -1.</summary>
+	/// <summary>The path the pilot chose at its latest decision, or -1.</summary>
 	public int ChosenPath { get; private set; } = -1;
 
 	public bool FliesMind => Skill.Mind != null;
 
 #if RECORDING
-	/// <summary>Raised as the rebuilt pilot decides, after choosing and before its stick moves, so a whole-fight
+	/// <summary>Raised as the pilot decides, after choosing and before its stick moves, so a whole-fight
 	/// recording can take the moment it decided from, with its pick, for checking the replay against.</summary>
 	public event System.Action<Pilot> MindDecided;
 

@@ -3,7 +3,7 @@ Runs a batch of automated fights, headless and several at once, then writes a re
 
 Run it from PowerShell through tools/batch.cmd, or with python from the vnp folder:
 
-    tools\\batch.cmd                                   a standard batch: expert pilot, Greedy and Random builds,
+    tools\\batch.cmd                                   a standard batch: the ceiling pilot, Greedy and Random builds,
                                                       each fight starting with random weapons
     tools\\batch.cmd --size quick                      a few fights, as a smoke test
     tools\\batch.cmd --builds greedy --weapons all     Greedy with every starting VNP Weapon in turn

@@ -1,9 +1,9 @@
 using Godot;
 
 /// <summary>
-/// The rebuilt pilot's wants: a weight for each, and a shape value only where a behaviour test needs one
-/// (docs/dev/calibration/PILOT_REBUILD_PLAN.md). Every want is always on, scaled by continuous judgements rather
-/// than switched on and off. A skill level flies the rebuilt pilot when it names one of these (PilotDefinition.Mind);
+/// The pilot's wants: a weight for each, and a shape value only where a behaviour test needs one (docs/dev/PILOT_ADDENDUM.md).
+/// Every want is always on, scaled by continuous judgements rather than switched on and off. A skill level names one
+/// of these as its mind (PilotDefinition.Mind);
 /// how it sees and plans (reaction, awareness, look-ahead, paths, attention) stays in the skill level.
 /// Files sit beside the code in res://pilots/mind/.
 /// </summary>
@@ -60,7 +60,7 @@ public partial class MindDefinition : Resource
 
 	/// <summary>How much the material around a rock, within ClusterReach of it, adds to its worth when choosing what to
 	/// harvest, as a share of that material's own worth: its drones harvest a field beside it, so a field is worth
-	/// more than a lone rock (the first pilot's ClusterWeight, from watching the designer; on Dense the designer earns
+	/// more than a lone rock (from watching the designer; on Dense the designer earns
 	/// about twice the pilot's experience a second of harvesting). Behaviour test: heads for a field.</summary>
 	[Export] public float ClusterWeight;
 
@@ -83,11 +83,11 @@ public partial class MindDefinition : Resource
 	/// of their middle: it stayed beside drones fighting a Devourer, which absorbs them (seed 148 at 2:32, 6 drones to 4).</summary>
 	[Export] public bool LeaveAbsorberFights;
 
-	/// <summary>Remembering material: it keeps every piece it has seen, with no time limit, forgets one only when it can
-	/// see the spot and the piece is gone, and remembered pieces compete by the same pull as what is in view. Running from a
-	/// pack carried a debris field out of sight in about 3 s and it never went back (Pincer seed 148 at 3:10); the
-	/// rebuild's memory, used only with nothing in view, made no difference, since a stray piece in sight hid the field.
-	/// Behaviour test: goes back to a field it saw.</summary>
+	/// <summary>Remembering material: it keeps the pieces it has seen for RememberSeconds after they leave view, forgets
+	/// one at once when it can see the spot and the piece is gone, and remembered pieces compete by the same pull as what is
+	/// in view, falling with distance (RememberReach). Running from a pack carried a debris field out of sight in about
+	/// 3 s and it never went back (Pincer seed 148 at 3:10); memory used only with nothing in view made no difference,
+	/// since a stray piece in sight hid the field. Behaviour test: goes back to a field it saw.</summary>
 	[Export] public bool RememberMaterial;
 
 	/// <summary>How much remembered material's pull counts against what is in view, as a share: it may be gone (goos absorb

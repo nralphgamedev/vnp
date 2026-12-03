@@ -689,3 +689,18 @@ Plan: `PILOT_GOALS_PLAN.md`. Branch `calibration/pilot-goals`, worktree `H:\Game
 - Checked: `ceiling` traces identical to `rebuilt`'s; all 15 tests pass; full stage check passes (late fight game logic 1.41 ms with this pilot; the old expert read about 2.4 ms on this machine today, as did the main worktree, so that rise was the machine, not the code).
 - Addenda (pilot, automated playtesting, run review) and the performance spec's test table updated; earlier journal entries keep the old names.
 - **Left for the designer:** the older planning pilot's code (`Pilot.Planning.cs`, most of `Pilot.cs`'s judgements, `PilotDefinition`'s old settings, `WeaponPilotProfile` and the six weapons' `pilot_profile.tres`) is now flown by nothing.
+
+### 2026-12-01: the older planning pilot's code removed, with the weapon profiles
+
+- At the designer's word. Removed: `pilots/Pilot.Planning.cs`; the old judgements in `Pilot.cs` (harvest choice, remembering and returning, exploring, affording a fight, weapon profile blend, explain line); `PilotDefinition`'s settings for them (65 exports to 11: id, name, mind, reaction, awareness, wander, look-ahead, paths, attention, pick noise, upgrade time); `pilots/WeaponPilotProfile.cs`, `WeaponDefinition.PilotProfile` and the six weapons' `pilot_profile.tres` (and their lines in the weapons' `.tres`, game files). `GameRandom` moved to `Pilot.cs` (upgrade picks use it). A skill level without a mind now reports an error.
+- `Pilot.Fly`'s one random draw (the old explore heading) removed too, at the designer's word (gameplay will change enough that replaying older pilot fights isn't worth keeping): pilot fights from before this commit no longer replay the same, and batch results by seed from before aren't paired with new ones.
+- Checked: traces unchanged; all 15 tests pass, none dropped; full stage check passes (both export builds, no warnings).
+- **Note:** the fight log's tuning fingerprint hashes the weapons' `.tres`, so fights logged from now on carry a new fingerprint though nothing in the game changed; `compare_to_designer.py --same-tuning` will treat earlier fights as other tuning.
+- Addenda (pilot, automated playtesting) and CLAUDE.md's allowed-files list updated.
+
+### 2026-12-02: one pilot, written as if it always was
+
+- At the designer's word, nothing in code suggests an older pilot any more: comments in `pilots/`, the replay, recorder, tests harness, camera and drones say "the pilot", and point to `docs/dev/PILOT_ADDENDUM.md` rather than the rebuild plan; tool docstrings likewise; examples name `ceiling`.
+- Renamed: `tools/pilot_tests/old_pilot_unchanged.py` to `pilot_unchanged.py`; its traces `playtests/pilot/pg-ceiling-traces/` to `ceiling-traces/`; test results now go to `playtests/pilot/tests/` (earlier ones stay in `pr2-tests/`).
+- Also fixed: the memory setting's comment said "no time limit"; it is a minute (`RememberSeconds`). The tools README's `--compare` line now says drops are judged seed by seed.
+- The journal and the plans keep their history as written. Checked: traces unchanged, all 15 tests pass, full stage check passes.

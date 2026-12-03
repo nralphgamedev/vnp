@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using NVector2 = System.Numerics.Vector2;
 
 /// <summary>
-/// Everything the rebuilt pilot reads at one decision, and nothing else (docs/dev/calibration/PILOT_REBUILD_PLAN.md).
+/// Everything the pilot reads at one decision, and nothing else (docs/dev/PILOT_ADDENDUM.md).
 /// It is filled afresh at each decision, from the live fight (ViewFromFight) or, for the replay, from a recorded
 /// moment, so one mind decides from either and its choice can be set beside the designer's. So it holds only what a
 /// whole-fight recording carries, and what counts as seen is decided here, by one rule for both: a thing is seen when

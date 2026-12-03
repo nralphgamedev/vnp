@@ -7,10 +7,6 @@ which lives in search_cmaes.py. This entry point keeps the command the designer 
 Every option goes to search_cmaes.py (--method cmaes may be left out). How to run it and read its output:
 docs/guides/WEIGHT_SEARCH.md.
 
-Its older search, one setting at a time, scored by closeness to the designer's fights or by results, tuned the old
-planning pilot's skill levels (expert, average, novice, the old ceiling), which were removed on 2026-12-01; it is in git
-history.
-
 Editor-only testing tool: nothing here is part of the game.
 """
 import os
@@ -24,7 +20,7 @@ def main():
     if '--method' in args:
         i = args.index('--method')
         if i + 1 >= len(args) or args[i + 1] != 'cmaes':
-            sys.exit('calibrate_pilot.py: the only method is cmaes (the old search went with the old pilots)')
+            sys.exit('calibrate_pilot.py: the only method is cmaes')
         del args[i:i + 2]
     import search_cmaes
     return search_cmaes.main(args)

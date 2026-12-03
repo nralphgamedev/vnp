@@ -8,7 +8,7 @@ using System.Reflection;
 using System.Text.Json;
 
 /// <summary>
-/// A behaviour test for the pilot rebuild (docs/dev/calibration/PILOT_REBUILD_PLAN.md): a situation set up from a
+/// A behaviour test for the pilot (docs/dev/PILOT_ADDENDUM.md): a situation set up from a
 /// test file in tools/pilot_tests/tests/, played by the scenario harness (test=PATH), and measured. The harness
 /// prints the measures as one TEST line of JSON when the fight ends or reaches its cap; tools/pilot_tests/run_tests.py
 /// runs each test on many seeds and judges each run by the test's pass mark.

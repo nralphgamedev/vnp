@@ -23,11 +23,9 @@ An entry belongs here only if, without it, the AI would do something differently
 - **Required by the build,** game code, not inside `#if`: `EnemyBehavior.DeclareThreats` and `VnpWeapon.DeclareZones`, plus `Projectiles.DeclareThreats` for shots in flight. An attack is declared from the moment a player could see it coming, and no sooner; a sleeping enemy declares nothing.
 - **Strips draw what a pilot perceives:** hazards yellow if they hurt the VNP, pink if drones, dimmer before they land; weapons' reach as faint rings. The full recording check fails if bodies, drains, shots or zones go missing.
 
-## The planning pilot
+## The older planning pilot (removed)
 
-- **Where:** `pilots/Pilot.Planning.cs`, flown by every skill level; the first pilot's judgements are kept in `Pilot.cs` (affording a fight, pressure, regrouping and withdrawing, the weapon profiles' blend, the harvest choice, committing and holding still, remembering material and exploring) and feed its path terms.
-- **It replaced the first pilot on results alone,** at the designer's choice, against the spec's rule of results and the calibration gap both, since the gap compared against phase 3 fights the game no longer plays and the first pilot couldn't handle the Lancer without per-type code. The gap moved to stage 5.
-- **The first pilot's code is removed** (stage 7), with `IPilotLure`, `DodgeWeight`, `TouchLookAhead` and the `Planner` switch. Its one random draw went too, so seeds play differently from before.
+- It flew the expert, average, novice and old ceiling skill levels from `Pilot.Planning.cs` and the judgements in `Pilot.cs`, with weapon profiles; it replaced the first pilot on results alone, at the designer's choice. It was removed on 2026-12-01 with those skill levels, `WeaponPilotProfile`, each weapon's `pilot_profile.tres` and `PilotDefinition`'s settings for it; it is in git history. `Pilot.cs` keeps flying, upgrade picks and the mind's plumbing. Its last random draw (the old explore heading in `Pilot.Fly`) went too, at the designer's word, so pilot fights from before 2026-12-01 don't replay the same: older plays reproducing isn't worth keeping, with gameplay set to change.
 - **Idle enemies,** from the designer's Dense fights: a player can tell idle enemies apart (they are drawn darker), so the pilot may too (`EnemySwarm.IsChasingOf`). It never picks a fight with an idle enemy, since going for one wakes it and, by group aggro, its neighbours; and idle enemies count for less threat (`IdleThreatShare` in the skill levels), so a calm field doesn't make it withdraw. Drones still attack idle enemies in their engage range; the designer chose to leave drone behaviour as it is.
 
 ## Two training targets

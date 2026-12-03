@@ -1,5 +1,5 @@
 """
-The weight search of the pilot goals plan (docs/dev/calibration/PILOT_GOALS_PLAN.md): CMA-ES (pycma) over the rebuilt
+The weight search of the pilot goals plan (docs/dev/calibration/PILOT_GOALS_PLAN.md): CMA-ES (pycma) over the
 pilot's movement and harvesting weights, scored by the objective (tools/calibration/objective.py). Run through
 calibrate_pilot.py --method cmaes, or directly:
 

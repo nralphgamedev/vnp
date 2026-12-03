@@ -1,8 +1,8 @@
 """
-Compares the rebuilt pilot's agreement with recorded moments between two tuning variants, fight by fight, on the
+Compares the pilot's agreement with recorded moments between two tuning variants, fight by fight, on the
 same fights (moments files written by replay.py): each fight's agreement under both, and the mean difference with a
 90% interval from resampling fights. Moments within a fight aren't independent, so fights, not moments, are the
-noise (docs/dev/calibration/PILOT_REBUILD_PLAN.md: agreement mustn't fall beyond its noise).
+noise.
 
     python tools/pilot_tests/replay.py designer:pincer --since 2026-11-28_11-00 --values no --variant A   (and B)
     python tools/pilot_tests/compare_agreement.py A B designer:pincer designer:dense --since 2026-11-28_11-00

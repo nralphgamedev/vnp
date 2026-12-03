@@ -8,8 +8,8 @@ label=<path or glob of recordings>).
 
     python tools/pilot_tests/by_pressure.py designer:dense "pull1=playtests/batches/<b>/logs/base_*.recording.json.gz" --since 2026-11-28_11-00
 
-Why: the designer parks to harvest when nothing is near and keeps moving when something is (the pilot rebuild's
-rung 2, docs/dev/calibration/PILOT_REBUILD_PLAN.md); the behaviour table's whole-fight shares can't show which.
+Why: the designer parks to harvest when nothing is near and keeps moving when something is; the behaviour table's
+whole-fight shares can't show which.
 Editor-only testing tool: nothing here is part of the game.
 """
 import argparse

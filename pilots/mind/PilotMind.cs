@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using NVector2 = System.Numerics.Vector2;
 
 /// <summary>
-/// The rebuilt pilot's judgement (docs/dev/calibration/PILOT_REBUILD_PLAN.md): it reads one PilotView and nothing
+/// The pilot's judgement (docs/dev/PILOT_ADDENDUM.md): it reads one PilotView and nothing
 /// else, so it decides the same from the live fight or a recorded moment, and remembers nothing between decisions.
 /// Arbiter's planner tries short paths from where it is, and the decision core scores them by its wants, each always
 /// on: harm a path would take, coming close to hazards, danger to its drones, and closing on the material it would

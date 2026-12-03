@@ -1,17 +1,17 @@
 """
-Runs the pilot rebuild's behaviour tests (docs/dev/calibration/PILOT_REBUILD_PLAN.md): each test in
+Runs the pilot's behaviour tests (docs/dev/PILOT_ADDENDUM.md): each test in
 tools/pilot_tests/tests/ on many seeds, judged by its pass mark, in one short table of pass rates with exact 90%
 intervals (Clopper-Pearson). A test is set up and measured by the scenario harness (test=, PilotTest.cs).
 
-    python tools/pilot_tests/run_tests.py                         # every test, rebuilt pilot, 50 seeds
-    python tools/pilot_tests/run_tests.py dodges_lancer_line --seeds 10 --pilot expert
+    python tools/pilot_tests/run_tests.py                         # every test, the pilot (ceiling), 50 seeds
+    python tools/pilot_tests/run_tests.py dodges_lancer_line --seeds 10 --pilot none
     python tools/pilot_tests/run_tests.py --pilot none            # no pilot: the VNP stands still, as a control
     python tools/pilot_tests/run_tests.py --compare <earlier results .json>
 
-Results are saved in playtests/pilot/pr2-tests/ (name them with --label). With --compare, each test is compared seed by seed with
+Results are saved in playtests/pilot/tests/ (name them with --label). With --compare, each test is compared seed by seed with
 the earlier results: seeds that passed then and fail now (-) against those that failed then and pass now (+), marked
 DROPPED when the first outnumber the second beyond chance (one-sided exact binomial, 99%): a seed or two is noise.
-A rung's tests are kept at 40 of 50 seeds or more (KEEP_SHARE). GODOT can name another editor binary.
+A test passes at 40 of 50 seeds or more (KEEP_SHARE). GODOT can name another editor binary.
 Editor-only testing tool: nothing here is part of the game.
 """
 import argparse
@@ -26,7 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TESTS = os.path.join(ROOT, 'tools', 'pilot_tests', 'tests')
-RESULTS = os.path.join(ROOT, 'playtests', 'pilot', 'pr2-tests')
+RESULTS = os.path.join(ROOT, 'playtests', 'pilot', 'tests')
 GODOT = os.environ.get('GODOT', os.path.join(os.path.dirname(ROOT), 'godot', 'bin', 'godot.windows.editor.x86_64.mono.console.exe'))
 KEEP_SHARE = 0.8
 

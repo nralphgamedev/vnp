@@ -1,13 +1,13 @@
 """
 Checks that the pilot flies exactly as it did when its traces were saved: five seeds of Pincer for two minutes, traced
 every second. Use it when a change shouldn't alter the pilot's fights (a refactor, a new setting left off): save before,
-compare after. (Its name is from the pilot rebuild, when it guarded the old pilot.)
+compare after.
 
-    python tools/pilot_tests/old_pilot_unchanged.py --save   # save the traces to compare with
-    python tools/pilot_tests/old_pilot_unchanged.py          # compare with the saved traces
-    python tools/pilot_tests/old_pilot_unchanged.py --pilot NAME [--save]   # another skill level (default: ceiling)
+    python tools/pilot_tests/pilot_unchanged.py --save   # save the traces to compare with
+    python tools/pilot_tests/pilot_unchanged.py          # compare with the saved traces
+    python tools/pilot_tests/pilot_unchanged.py --pilot NAME [--save]   # another skill level (default: ceiling)
 
-The traces are kept in playtests/pilot/pg-<skill level>-traces/. GODOT can name another editor binary.
+The traces are kept in playtests/pilot/<skill level>-traces/. GODOT can name another editor binary.
 Editor-only testing tool: nothing here is part of the game.
 """
 import os
@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 GODOT = os.environ.get('GODOT', os.path.join(os.path.dirname(ROOT), 'godot', 'bin', 'godot.windows.editor.x86_64.mono.console.exe'))
 SEEDS = [1, 2, 3, 4, 5]
 PILOT = sys.argv[sys.argv.index('--pilot') + 1] if '--pilot' in sys.argv else 'ceiling'
-SAVED = os.path.join(ROOT, 'playtests', 'pilot', f'pg-{PILOT}-traces')
+SAVED = os.path.join(ROOT, 'playtests', 'pilot', f'{PILOT}-traces')
 
 
 def trace(seed):

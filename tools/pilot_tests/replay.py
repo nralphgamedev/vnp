@@ -1,15 +1,15 @@
 """
-Replays whole-fight recordings through the rebuilt pilot (docs/dev/calibration/PILOT_REBUILD_PLAN.md): at every
+Replays whole-fight recordings through the pilot (docs/dev/PILOT_ADDENDUM.md): at every
 recorded moment its view is rebuilt and it is asked what it would do (scripts/cheats/playtesting/Replay.cs, which
 also writes each recording's moments file beside it, for fitting weights).
 
     python tools/pilot_tests/replay.py playtests/batches/<batch>          # a pilot batch recorded with --record N
     python tools/pilot_tests/replay.py designer:pincer designer:dense     # the designer's fights on a plan
-    python tools/pilot_tests/replay.py <recording or folder> --pilot rebuilt --values no
+    python tools/pilot_tests/replay.py <recording or folder> --pilot ceiling --values no
 
 Prints, per group of recordings:
-- fidelity, for a rebuilt pilot's own fights: how often the replayed pick is the pick it made (the recording's
-  decisions). The plan asks for 95%: below it, a rebuilt view doesn't match what the pilot saw.
+- fidelity, for a pilot's own fights: how often the replayed pick is the pick it made (the recording's
+  decisions). The plan asks for 95%: below it, a replayed view doesn't match what the pilot saw.
 - agreement, for every recorded moment the look-ahead can be checked on: how often the pick is the path closest to
   where the VNP actually went. Against the designer's fights, how close the pilot comes to deciding as they did.
 Each with an exact 90% interval on the pooled moments, and the lowest and highest fight. Moments within a fight

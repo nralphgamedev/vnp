@@ -90,8 +90,8 @@ public class ReviewRecorder
 	public bool RecordWholeFight;
 	private readonly List<Dictionary<string, object>> _recording = new();
 	private double _nextRecord;
-	// The rebuilt pilot's decisions, in a whole-fight recording of a pilot fight: the moment it decided from, with its
-	// pick, so the replay can be checked against it (docs/dev/calibration/PILOT_REBUILD_PLAN.md).
+	// The pilot's decisions, in a whole-fight recording of a pilot fight: the moment it decided from, with its
+	// pick, so the replay can be checked against it (docs/dev/PILOT_ADDENDUM.md).
 	private readonly List<Dictionary<string, object>> _decisions = new();
 	private Pilot _hooked;
 	private bool _endTaken;
@@ -190,7 +190,7 @@ public class ReviewRecorder
 		}
 	}
 
-	/// <summary>A decision of the rebuilt pilot, taken as it decides: the picture it decided from, the path it chose
+	/// <summary>A decision of the pilot, taken as it decides: the picture it decided from, the path it chose
 	/// and that path's stick.</summary>
 	private void RecordDecision(Pilot pilot)
 	{
@@ -339,7 +339,7 @@ public class ReviewRecorder
 
 	/// <summary>The fight around the VNP now: within the area a strip map shows, or, for a whole-fight recording
 	/// (<paramref name="wide"/>), out to RecordReach, as far as a pilot can see, so a pilot's view can be rebuilt
-	/// from any recorded moment (docs/dev/calibration/PILOT_REBUILD_PLAN.md).</summary>
+	/// from any recorded moment (docs/dev/PILOT_ADDENDUM.md).</summary>
 	private Dictionary<string, object> Snapshot(double now, bool wide = false)
 	{
 		_decimals = wide ? 2 : 1;
@@ -557,7 +557,7 @@ public class ReviewRecorder
 	}
 
 	// Decimals kept: one for strips and the track; two in whole-fight recordings, so a pilot's view rebuilt from one
-	// matches what it saw (at one, the rebuilt pilot's replayed picks matched its own on 94% of decisions; at two, 99%).
+	// matches what it saw (at one, the pilot's replayed picks matched its own on 94% of decisions; at two, 99%).
 	private int _decimals = 1;
 
 	private float Round(float value) => (float)Math.Round(value, _decimals);
