@@ -6,7 +6,7 @@ Run every command from the project folder, `H:\GameDev\vnp`, in PowerShell.
 
 ## 1. Start a search (overnight)
 
-    python tools\calibration\calibrate_pilot.py --method cmaes --name night2 --first-seed 4001
+    python tools\calibration\calibrate_pilot.py --method cmaes --name night3 --first-seed 7501
 
 - **`--name`** names the search. Its state and log live in `playtests\calibration\cmaes_<name>\`.
 - **`--first-seed`** is the first seed it plays. Give a new search seeds no earlier search or check used (each search's log says where it stopped).
@@ -16,11 +16,11 @@ Run every command from the project folder, `H:\GameDev\vnp`, in PowerShell.
 
 **To stop:** press Ctrl+C, ideally just after a `scoring round N` line has given way to the next `playing round` line, when the round before has just been saved. Stopping at any other time loses only the round in progress.
 
-**To carry on another night:** run the same command again. It continues from the last saved round.
+**To carry on another night:** run the same command again. It continues from the last saved round. A search can't be carried on once the list of weights it tunes has changed; start a new one with another name.
 
 ## 2. Check on it
 
-    python tools\calibration\search_cmaes.py --name night2 --status
+    python tools\calibration\search_cmaes.py --name night3 --status
 
 This prints the rounds done, the best weight sets so far with their average scores, and the best set's weights. `playtests\calibration\cmaes_<name>\log.md` holds one line per round.
 
@@ -36,7 +36,7 @@ Scores are the objective's units (below). **0 means no better than the pilot as 
 
 ## 3. Confirm the best set
 
-    python tools\calibration\search_cmaes.py --name night2 --confirm
+    python tools\calibration\search_cmaes.py --name night3 --confirm
 
 This takes about 45 minutes. It plays the best set by average against the pilot as it is, on 500 fresh seeds a plan, Pincer and Dense, each pair of fights on the same seed. It writes the set as `tools\variants\cmaes_<name>_best.txt` and adds the comparison to `log.md`. **It changes nothing in the pilot.**
 
@@ -70,11 +70,11 @@ There is one block a plan. **A** is the pilot as it is; **B** is the search's be
   - **level:** neither.
   - **guard tripped:** a DROP or RISE appeared.
 
-**Kept only if** at least one plan says `objective better`, neither says `objective worse`, and no guard tripped. Then the behaviour tests must all pass, with none dropping, and the stage check must pass. Ask Claude to take a confirmed set through these steps and write it into the pilot.
+**Kept only if** at least one plan says `objective better`, neither says `objective worse`, and no guard tripped. Then the behaviour tests are run: one failing or dropping is a reason to look closer, not a veto, except `rebuilds_drones_near_death`, which must pass (`docs/dev/PILOT_ADDENDUM.md`, Behaviour tests warn). The stage check must pass. Ask Claude to take a confirmed set through these steps and write it into the pilot.
 
 ## How it works, briefly
 
-- **What it tunes:** twelve weights of the pilot (`pilots/mind/ceiling.tres`), each within a range that includes the value turning that behaviour off, so the search can drop a behaviour as well as tune it. The list is `DIMENSIONS` in `tools/calibration/search_cmaes.py`.
+- **What it tunes:** 13 weights of the pilot (`pilots/mind/ceiling.tres`), each within a range that includes the value turning that behaviour off, so the search can drop a behaviour as well as tune it; a weight that ends at 0 is a candidate for removal, as `RebuildPull` and `TargetStick` were. `HarmWeight` stays fixed, since it sets the scale the others are measured against. The list is `DIMENSIONS` in `tools/calibration/search_cmaes.py`.
 - **How it searches (CMA-ES):** each round it proposes 11 weight sets spread around its current best guess. All of them, the pilot as it is and the two best sets so far play the same 100 seeds a plan, on seeds no earlier round used. It then moves and reshapes its spread toward the sets that scored better, and saves everything.
 - **The score:** `tools/calibration/objective.py`, comparing each set with the pilot as it is fight by fight on the same seeds.
 - **Why confirm on fresh seeds:** choosing the best of many sets on their own seeds favours lucky ones, so their scores run high. 500 fresh seeds a plan show the true gain. Night 1's best scored +1.37 in the search and confirmed at +1.19 (Dense) and +1.57 (Pincer).

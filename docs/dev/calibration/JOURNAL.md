@@ -6,9 +6,9 @@ The record of unattended calibration runs on `calibration/` branches (CLAUDE.md,
 
 ## How a run works
 
-- **The plan:** each run follows a plan agreed with the designer. The latest, `PILOT_GOALS_PLAN.md`, is finished; its rules are the standing ones until a new plan replaces them: the objective, the keep rule ("Keeping a change"), maps before a change, and the stopping rules.
+- **The plan:** each run follows a plan agreed with the designer. The latest, `PILOT_GOALS_PLAN.md`, is finished; its rules are the standing ones until a new plan replaces them: the objective, the keep rule ("Keeping a change", whose test clause PILOT_ADDENDUM.md has since relaxed), maps before a change, and the stopping rules.
 - **A chunk** is one candidate or diagnosis: its test first (one that fails today, where the change is meant to fix something), a screen, its result, an entry here, a commit and a push of the branch.
-- **The measure:** `tools/calibration/objective.py`, paired by seed against the base (PILOT_ADDENDUM.md, Two training targets). Tests (`tools/pilot_tests/run_tests.py --compare`) are guards, judged seed by seed.
+- **The measure:** `tools/calibration/objective.py`, paired by seed against the base (PILOT_ADDENDUM.md, Two training targets). Tests (`tools/pilot_tests/run_tests.py --compare`) warn rather than block since 2026-12-03, except `rebuilds_drones_near_death` (PILOT_ADDENDUM.md, Behaviour tests warn).
 - **Seeds:** screens move to a fresh block after every keep. Last block used: 3301-3800 (night1's confirmation); night2 starts from 4001.
 - **Rejected chunks:** after three in a row, the next chunk is a diagnosis from maps rather than another attempt; after six in a row, stop for the designer. A stop's reason is the last entry.
 - **Entries** are newest last, each dated: what was tried, what was found, what is kept, what comes next.
@@ -70,8 +70,8 @@ Each was screened in real fights unless it says otherwise. Wants removed from co
 - **Holding its ground with nothing to harvest:** real fights nearly always have debris in view, so it never applied.
 - **Ignoring material behind idle groups:** cost experience badly.
 - **A goal layer** (six attempts): see the method notes.
-- **Target stickiness** (`TargetStick` as a separate want, before the search): level. The search later set its value.
-- **Rebuild pull above 1, before the search:** failed the rebuild and contact tests.
+- **Target stickiness** (`TargetStick` as a separate want, before the search): level. The search later set its value, drove it to 1 (off) in night2, and it was removed on 2026-12-03.
+- **Rebuild pull above 1, before the search:** failed the rebuild and contact tests. Removed altogether on 2026-12-03 (see below).
 
 ## The designer's decisions in these runs
 
@@ -87,3 +87,14 @@ Recorded in the addenda; listed here so a run doesn't propose them again.
 ## Entries
 
 (Newest last.)
+
+### 2026-12-03: night2, round 12's set kept, RebuildPull and TargetStick removed
+
+- night2: 30 rounds, 100 seeds a plan each, seeds 4001-7000. The set it confirmed (round 28's, +0.732 over 2 rounds) beat the old pilot on seeds 7001-7500: Dense +0.45 (90% +0.03 to +0.86), Pincer +0.94 (90% +0.59 to +1.28), about 2 more drones at 2:00-4:00 on Pincer.
+- The designer kept round 12's set instead: best by average from round 13 to 26, +0.592 over 11 rounds, about +0.53 over its 10 replays. It fell from the lead on one round of −0.637 (round 27). Not itself confirmed on fresh seeds.
+- Why the search's pick was round 28's: best by average counts sets with 2 or more rounds alike, and a set's first score is the best of its round's 11, so a 2-round set's average runs high. A later search could require more rounds or leave first scores out.
+- `RebuildPull` removed (the designer, to simplify). Round 12's set had it at 0, so the pilot plays the same. Across 330 sets the search scored it worse above about 0.5 and couldn't tell 0 from 0.1-0.4; its centre ended below 0. `HarvestWeight` ended near its upper bound of 3.0, which a later search could raise.
+- `TargetStick` removed too (the designer): night2's centre ended at 1, off. Round 12's set had 1.11, so unlike `RebuildPull` this changes the pilot slightly.
+- The next search (night3, seeds from 7501) tunes 13 weights: the 10 left, with most ranges now down to 0 so the search can show what isn't needed and reaching past where night2's ranges stopped it (`HarvestNearness`, `WithdrawWeight`, `HazardClearance`, `HazardWeight`, `WithDronesWeight` ended at an end; `HarvestWeight` near it), plus `DroneDangerWeight`, `ExploreWeight` and `ClusterWeight`, fixed until now. `HarmWeight` stays fixed as the scale. night2's saved state can't be carried on: the search now refuses a state saved with other weights.
+- Round 12's set (without `TargetStick`) failed `keeps_off_contact_enemies` on 200 seeds, 150 passing (75%, mark 80%), the same with `TargetStick` (149); never more than two touches, no deaths, health 89 or more, both rocks harvested every time. Round 28's set passed (162). The designer kept round 12, removed the test, and made behaviour tests warnings rather than vetoes, except `rebuilds_drones_near_death` (PILOT_ADDENDUM.md).
+- A 50-fight check of the kept set on seeds 9001-9025 (`2026-12-03_18-46-12_watch-r12`): Pincer won 24 of 25, Dense 22 of 25. Dense seed 9014 is its weak spot to watch: all drones lost by 0:40, a Spiker absorbing 8, then touched to death at 1:53.

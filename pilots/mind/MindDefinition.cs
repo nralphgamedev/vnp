@@ -36,13 +36,8 @@ public partial class MindDefinition : Resource
 	/// fighting a pack that then lives on to chase it, rather than the middle of them all.</summary>
 	[Export] public bool WithFightingDrones;
 
-	/// <summary>How much harder harvesting pulls with no drones than at the cap: its pull is multiplied by 1 + this times
-	/// the share of the drone cap it is missing. The designer harvests twice as much of the time as the pilot when down
-	/// to a few drones, and rebuilds fast. Behaviour test: rebuilds its drones.</summary>
-	[Export] public float RebuildPull;
-
 	/// <summary>Harvesting on the move: how much it wants a path to stay within beam reach of material, as the share of
-	/// the path's steps spent there, pulling harder with fewer drones as harvesting does (RebuildPull). With nothing
+	/// the path's steps spent there. With nothing
 	/// pressing, every path within reach ties and it parks; withdrawing, it moves among the material rather than
 	/// leaving it. With 3 drones or fewer, the designer is at full speed nearly all the time with enemies
 	/// within 20, and harvesting most of it.</summary>
@@ -73,11 +68,6 @@ public partial class MindDefinition : Resource
 	/// and turned back to the target in turn, never reaching it (Dense seed 91 at 1:20, kiting close); the designer
 	/// harvests on the side the pack isn't, with it trailing behind.</summary>
 	[Export(PropertyHint.Range, "0,1,0.01")] public float ChaserSideWorth = 1f;
-
-	/// <summary>How much more its current harvest target's pull counts, as a factor (1: chosen afresh each decision). With
-	/// about 20 pieces in view it switched target five times in 8 s and turned back and forth instead of going through a
-	/// gap to a debris field (Pincer seed 148 at 2:32). Danger terms stay on whatever the target.</summary>
-	[Export] public float TargetStick = 1f;
 
 	/// <summary>Whether staying with its fighting drones stops counting while a drone-absorbing enemy is within engage reach
 	/// of their middle: it stayed beside drones fighting a Devourer, which absorbs them (seed 148 at 2:32, 6 drones to 4).</summary>

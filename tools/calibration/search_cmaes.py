@@ -9,8 +9,8 @@ calibrate_pilot.py --method cmaes, or directly:
     python tools/calibration/search_cmaes.py --name night1 --status        what it has found so far
 
 How it works:
-- **Weights** (DIMENSIONS below), each searched on 0-1 mapped onto its range; every range includes the value that
-  turns the behaviour off, so the search can drop a want as well as tune it. It starts from the pilot's settings now.
+- **Weights** (DIMENSIONS below), each searched on 0-1 mapped onto its range; every weight's range includes the value
+  that turns the behaviour off, so the search can drop a want as well as tune it. It starts from the pilot's settings now.
 - **Each round** CMA-ES proposes a population of weight sets. Every one of them, the pilot as it is (the base), and
   the best two by average so far (replays) play the same seeds, a block no earlier round used, --seeds a plan on
   Pincer and Dense, as tuning variants of one batch. Fights repeat exactly from their seed, so the comparison is
@@ -43,20 +43,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import objective  # noqa: E402
 
 MIND = 'pilots/mind/ceiling.tres'
-# Name, low, high, default when the mind file doesn't set it. Each range holds the value that turns it off.
+# Name, low, high, default when the mind file doesn't set it. Each range holds the value that turns it off, so the
+# search can show a want isn't needed (the designer, 2026-12-03: weights may go down to 0), and reaches well past
+# where night2 left it, since several of night2's ranges held it at their ends. HarmWeight isn't searched: it sets the
+# scale the others are measured against. Two shapes have no "off": HarvestNearness, and HazardClearance, which the
+# planner divides by, so it stays above 0 (HazardWeight 0 turns hazards off instead).
 DIMENSIONS = [
-    ('HarvestWeight', 0.25, 3.0, 1.0),
-    ('RebuildPull', 0.0, 3.0, 0.0),
-    ('HarvestNearness', 3.0, 30.0, 10.0),
-    ('InReachWeight', 0.0, 3.0, 0.0),
-    ('WithdrawWeight', 2.0, 16.0, 0.0),
+    ('HarvestWeight', 0.0, 6.0, 1.0),
+    ('HarvestNearness', 1.0, 60.0, 10.0),
+    ('InReachWeight', 0.0, 6.0, 0.0),
+    ('WithdrawWeight', 0.0, 16.0, 0.0),
     ('WithdrawEnough', 0.0, 1.0, 0.0),
     ('ChaserSideWorth', 0.0, 1.0, 1.0),
-    ('HazardClearance', 1.0, 6.0, 5.0),
-    ('HazardWeight', 1.0, 4.0, 2.0),
-    ('TargetStick', 1.0, 2.0, 1.0),
+    ('HazardClearance', 0.25, 6.0, 5.0),
+    ('HazardWeight', 0.0, 8.0, 2.0),
     ('RememberedWorth', 0.0, 1.0, 1.0),
-    ('WithDronesWeight', 0.0, 4.0, 0.0),
+    ('WithDronesWeight', 0.0, 8.0, 0.0),
+    ('DroneDangerWeight', 0.0, 4.0, 1.0),
+    ('ExploreWeight', 0.0, 4.0, 0.0),
+    ('ClusterWeight', 0.0, 4.0, 0.0),
 ]
 PLANS = ['pincer', 'dense']
 STATE_DIR = os.path.join(ROOT, 'playtests', 'calibration')
@@ -147,12 +152,20 @@ class Search:
     def load(self):
         if os.path.exists(self.state_path):
             with open(self.state_path, 'rb') as f:
-                return pickle.load(f)
+                state = pickle.load(f)
+            # A search saved with other weights can't carry on: its sets would be written into the wrong settings.
+            # Searches from before the names were saved had 12 weights.
+            names = state.get('dimensions') or ('12 weights' if len(state['start']) == 12 else '?')
+            if names != [d[0] for d in DIMENSIONS]:
+                sys.exit(f'Search {self.args.name} was saved with other weights ({names}); DIMENSIONS has changed '
+                         f'since. Start a new search with another --name.')
+            return state
         import cma
         start = current_values()
         es = cma.CMAEvolutionStrategy(to_unit(start), self.args.sigma,
                                       {'bounds': [0, 1], 'popsize': self.args.popsize, 'seed': 1, 'verbose': -9})
-        state = {'es': es, 'round': 0, 'next_seed': self.args.first_seed, 'seen': {}, 'start': start}
+        state = {'es': es, 'round': 0, 'next_seed': self.args.first_seed, 'seen': {}, 'start': start,
+                 'dimensions': [d[0] for d in DIMENSIONS]}
         self.log(f'# Weight search {self.args.name}, started {datetime.datetime.now():%Y-%m-%d %H:%M}\n\n'
                  f'Dimensions: {", ".join(d[0] for d in DIMENSIONS)}. Start: {start}. '
                  f'{self.args.seeds} seeds a plan a round, from seed {self.args.first_seed}.\n')
@@ -253,7 +266,7 @@ def main(argv=None):
     p.add_argument('--rounds', type=int, default=1000, help='at most this many more rounds this time')
     p.add_argument('--seeds', type=int, default=100, help='seeds a plan a round (default 100)')
     p.add_argument('--first-seed', type=int, default=2001, help='first seed of the first round (a block no screen used)')
-    p.add_argument('--popsize', type=int, default=None, help='weight sets a round (default: CMA-ES\'s own, 11 for 12 weights)')
+    p.add_argument('--popsize', type=int, default=None, help='weight sets a round (default: CMA-ES\'s own, 11 for 13 weights)')
     p.add_argument('--sigma', type=float, default=0.2, help='starting spread, on the 0-1 scale')
     p.add_argument('--status', action='store_true')
     p.add_argument('--confirm', action='store_true')

@@ -5,11 +5,11 @@ using NVector2 = System.Numerics.Vector2;
 /// <summary>
 /// The pilot's judgement (docs/dev/PILOT_ADDENDUM.md): it reads one PilotView and nothing
 /// else, so it decides the same from the live fight or a recorded moment. Between decisions it keeps only the
-/// material it has seen (RememberMaterial) and its last harvest target (TargetStick).
+/// material it has seen (RememberMaterial).
 /// Arbiter's planner tries short paths from where it is, and the decision core scores them by its wants, each always
 /// on: harm a path would take, coming close to hazards, danger to its drones, and closing on the material it would
-/// harvest. Behaviours are added one at a time, each kept only when its tests and the objective in real fights
-/// say it works (the keep rule, PILOT_ADDENDUM.md); its weights come from the weight search; the rejected ones are in the journal and git history, not left in the code at 0.
+/// harvest. Behaviours are added one at a time, each kept only when the objective in real fights says it works,
+/// with its tests as warnings (the keep rule, PILOT_ADDENDUM.md); its weights come from the weight search; the rejected ones are in the journal and git history, not left in the code at 0.
 /// </summary>
 public sealed class PilotMind
 {
@@ -36,8 +36,6 @@ public sealed class PilotMind
 
 	// How far it lets its drones' middle get, at this decision.
 	private float _withDronesAt;
-	// Harvesting's pull at this decision: 1 at the drone cap, growing as drones fall (RebuildPull).
-	private float _rebuildPull = 1f;
 	// Its health as a share of its maximum, at this decision.
 	private float _healthShare = 1f;
 	// How much harvesting on the move counts for its health, at this decision.
@@ -76,8 +74,6 @@ public sealed class PilotMind
 	private int _targetId;
 	// Whether the target is remembered rather than in view (RememberMaterial), for Explain.
 	private bool _targetRemembered;
-	// Its target at the last decision (TargetStick), the one thing besides memory it keeps between decisions.
-	private int _lastTargetId;
 	private NVector2 _targetAt;
 	private float _targetReach;
 
@@ -92,8 +88,7 @@ public sealed class PilotMind
 		_tHarm = _move.AddTerm("harm", p => -_planner.HarmOf(p) / Math.Max(1f, _view.Health));
 		_tHazard = _move.AddTerm("hazard", p => -_planner.ClosenessOf(p));
 		_tDrones = _move.AddTerm("drones", p => -_planner.AllyDangerOf(p) * _reliance);
-		// Harvesting pulls harder the fewer drones it has, as the designer harvests first when low (rebuilding).
-		_tHarvest = _move.AddTerm("harvest", p => _hasTarget ? HarvestTerm(p) * _rebuildPull : 0f);
+		_tHarvest = _move.AddTerm("harvest", p => _hasTarget ? HarvestTerm(p) : 0f);
 		// With its fighting drones, it counts by how much it relies on them, so with few it harvests to rebuild first, and by
 		// the share of health left, as the designer avoids being touched more when low.
 		_tWithDrones = _move.AddTerm("with drones", p => _fightingMiddle ? WithDronesTerm(p) * _reliance * _healthShare : WithDronesTerm(p));
@@ -105,10 +100,9 @@ public sealed class PilotMind
 		_tExplore = _move.AddTerm("explore", p => _hasTarget ? 0f
 			: NVector2.Dot(_planner.End(p) - _planner.Start.Position, _exploreHeading) / _planner.MaxTravel);
 		// Harvesting on the move: the share of a path spent within beam reach of material, so it can withdraw or fight
-		// beside its drones while its beam works, as the designer does; pulling harder with fewer drones, as harvesting
-		// does, and less as health falls, as the designer avoids being touched more when low on health: from full
-		// health down to nothing at InReachBelowHealth.
-		_tInReach = _move.AddTerm("in beam reach", p => _nearMaterial.Count == 0 ? 0f : InReachTerm(p) * _rebuildPull * _inReachHealth);
+		// beside its drones while its beam works, as the designer does; pulling less as health falls, as the designer
+		// avoids being touched more when low on health: from full health down to nothing at InReachBelowHealth.
+		_tInReach = _move.AddTerm("in beam reach", p => _nearMaterial.Count == 0 ? 0f : InReachTerm(p) * _inReachHealth);
 	}
 
 	/// <summary>Chooses a path from the view and returns it, or -1 if there is none. Its control is
@@ -118,7 +112,6 @@ public sealed class PilotMind
 		_view = view;
 		_droneReach = planning.DroneReach;
 		ChooseHarvestTarget(view, mind);
-		_lastTargetId = _hasTarget ? _targetId : 0;
 
 		_planner.Horizon = Math.Max(0.2f, planning.LookAheadSeconds);
 		_planner.Steps = Math.Max(4, (int)MathF.Round(_planner.Horizon / 0.1f));
@@ -135,7 +128,6 @@ public sealed class PilotMind
 		_move.SetWeight(_tHarm, mind.HarmWeight);
 		_move.SetWeight(_tHazard, mind.HazardWeight);
 		_move.SetWeight(_tDrones, mind.DroneDangerWeight);
-		_rebuildPull = 1f + Math.Max(0f, mind.RebuildPull) * (1f - _reliance);
 		_move.SetWeight(_tHarvest, mind.HarvestWeight);
 		_withDronesAt = planning.DroneReach * mind.WithDronesReach;
 		_fightingMiddle = mind.WithFightingDrones;
@@ -169,8 +161,8 @@ public sealed class PilotMind
 
 	/// <summary>
 	/// The material with the most pull from where it is: its worth's square root (mass, with debris valued as
-	/// Debris reward upgrades make it) over its distance plus HarvestNearness. Chosen each decision from the view and
-	/// what it remembers; its last target's pull is raised (TargetStick), so it doesn't dither between them.
+	/// Debris reward upgrades make it) over its distance plus HarvestNearness. Chosen afresh each decision from the view
+	/// and what it remembers.
 	/// </summary>
 	private void ChooseHarvestTarget(PilotView view, MindDefinition mind)
 	{
@@ -261,9 +253,6 @@ public sealed class PilotMind
 				pull *= Math.Max(0f, mind.NearIdleWorth);
 			if (chased && NVector2.Dot(at - view.Position, chaserSide) > 0f)
 				pull *= Math.Max(0f, mind.ChaserSideWorth);
-			// Its target from the last decision counts higher (TargetStick), so it switches only for a clearly better one.
-			if (id == _lastTargetId)
-				pull *= Math.Max(1f, mind.TargetStick);
 			if (pull > bestPull)
 			{
 				bestPull = pull;
