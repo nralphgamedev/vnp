@@ -90,6 +90,29 @@ public partial class DroneSwarm : Node3D
 	/// <summary>Most drones the VNP can have. Harvesting builds drones up to this.</summary>
 	public int Cap = Tuning.Drones.Cap;
 
+	/// <summary>A drone's full health, starting at Health in drones.tres; Drone health upgrades raise it. New drones
+	/// are built at it.</summary>
+	public float MaxHealth { get; private set; } = Tuning.Drones.Health;
+
+	/// <summary>Raises every drone's full health by this factor, and each living drone's health with it, so a damaged
+	/// drone keeps its share of health.</summary>
+	public void ScaleMaxHealth(float factor)
+	{
+		MaxHealth *= factor;
+		for (int i = 0; i < Count; i++)
+			if (_drones[i].Health > 0f)
+				_drones[i].Health *= factor;
+	}
+
+	/// <summary>Adds to every drone's full health, and as much to each living drone's health.</summary>
+	public void AddMaxHealth(float amount)
+	{
+		MaxHealth += amount;
+		for (int i = 0; i < Count; i++)
+			if (_drones[i].Health > 0f)
+				_drones[i].Health += amount;
+	}
+
 	/// <summary>The Drone Weapon every drone uses.</summary>
 	public DroneWeaponDefinition Weapon { get; private set; } = Tuning.Drones.StartingWeapon;
 
@@ -246,7 +269,7 @@ public partial class DroneSwarm : Node3D
 
 #if RECORDING
 	/// <summary>A drone's health as a fraction of a new drone's. Read-only, for the run review's maps.</summary>
-	public float HealthFractionOf(int index) => _drones[index].Health / Mathf.Max(0.01f, Tuning.Drones.Health);
+	public float HealthFractionOf(int index) => _drones[index].Health / Mathf.Max(0.01f, MaxHealth);
 #endif
 
 	/// <summary>The ID of the enemy a drone is attacking (EnemySwarm.IdOf), or 0 for none. Read-only, for the run
@@ -299,7 +322,7 @@ public partial class DroneSwarm : Node3D
 				Id = ++_lastId,
 				Position = around + offset * spread,
 				Yaw = PlaneMath.YawFacing(offset),
-				Health = Tuning.Drones.Health,
+				Health = MaxHealth,
 				FireTimer = Rng.Range(0f, WeaponCooldown), // So the drones do not fire in unison.
 				SlotAngle = angle,
 				OrbitSign = Rng.Sign(),

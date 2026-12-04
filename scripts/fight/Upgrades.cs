@@ -211,6 +211,9 @@ public static class Upgrades
 			case PlayerStat.RepairPerMass:
 				fight.RepairPerMass *= factor;
 				break;
+			case PlayerStat.DroneHealth:
+				fight.Drones.ScaleMaxHealth(factor);
+				break;
 		}
 	}
 
@@ -246,6 +249,9 @@ public static class Upgrades
 				break;
 			case PlayerStat.RepairPerMass:
 				fight.RepairPerMass += amount;
+				break;
+			case PlayerStat.DroneHealth:
+				fight.Drones.AddMaxHealth(amount);
 				break;
 		}
 	}

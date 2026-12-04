@@ -47,7 +47,7 @@ An entry belongs here only if, without it, the AI would do something differently
 - **Launch:** each launch carries `LaunchBeyond` past the point it aimed at, at the designer's request: farther, and twice as fast as first built.
   - Rejected: a fixed distance from its start, which barely reached a target at the edge of its range.
 - **Touch during a launch:** a launching Lancer doesn't also hurt by touch; the launch is the hit.
-- **Holds its distance:** between launches it keeps `HoldDistance` from the VNP, inside its launch range, instead of drifting straight at it. It grips harder than the other types (`Acceleration`).
+- **Holds its distance:** between launches it keeps `HoldDistance` from the VNP, inside its launch range, instead of drifting straight at it. It grips harder than the other types (`Acceleration`). It backs off slower than it closes in (`BackOffSpeedScale`), at the designer's request: at full speed it kept its range too easily from a VNP closing in.
 - **Gliding:** it glides on at its chase speed after a launch, so since the speed change it glides farther. Watch this in playtesting.
 
 ## Quiller
@@ -58,7 +58,7 @@ An entry belongs here only if, without it, the AI would do something differently
   - Rejected: a forward spread; a reach set from the target's distance plus a margin; the same reach for every spike.
 - **Coming home:** spikes turn back hard (`ReturnTurnDegrees`), and near home they head straight in.
   - Rejected: a gentler return, which let spikes loop round their Quiller.
-- **Holds at range:** between volleys it keeps `HoldDistance` from the VNP, inside its volley range, rather than closing in to touch. It also moves faster than the basic goo and the Lancer.
+- **Holds at range:** between volleys it keeps `HoldDistance` from the VNP, inside its volley range, rather than closing in to touch. It backs off slower than it closes in (`BackOffSpeedScale`), as the Lancer does.
 - **Losing spikes:** each spike broken costs its Quiller `SpikeLossHealth`, credited to whatever broke it.
 - **For pilots:** while forming, it declares a small circle at each target point, not a line, since its spikes curve.
 - **Performance:** spikes need the spatial grid. Rejected: finding each by scanning the enemies, which was far too slow in a crowd.
@@ -162,6 +162,7 @@ An entry belongs here only if, without it, the AI would do something differently
   - **Why:** a pilot that never harvested survived as long as one that played properly, seven levels behind with almost no drones, because running avoids damage and nothing else heals. Repair makes harvesting how the VNP stays alive.
   - **The base** (`RepairPerMass` in `vnp.tres`) was chosen with arrivals ahead, below, by a tuning pass that compared normal play against a pilot that never harvested. Repair alone barely separated them; with arrivals ahead it lets normal play survive as well as before while running gets clearly worse.
   - **The upgrade,** Harvest repair (`tuning/upgrades/harvesting/repair.tres`), adds a flat amount per pick, up to 4, filed under Stats like the other harvesting upgrades. Flat rather than a percentage, since the base was 0 when it was added.
+- **Drone health,** an upgrade at the designer's request (`tuning/upgrades/drones/health.tres`): drones' full health +25% a pick, limit 4, compounding like the other percentage upgrades; drones already out gain the same share, and new drones are built at the new full health. Filed under Drones, since it is a drone number rather than how drones attack. The pool now has 42 upgrades.
 - **Arrivals ahead of the VNP,** at the designer's request: every plan but Classic and Dense sends a share of their groups, and their front and pincer waves, toward a moving VNP's heading (`AheadShare`; see the Fight Director spec), so running in a straight line leads into fresh enemies. Classic doesn't, so it keeps the old pacing to compare against.
   - **Why it needs repair:** on its own it cost normal play survival too, since players keep moving; with harvest repair, running without harvesting gets clearly worse while normal play doesn't.
 

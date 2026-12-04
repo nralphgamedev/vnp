@@ -51,6 +51,7 @@ RecoverSeconds = 0.7
 LaunchCooldown = 3.5
 HoldDistance = 18.0
 HoldBlendDistance = 3.0
+BackOffSpeedScale = 0.6
 SharpshooterRarity = 2.5
 AimLeadMin = 0.3
 AimLeadMax = 0.9

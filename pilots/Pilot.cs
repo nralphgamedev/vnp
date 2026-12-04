@@ -169,7 +169,7 @@ public partial class Pilot : Node, IVnpController
 		UpgradeEffect.ScaleWeaponStat or UpgradeEffect.AddWeaponStat or UpgradeEffect.UnlockWeaponFeature
 			=> _fight.FindWeapon(upgrade.Weapon) != null,
 		UpgradeEffect.ScaleStat or UpgradeEffect.AddStat
-			=> upgrade.Stat is PlayerStat.DroneDamage or PlayerStat.DroneAttackRate && _drones.Count > 0,
+			=> upgrade.Stat is PlayerStat.DroneDamage or PlayerStat.DroneAttackRate or PlayerStat.DroneHealth && _drones.Count > 0,
 		_ => false,
 	};
 }

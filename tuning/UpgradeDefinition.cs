@@ -112,6 +112,9 @@ public enum PlayerStat
 
 	/// <summary>Health the VNP regains per unit of mass harvested, starting at RepairPerMass in vnp.tres.</summary>
 	RepairPerMass,
+
+	/// <summary>A drone's full health, starting at Health in drones.tres. Living drones gain with it.</summary>
+	DroneHealth,
 }
 
 /// <summary>

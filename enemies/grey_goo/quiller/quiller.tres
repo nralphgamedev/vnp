@@ -45,6 +45,7 @@ AbsorbPulseSeconds = 0.3
 VolleyRange = 22.4
 HoldDistance = 16.0
 HoldBlendDistance = 3.0
+BackOffSpeedScale = 0.6
 FormSeconds = 0.8
 SpikeCount = 12
 SpreadDegrees = 8.0

@@ -61,4 +61,5 @@ An entry belongs here only if, without it, the AI would do something differently
 - **Stream's experience:** Stream sends many enemies, each dropping nearly full debris, so it levels the player far faster than other plans. A debris setting apart from `Strength` is one answer; left open at the designer's choice.
 - **Kill targets:** each plan's is a starting value; whether it should instead scale with how many enemies a plan sends.
 - **Tiers beyond two** in growing waves.
-- **Which plans to keep,** after the designer has played them.
+- **Which plans to keep,** after the designer has played them. The designer (2026-12-04): Dense, Pincer and Stream work best, as concepts, though none yet feels as they have in mind.
+- **Difficulty from the brief:** plans will have to scale from easy to extremely hard as the galactic map sets a fight's difficulty. Not built.

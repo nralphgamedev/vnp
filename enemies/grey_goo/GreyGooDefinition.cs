@@ -45,6 +45,10 @@ public partial class GreyGooDefinition : EnemyDefinition
 	/// rather than switching at one exact distance, so it doesn't twitch as its target moves.</summary>
 	[Export] public float HoldBlendDistance;
 
+	/// <summary>How fast it backs off when nearer than HoldDistance, as a multiple of its speed: below 1 so a VNP
+	/// closing in can catch it, though it closes in at full speed.</summary>
+	[Export] public float BackOffSpeedScale = 1f;
+
 	/// <summary>How far each wobble squashes and stretches the blob, as a fraction of its size.</summary>
 	[ExportGroup("Look")]
 	[Export] public float Wobble;

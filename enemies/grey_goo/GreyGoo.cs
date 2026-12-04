@@ -70,7 +70,8 @@ public abstract class GreyGoo : EnemyBehavior
 
 	/// <summary>
 	/// Toward its target, at full strength while farther than HoldDistance from it (from its edge), away from it while
-	/// nearer, blended over HoldBlendDistance. With no hold distance, straight toward it.
+	/// nearer, blended over HoldBlendDistance; backing off at BackOffSpeedScale of its speed. With no hold distance,
+	/// straight toward it.
 	/// </summary>
 	protected Vector2 Hold(in EnemySwarm.Enemy enemy, Vector2 toward, float distance)
 	{
@@ -80,6 +81,8 @@ public abstract class GreyGoo : EnemyBehavior
 		float pull = GooType.HoldBlendDistance > 0f
 			? Mathf.Clamp(gap / GooType.HoldBlendDistance, -1f, 1f)
 			: Mathf.Sign(gap);
+		if (pull < 0f)
+			pull *= GooType.BackOffSpeedScale;
 		return toward * pull;
 	}
 
