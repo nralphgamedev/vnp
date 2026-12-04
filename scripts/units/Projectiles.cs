@@ -17,6 +17,7 @@ public partial class Projectiles : Node3D
 		public DamageSource Source; // What fired it, for fight statistics.
 		public Color Color;
 		public float Size;
+		public float Knockback; // Speed added to an enemy it hits, along its flight. 0 for none.
 	}
 
 	public Fight Fight;
@@ -49,9 +50,10 @@ public partial class Projectiles : Node3D
 	}
 
 	/// <summary>Launches a projectile from a point in a direction. <paramref name="size"/> scales the shot;
-	/// 0 uses the usual size for its side. <paramref name="source"/> is what fired it, for fight statistics.</summary>
+	/// 0 uses the usual size for its side. <paramref name="source"/> is what fired it, for fight statistics.
+	/// <paramref name="knockback"/> is speed added to an enemy it hits, along its flight; only the player's shots use it.</summary>
 	public void Fire(Vector2 from, Vector2 direction, float damage, float speed, float lifetime, bool fromEnemy, Color color,
-		DamageSource source, float size = 0f)
+		DamageSource source, float size = 0f, float knockback = 0f)
 	{
 		if (Count == _shots.Length)
 			Array.Resize(ref _shots, _shots.Length * 2);
@@ -66,6 +68,7 @@ public partial class Projectiles : Node3D
 			Source = source,
 			Color = color,
 			Size = size > 0f ? size : fromEnemy ? 1f : 0.6f,
+			Knockback = knockback,
 		};
 	}
 
@@ -142,7 +145,7 @@ public partial class Projectiles : Node3D
 			// shards and explosive weapons break those.
 			bool hit = shot.FromEnemy
 				? HitPlayerSide(before, shot.Position, shot.Damage, shot.Source)
-				: HitEnemy(before, shot.Position, shot.Damage, shot.Source);
+				: HitEnemy(before, shot.Position, shot.Damage, shot.Source, shot.Velocity, shot.Knockback);
 			if (hit)
 				Fight.Effects.Impact(shot.Position, shot.Color, 0.6f);
 
@@ -179,13 +182,15 @@ public partial class Projectiles : Node3D
 		return false;
 	}
 
-	private bool HitEnemy(Vector2 from, Vector2 to, float damage, DamageSource source)
+	private bool HitEnemy(Vector2 from, Vector2 to, float damage, DamageSource source, Vector2 velocity, float knockback)
 	{
 		int enemy = Fight.Enemies.FindHit(from, to);
 		if (enemy < 0)
 			return false;
 
 		Fight.Enemies.Damage(enemy, damage, source);
+		if (knockback > 0f)
+			Fight.Enemies.Push(enemy, velocity.Normalized() * knockback);
 		return true;
 	}
 }

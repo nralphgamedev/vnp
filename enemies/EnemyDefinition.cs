@@ -55,6 +55,10 @@ public partial class EnemyDefinition : Resource
 	/// <summary>How quickly an enemy changes speed or direction, in units per second squared.</summary>
 	[Export] public float Acceleration;
 
+	/// <summary>How much knockback moves it, as a multiple of the push a weapon gives: 1 takes it all, 0 none. Lower for
+	/// slow or heavy types, which recover their speed slowly and would otherwise slide far.</summary>
+	[Export] public float KnockbackScale = 1f;
+
 	/// <summary>How fast an enemy turns to face where it is going or attacking, in degrees per second.</summary>
 	[Export] public float TurnSpeed;
 

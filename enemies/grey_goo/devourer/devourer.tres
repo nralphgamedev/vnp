@@ -15,6 +15,7 @@ DebrisMassMax = 9.0
 Speed = 4.5
 WanderSpeed = 2.0
 Acceleration = 12.0
+KnockbackScale = 0.1
 TurnSpeed = 120.0
 IdleTurnSpeed = 60.0
 IdleTurnDeadband = 10.0

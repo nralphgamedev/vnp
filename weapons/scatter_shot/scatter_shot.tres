@@ -11,6 +11,7 @@ ConeWidenPerProjectile = 4.0
 MaxConeDegrees = 60.0
 ProjectileSpeed = 40.0
 ProjectileSize = 0.5
+Knockback = 7.0
 Id = "scatter_shot"
 Name = "Scatter Shot"
 Damage = 5.0

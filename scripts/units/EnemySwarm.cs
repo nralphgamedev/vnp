@@ -394,6 +394,16 @@ public partial class EnemySwarm : Node3D
 	/// <summary>Health per second this enemy drains from a drone touching it.</summary>
 	public float DroneDrainOf(int index) => _types[_enemies[index].Type].DroneDrain(_enemies[index]);
 
+	/// <summary>Knocks an enemy back: adds <paramref name="push"/>, times its type's KnockbackScale, to its velocity,
+	/// which then eases back to the speed it wants at its type's Acceleration, as a split's push does. A destroyed
+	/// enemy isn't moved.</summary>
+	public void Push(int index, Vector2 push)
+	{
+		ref Enemy enemy = ref _enemies[index];
+		if (enemy.Health > 0f)
+			enemy.Velocity += push * _types[enemy.Type].Definition.KnockbackScale;
+	}
+
 	/// <summary>A drone has been drained to nothing and absorbed by this enemy.</summary>
 	public void Absorb(int index)
 	{

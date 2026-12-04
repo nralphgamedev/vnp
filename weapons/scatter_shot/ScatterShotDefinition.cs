@@ -28,4 +28,8 @@ public partial class ScatterShotDefinition : WeaponDefinition
 
 	/// <summary>Scale of a projectile. Drone projectiles are 0.6.</summary>
 	[Export] public float ProjectileSize;
+
+	/// <summary>Speed each pellet that hits adds to the enemy, along the pellet's flight, so pellets from one volley
+	/// stack. The enemy then eases back to its own speed at its type's Acceleration. 0 for none.</summary>
+	[Export] public float Knockback;
 }
